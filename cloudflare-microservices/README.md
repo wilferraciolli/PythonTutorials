@@ -1,0 +1,31 @@
+# Cloudflare microservices
+
+Small, reusable HTTP services that deploy for free on Cloudflare Python
+Workers and can be called from any app. [`SERVICES.md`](SERVICES.md) is the
+catalogue: 19 services, their backends, and the build order.
+
+Each service is a standalone app in its own folder, with its own
+`pyproject.toml`, `uv.lock`, `wrangler.jsonc` and README. They share no code
+except the published `wiltech-labs-*` packages from PyPI, so this folder can be
+moved to another repository as it is.
+
+They follow the Python app conventions (`Tutorials/docs/PYTHON_APP_CONVENTIONS.md`
+in the PythonTutorials repo): FastAPI, `uv`, routes under `/api`, the
+`_data` / `_metadata` / `_metaLinks` / `_messages` envelope, `AppError` errors,
+and local port `8001`.
+
+## Status
+
+| Step | Service | Folder | Status |
+|---|---|---|---|
+| 1 | QR / Barcode Generator (#18) | [`qr-service/`](qr-service/) | ✅ Built and tested locally |
+| 2 | URL Shortener + Analytics (#13) | | Next |
+| 3 | Text Intelligence (#11) | | |
+| 4 | Doc → Markdown (#2) | | |
+| 5 | OCR (#1) | | |
+| 6 | Invoice Extractor (#3) | | |
+| 7 | Speech-to-Text (#8) | | |
+| 8 | Notification Hub (#15) | | |
+| 9 | Uptime Monitor (#16) | | |
+| 10 | Semantic Search / RAG (#12) | | |
+| 11+ | The rest | | |

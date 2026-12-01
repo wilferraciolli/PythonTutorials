@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.venv/
+.venv-workers/
+python_modules/
+src/vendor/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.dev.vars

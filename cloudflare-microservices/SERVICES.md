@@ -1,4 +1,4 @@
-# 07 - Reusable Python Microservices on Cloudflare (Free Tier)
+# Reusable Python Microservices on Cloudflare (Free Tier)
 
 A catalog of small, single-purpose HTTP services you can write in Python, deploy to
 **Cloudflare Python Workers** for free, and reuse from any app (scripts, websites, the
@@ -116,7 +116,7 @@ below).
 ## 3. Shared conventions: follow the repo's Python app conventions
 
 Every service in this folder is a normal app built to
-**[`Tutorials/docs/PYTHON_APP_CONVENTIONS.md`](../../docs/PYTHON_APP_CONVENTIONS.md)**.
+**[`Tutorials/docs/PYTHON_APP_CONVENTIONS.md`](../Tutorials/docs/PYTHON_APP_CONVENTIONS.md)**.
 Start each one from **`Tutorials/fastapi-template`**. In short:
 
 - **Shared packages, not copied code:** `wiltech-labs-rest` (envelope, links, dates),
@@ -157,7 +157,8 @@ Start each one from **`Tutorials/fastapi-template`**. In short:
 Suggested layout:
 
 ```
-07 - cloudflare-microservices/
+cloudflare-microservices/
+  README.md                   <- status of each service
   SERVICES.md                 <- this file
   ocr-service/                <- one app per service, from fastapi-template
     src/main.py, src/entry.py
@@ -648,8 +649,8 @@ client which backend answered. This spreads your work across several free tiers.
 
 ## 8. Sources
 
-- Repo conventions: [`Tutorials/docs/PYTHON_APP_CONVENTIONS.md`](../../docs/PYTHON_APP_CONVENTIONS.md)
-- Groq example in this repo: [`Tutorials/fastapi-groq-ai`](../../fastapi-groq-ai/)
+- Repo conventions: [`Tutorials/docs/PYTHON_APP_CONVENTIONS.md`](../Tutorials/docs/PYTHON_APP_CONVENTIONS.md)
+- Groq example in this repo: [`Tutorials/fastapi-groq-ai`](../Tutorials/fastapi-groq-ai/)
 - Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits
 - Python Workers packages: https://developers.cloudflare.com/workers/languages/python/packages/
 - Python Workers GA: https://blog.cloudflare.com/python-workers-ga/
