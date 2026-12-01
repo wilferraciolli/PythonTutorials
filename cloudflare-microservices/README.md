@@ -19,8 +19,8 @@ and local port `8001`.
 | Step | Service | Folder | Status |
 |---|---|---|---|
 | 1 | QR / Barcode Generator (#18) | [`qr-service/`](qr-service/) | ✅ Built and tested locally |
-| 2 | URL Shortener + Analytics (#13) | | Next |
-| 3 | Text Intelligence (#11) | | |
+| 2 | URL Shortener + Analytics (#13) | [`url-shortener/`](url-shortener/) | ✅ Built and tested locally |
+| 3 | Text Intelligence (#11) | | Next |
 | 4 | Doc → Markdown (#2) | | |
 | 5 | OCR (#1) | | |
 | 6 | Invoice Extractor (#3) | | |
@@ -29,3 +29,7 @@ and local port `8001`.
 | 9 | Uptime Monitor (#16) | | |
 | 10 | Semantic Search / RAG (#12) | | |
 | 11+ | The rest | | |
+
+"Tested locally" means the tests pass and the app works under uvicorn. Each
+service still needs a run under `pywrangler dev` (needs uv ≥ 0.13.4) and a
+deploy to Cloudflare.
