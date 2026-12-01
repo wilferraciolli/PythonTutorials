@@ -24,8 +24,8 @@ and local port `8001`.
 | 4 | Doc → Markdown (#2) | [`doc-to-markdown/`](doc-to-markdown/) | ✅ Built and tested locally (PDF/Office need a Cloudflare token) |
 | 5 | OCR (#1) | [`ocr-service/`](ocr-service/) | ✅ Built and tested locally (needs a Groq, Gemini or OCR.space key) |
 | 6 | Invoice Extractor (#3) | [`invoice-extractor/`](invoice-extractor/) | ✅ Built and tested locally (calls the OCR service; needs a Groq key) |
-| 7 | Speech-to-Text (#8) | | Next |
-| 8 | Notification Hub (#15) | | |
+| 7 | Speech-to-Text (#8) | [`speech-to-text/`](speech-to-text/) | ✅ Built and tested locally (needs a Groq key or Cloudflare token) |
+| 8 | Notification Hub (#15) | | Next |
 | 9 | Uptime Monitor (#16) | | |
 | 10 | Semantic Search / RAG (#12) | | |
 | 11+ | The rest | | |
