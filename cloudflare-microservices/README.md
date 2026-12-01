@@ -25,8 +25,8 @@ and local port `8001`.
 | 5 | OCR (#1) | [`ocr-service/`](ocr-service/) | ✅ Built and tested locally (needs a Groq, Gemini or OCR.space key) |
 | 6 | Invoice Extractor (#3) | [`invoice-extractor/`](invoice-extractor/) | ✅ Built and tested locally (calls the OCR service; needs a Groq key) |
 | 7 | Speech-to-Text (#8) | [`speech-to-text/`](speech-to-text/) | ✅ Built and tested locally (needs a Groq key or Cloudflare token) |
-| 8 | Notification Hub (#15) | | Next |
-| 9 | Uptime Monitor (#16) | | |
+| 8 | Notification Hub (#15) | [`notification-hub/`](notification-hub/) | ✅ Built and tested locally (needs at least one channel's settings) |
+| 9 | Uptime Monitor (#16) | | Next |
 | 10 | Semantic Search / RAG (#12) | | |
 | 11+ | The rest | | |
 
