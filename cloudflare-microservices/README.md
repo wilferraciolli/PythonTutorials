@@ -20,8 +20,8 @@ and local port `8001`.
 |---|---|---|---|
 | 1 | QR / Barcode Generator (#18) | [`qr-service/`](qr-service/) | ✅ Built and tested locally |
 | 2 | URL Shortener + Analytics (#13) | [`url-shortener/`](url-shortener/) | ✅ Built and tested locally |
-| 3 | Text Intelligence (#11) | | Next |
-| 4 | Doc → Markdown (#2) | | |
+| 3 | Text Intelligence (#11) | [`text-intelligence/`](text-intelligence/) | ✅ Built and tested locally (needs a Groq key to answer) |
+| 4 | Doc → Markdown (#2) | | Next |
 | 5 | OCR (#1) | | |
 | 6 | Invoice Extractor (#3) | | |
 | 7 | Speech-to-Text (#8) | | |
