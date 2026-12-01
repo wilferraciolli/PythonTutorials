@@ -1,0 +1,173 @@
+import { Injectable, inject } from '@angular/core';
+import { ApiClientService, ILink } from '@wiltech-labs/ngx-api-client';
+
+import { apiUrl } from './api-url';
+import {
+  Card,
+  CardTemplate,
+  CardUpdate,
+  CheckoutInput,
+  Delivery,
+  Media,
+  Order,
+  ReceivedCard,
+  Reply,
+  TemplateCategory,
+} from './models';
+
+/**
+ * Typed calls to e-card-api. HTTP mechanics (envelopes, the API origin) are
+ * ApiClientService's; follow-up calls use the hrefs in each resource's
+ * `links`, so only the first call into a collection builds its URL.
+ */
+@Injectable({ providedIn: 'root' })
+export class TemplatesApi {
+  private readonly api = inject(ApiClientService);
+
+  list(category?: TemplateCategory | null): Promise<CardTemplate[]> {
+    const query = category ? `?category=${category}` : '';
+    return this.api.get('templates', apiUrl(`/api/templates${query}`));
+  }
+
+  get(id: string): Promise<CardTemplate> {
+    return this.api.get('template', apiUrl(`/api/templates/${encodeURIComponent(id)}`));
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class CardsApi {
+  private readonly api = inject(ApiClientService);
+
+  list(): Promise<Card[]> {
+    return this.api.get('cards', apiUrl('/api/cards'));
+  }
+
+  get(id: string): Promise<Card> {
+    return this.api.get('card', apiUrl(`/api/cards/${encodeURIComponent(id)}`));
+  }
+
+  create(templateId: string, link?: ILink): Promise<Card> {
+    return this.api.post('card', link ? apiUrl(link.href) : apiUrl('/api/cards'), { templateId });
+  }
+
+  update(card: Card, changes: CardUpdate): Promise<Card> {
+    return this.api.put('card', this.require(card, 'updateCard'), changes);
+  }
+
+  duplicate(card: Card): Promise<Card> {
+    return this.api.post('card', this.require(card, 'duplicateCard'), {});
+  }
+
+  delete(card: Card): Promise<void> {
+    return this.api.delete(this.require(card, 'deleteCard'));
+  }
+
+  checkout(card: Card, input: CheckoutInput): Promise<Order> {
+    return this.api.post('order', this.require(card, 'checkout'), input);
+  }
+
+  private require(card: Card, name: string): string {
+    const link = card.links[name];
+    if (!link) {
+      throw new Error('This card can no longer be changed.');
+    }
+    return apiUrl(link.href);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class MediaApi {
+  private readonly api = inject(ApiClientService);
+
+  list(): Promise<Media[]> {
+    return this.api.get('mediaList', apiUrl('/api/media'));
+  }
+
+  upload(file: File): Promise<Media> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.api.post('media', apiUrl('/api/media'), form);
+  }
+
+  delete(media: Media): Promise<void> {
+    return this.api.delete(apiUrl(media.links['deleteMedia'].href));
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class OrdersApi {
+  private readonly api = inject(ApiClientService);
+
+  list(): Promise<Order[]> {
+    return this.api.get('orders', apiUrl('/api/orders'));
+  }
+
+  get(id: string): Promise<Order> {
+    return this.api.get('order', apiUrl(`/api/orders/${encodeURIComponent(id)}`));
+  }
+
+  confirm(order: Order): Promise<Order> {
+    const link = order.links['confirmPayment'];
+    return link ? this.api.post('order', apiUrl(link.href), {}) : Promise.resolve(order);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class DeliveriesApi {
+  private readonly api = inject(ApiClientService);
+
+  list(): Promise<Delivery[]> {
+    return this.api.get('deliveries', apiUrl('/api/deliveries'));
+  }
+
+  cancel(delivery: Delivery): Promise<Delivery> {
+    return this.api.post('delivery', apiUrl(delivery.links['cancelDelivery'].href), {});
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class ViewerApi {
+  private readonly api = inject(ApiClientService);
+
+  open(token: string, preview: boolean): Promise<ReceivedCard> {
+    const query = preview ? '?preview=true' : '';
+    return this.api.get('receivedCard', apiUrl(`/api/c/${encodeURIComponent(token)}${query}`));
+  }
+
+  reply(received: ReceivedCard, message: string): Promise<Reply> {
+    return this.api.post('reply', apiUrl(received.links['reply'].href), { message });
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class AdminApi {
+  private readonly api = inject(ApiClientService);
+
+  templates(): Promise<CardTemplate[]> {
+    return this.api.get('templates', apiUrl('/api/admin/templates'));
+  }
+
+  updateTemplate(
+    template: CardTemplate,
+    changes: { isPublished?: boolean; priceGbp?: number; priceEur?: number },
+  ): Promise<CardTemplate> {
+    return this.api.put('template', apiUrl(template.links['updateTemplate'].href), changes);
+  }
+
+  orders(): Promise<Order[]> {
+    return this.api.get('orders', apiUrl('/api/admin/orders'));
+  }
+
+  refund(order: Order): Promise<Order> {
+    return this.api.post('order', apiUrl(order.links['refund'].href), {});
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class MeApi {
+  private readonly api = inject(ApiClientService);
+
+  claimGuest(): Promise<unknown> {
+    return this.api.post('me', apiUrl('/api/me/claim-guest'), {});
+  }
+}

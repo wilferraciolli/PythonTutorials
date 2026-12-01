@@ -1,0 +1,29 @@
+[project]
+name = "e-card-api"
+version = "0.1.0"
+description = "eCards API: 3D animated greeting cards sent by email"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "httpx>=0.29.0",
+    "python-multipart>=0.0.34",
+    "uvicorn",
+    "wiltech-labs-auth>=0.1.0",
+    "wiltech-labs-core[sqlite]>=0.1.0",
+    "wiltech-labs-rest>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]

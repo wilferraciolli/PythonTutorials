@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "e-card-api",
+	"main": "src/entry.py",
+	// Set this to today's date when you first deploy
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"CLERK_JWKS_URL": "https://one-python-4861.clerk.accounts.dev/.well-known/jwks.json",
+		"CLERK_AUDIENCE": "wiltech-dev-api",
+		"UI_BASE_URL": "https://ecards.example.com",
+		"API_BASE_URL": "https://e-card-api.example.workers.dev",
+		"PAYMENT_MODE": "stripe",
+		"EMAIL_MODE": "resend",
+		"EMAIL_FROM": "cards@example.com",
+		"EMAIL_FROM_NAME": "eCards"
+	}
+	// Secrets (wrangler secret put ...): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+	// RESEND_API_KEY, CRON_SECRET.
+	//
+	// Bindings to add before deploying (get_database / get_file_store pick them up):
+	// "d1_databases": [{ "binding": "DB", "database_name": "ecards", "database_id": "<id>" }],
+	// "r2_buckets": [{ "binding": "FILES", "bucket_name": "ecards-media" }]
+}

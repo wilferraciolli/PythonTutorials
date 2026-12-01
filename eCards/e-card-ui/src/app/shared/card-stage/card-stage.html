@@ -1,0 +1,27 @@
+<div
+  class="CardStage"
+  [class.is-aurora]="isAurora()"
+  [class.is-starry]="isStarry()"
+  [style.background]="skyStyle()"
+>
+  @if (supports3d) {
+    <div #host class="CardStage-canvas" [attr.aria-label]="label()"></div>
+  } @else {
+    <div class="CardStage-flat" [class.is-open]="open()" [attr.aria-label]="label()" (click)="toggle()">
+      <canvas #left2d class="CardStage-face is-left" width="768" height="1075"></canvas>
+      <canvas #right2d class="CardStage-face is-right" width="768" height="1075"></canvas>
+      <canvas #front2d class="CardStage-face is-front" width="768" height="1075"></canvas>
+    </div>
+  }
+
+  @if (showControls()) {
+    <div class="CardStage-controls">
+      <button type="button" class="CardStage-toggle" (click)="toggle()">
+        {{ open() ? 'Close the card' : 'Open the card' }}
+      </button>
+      @if (supports3d && interactive()) {
+        <span class="CardStage-hint">Drag to turn · tap the card to open</span>
+      }
+    </div>
+  }
+</div>

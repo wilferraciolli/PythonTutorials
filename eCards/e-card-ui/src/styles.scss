@@ -1,1 +1,82 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+// eCards is its own brand (festive red and evergreen), so it uses its own
+// Material 3 seeds rather than the house palette.
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$red-palette,
+        tertiary: mat.$green-palette,
+      ),
+      typography: (
+        plain-family: 'Nunito, system-ui, sans-serif',
+        brand-family: '"Playfair Display", Georgia, serif',
+      ),
+      density: 0,
+    )
+  );
+
+  --ec-font-ui: 'Nunito', system-ui, sans-serif;
+  --ec-font-display: 'Playfair Display', Georgia, serif;
+  --ec-red: #b3121f;
+  --ec-red-dark: #7a0c1b;
+  --ec-green: #0f5132;
+  --ec-gold: #f4c542;
+  --ec-ink: #1f1a17;
+  --ec-muted: #6b625a;
+  --ec-cream: #fbf6ee;
+  --ec-card: #ffffff;
+  --ec-line: #eadfce;
+  --ec-radius: 14px;
+  --ec-radius-lg: 22px;
+  --ec-shadow: 0 1px 2px rgb(60 30 10 / 8%), 0 8px 24px rgb(60 30 10 / 10%);
+  --ec-max: 1180px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--ec-font-ui);
+  color: var(--ec-ink);
+  background:
+    radial-gradient(circle at 10% -10%, #fff3d6 0, transparent 40%),
+    radial-gradient(circle at 110% 10%, #ffe2e0 0, transparent 35%),
+    var(--ec-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--ec-font-display);
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+a {
+  color: var(--ec-red);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ec-gold);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
