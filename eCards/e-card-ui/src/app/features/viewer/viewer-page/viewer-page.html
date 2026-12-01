@@ -1,0 +1,79 @@
+<div class="ViewerPage" [style.background]="background()">
+  @if (received.value(); as received) {
+    @if (stage() !== 'card') {
+      <button
+        type="button"
+        class="ViewerPage-envelope"
+        [class.is-opening]="stage() === 'opening'"
+        [style.--envelope]="received.card.template.config.palette.cover"
+        [style.--seal]="received.card.template.config.palette.accent"
+        [attr.aria-label]="'Open your card from ' + received.senderName"
+        (click)="openEnvelope()"
+      >
+        <span class="ViewerPage-flap" aria-hidden="true"></span>
+        <span class="ViewerPage-letter" aria-hidden="true"></span>
+        <span class="ViewerPage-front">
+          <span class="ViewerPage-to">For {{ received.recipientName }}</span>
+          <span class="ViewerPage-from">from {{ received.senderName }}</span>
+        </span>
+        <span class="ViewerPage-seal" aria-hidden="true">✦</span>
+      </button>
+      @if (stage() === 'envelope') {
+        <p class="ViewerPage-tap">Tap the envelope to open your card</p>
+      }
+    } @else {
+      <div class="ViewerPage-card">
+        @if (text(); as text) {
+          <app-card-stage
+            [design]="received.card.template.config"
+            [text]="text"
+            [effects]="received.card.effects"
+            [frontMedia]="received.card.frontMedia"
+            [insideMedia]="received.card.insideMedia"
+            [(open)]="cardOpen"
+          />
+        }
+      </div>
+
+      <section class="ViewerPage-panel" aria-labelledby="reply-title">
+        @if (sentReply(); as sent) {
+          <p class="ViewerPage-thanks">💌 Your reply is on its way to {{ received.senderName }}.</p>
+        } @else if (received.links['reply']) {
+          <h2 id="reply-title">Say thank you to {{ received.senderName }}</h2>
+          <form class="ViewerPage-reply" (submit)="$event.preventDefault(); sendReply()">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Your message</mat-label>
+              <textarea
+                matInput
+                rows="2"
+                maxlength="500"
+                [value]="reply()"
+                (input)="reply.set($any($event.target).value)"
+              ></textarea>
+            </mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="sending() || !reply().trim()">
+              @if (sending()) {
+                <mat-spinner diameter="18" />
+              }
+              Send
+            </button>
+          </form>
+          @if (replyError(); as message) {
+            <p class="ViewerPage-error" role="alert">{{ message }}</p>
+          }
+        }
+        <p class="ViewerPage-own">
+          <a routerLink="/cards">Make your own 3D card →</a>
+        </p>
+      </section>
+    }
+  } @else if (received.error()) {
+    <div class="ViewerPage-missing" role="alert">
+      <h1>This card link has expired</h1>
+      <p>It may have been cancelled by the sender. Ask them to send it again.</p>
+      <a mat-flat-button routerLink="/">Visit eCards</a>
+    </div>
+  } @else {
+    <div class="ViewerPage-missing"><mat-spinner diameter="44" /></div>
+  }
+</div>

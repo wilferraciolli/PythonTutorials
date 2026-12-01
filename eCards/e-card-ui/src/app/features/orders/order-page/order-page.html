@@ -1,0 +1,88 @@
+@if (order.value(); as order) {
+  <div class="OrderPage">
+    @if (order.status === 'PAID') {
+      <div class="OrderPage-hero is-paid">
+        <span class="OrderPage-icon" aria-hidden="true">🎉</span>
+        <h1>Thank you, {{ order.senderName }}!</h1>
+        <p>Your card is on its way. We've emailed a receipt to {{ order.senderEmail }}.</p>
+      </div>
+    } @else if (order.status === 'PENDING') {
+      <div class="OrderPage-hero">
+        @if (confirming()) {
+          <mat-spinner diameter="40" />
+          <h1>Confirming your payment…</h1>
+        } @else {
+          <h1>Waiting for payment</h1>
+          @if (order.links['pay']; as pay) {
+            <a mat-flat-button [href]="pay.href">Finish paying</a>
+          }
+        }
+      </div>
+    } @else {
+      <div class="OrderPage-hero">
+        <h1>Order {{ orderLabels[order.status].toLowerCase() }}</h1>
+      </div>
+    }
+
+    <section class="OrderPage-panel" aria-labelledby="summary-title">
+      <h2 id="summary-title">{{ order.cardTitle }}</h2>
+      <dl class="OrderPage-facts">
+        <dt>Status</dt>
+        <dd>{{ orderLabels[order.status] }}</dd>
+        <dt>Total</dt>
+        <dd>
+          {{ money(order, order.totalAmount) }}
+          <span class="OrderPage-muted"
+            >({{ order.quantity }} × {{ money(order, order.unitAmount) }})</span
+          >
+        </dd>
+        <dt>Ordered</dt>
+        <dd>{{ formatDateTime(order.createdDate) }}</dd>
+        @if (order.paymentProvider === 'fake') {
+          <dt>Payment</dt>
+          <dd class="OrderPage-muted">Test mode: no money was taken</dd>
+        }
+      </dl>
+
+      <h3>Recipients</h3>
+      <ul class="OrderPage-recipients">
+        @for (recipient of order.recipients; track recipient.id) {
+          <li class="OrderPage-recipient">
+            <span class="OrderPage-who">
+              <strong>{{ recipient.name }}</strong>
+              <span class="OrderPage-muted">{{ recipient.email }}</span>
+            </span>
+            <span class="OrderPage-status" [attr.data-status]="recipient.status">
+              {{ statusLabels[recipient.status] }}
+            </span>
+            <span class="OrderPage-muted OrderPage-when">
+              @if (recipient.openedAt) {
+                Opened {{ formatDateTime(recipient.openedAt) }}
+              } @else if (recipient.sentAt) {
+                Sent {{ formatDateTime(recipient.sentAt) }}
+              } @else {
+                Arrives {{ formatDateTime(recipient.scheduledAt) }}
+              }
+            </span>
+          </li>
+        }
+      </ul>
+
+      <div class="OrderPage-actions">
+        <a mat-flat-button routerLink="/my-cards">
+          <mat-icon>inbox</mat-icon>
+          Track my cards
+        </a>
+        <a mat-stroked-button routerLink="/cards">Send another card</a>
+      </div>
+    </section>
+  </div>
+} @else if (order.error()) {
+  <div class="OrderPage-hero" role="alert">
+    <h1>We couldn't find that order</h1>
+    <p>Orders made as a guest can only be seen in the browser they were made in.</p>
+    <a mat-flat-button routerLink="/my-cards">My cards</a>
+  </div>
+} @else {
+  <div class="OrderPage-hero"><mat-spinner diameter="40" /></div>
+}

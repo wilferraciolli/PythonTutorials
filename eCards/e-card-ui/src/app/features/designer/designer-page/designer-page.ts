@@ -1,0 +1,213 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { Router, RouterLink } from '@angular/router';
+
+import { errorMessage } from '../../../core/api/api-error';
+import { CardsApi } from '../../../core/api/ecards-api';
+import { Card, CardEffects, CardFont, CardUpdate, MediaRef } from '../../../core/api/models';
+import { CardText, FONT_FAMILIES } from '../../../shared/card3d/card-art';
+import { CardStage } from '../../../shared/card-stage/card-stage';
+import { MediaPicker } from './media-picker/media-picker';
+
+type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
+
+const SAVE_DELAY_MS = 700;
+
+@Component({
+  selector: 'app-designer-page',
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    CardStage,
+    MediaPicker,
+  ],
+  templateUrl: './designer-page.html',
+  styleUrl: './designer-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DesignerPage {
+  readonly cardId = input.required<string>();
+
+  private readonly cardsApi = inject(CardsApi);
+  private readonly router = inject(Router);
+
+  protected readonly loaded = resource({
+    params: () => ({ id: this.cardId() }),
+    loader: ({ params }) => this.cardsApi.get(params.id),
+  });
+
+  /** The card as the server last returned it (links, status, media). */
+  private readonly saved = linkedSignal<Card | undefined>(() => this.loaded.value());
+
+  // The draft: starts from the loaded card, then follows the user's edits.
+  protected readonly title = linkedSignal(() => this.loaded.value()?.title ?? '');
+  protected readonly frontText = linkedSignal(() => this.loaded.value()?.frontText ?? '');
+  protected readonly insideMessage = linkedSignal(() => this.loaded.value()?.insideMessage ?? '');
+  protected readonly signature = linkedSignal(() => this.loaded.value()?.signature ?? '');
+  protected readonly font = linkedSignal<CardFont>(() => this.loaded.value()?.font ?? 'classic');
+  protected readonly effects = linkedSignal<CardEffects>(
+    () => this.loaded.value()?.effects ?? { snow: true, sparkles: false },
+  );
+  protected readonly frontMedia = linkedSignal<MediaRef | null>(
+    () => this.loaded.value()?.frontMedia ?? null,
+  );
+  protected readonly insideMedia = linkedSignal<MediaRef | null>(
+    () => this.loaded.value()?.insideMedia ?? null,
+  );
+
+  protected readonly open = signal(false);
+  protected readonly saveState = signal<SaveState>('saved');
+  protected readonly error = signal<string | null>(null);
+  protected readonly busy = signal(false);
+
+  protected readonly locked = computed(() => this.saved()?.status === 'ORDERED');
+  protected readonly text = computed<CardText>(() => ({
+    frontText: this.frontText(),
+    insideMessage: this.insideMessage(),
+    signature: this.signature(),
+    font: this.font(),
+  }));
+  protected readonly fonts: { value: CardFont; label: string; family: string }[] = [
+    { value: 'classic', label: 'Classic', family: FONT_FAMILIES.classic },
+    { value: 'script', label: 'Handwritten', family: FONT_FAMILIES.script },
+    { value: 'modern', label: 'Modern', family: FONT_FAMILIES.modern },
+    { value: 'playful', label: 'Festive', family: FONT_FAMILIES.playful },
+  ];
+  protected readonly limits = { title: 80, frontText: 60, insideMessage: 600, signature: 80 };
+
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private pending: CardUpdate = {};
+  private inFlight: Promise<void> | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.timer) {
+        clearTimeout(this.timer);
+        void this.flush();
+      }
+    });
+  }
+
+  // --- edits -----------------------------------------------------------------
+
+  protected edit<K extends keyof CardUpdate>(field: K, value: CardUpdate[K]): void {
+    if (this.locked()) return;
+    switch (field) {
+      case 'title':
+        this.title.set(value as string);
+        break;
+      case 'frontText':
+        this.frontText.set(value as string);
+        break;
+      case 'insideMessage':
+        this.insideMessage.set(value as string);
+        break;
+      case 'signature':
+        this.signature.set(value as string);
+        break;
+      case 'font':
+        this.font.set(value as CardFont);
+        break;
+      case 'effects':
+        this.effects.set(value as CardEffects);
+        break;
+    }
+    this.queue({ [field]: value });
+  }
+
+  protected setEffect(name: keyof CardEffects, on: boolean): void {
+    this.edit('effects', { ...this.effects(), [name]: on });
+  }
+
+  protected setFrontMedia(media: MediaRef | null): void {
+    this.frontMedia.set(media);
+    if (media) this.open.set(false);
+    this.queue({ frontMediaId: media?.id ?? null });
+  }
+
+  protected setInsideMedia(media: MediaRef | null): void {
+    this.insideMedia.set(media);
+    if (media) this.open.set(true);
+    this.queue({ insideMediaId: media?.id ?? null });
+  }
+
+  // --- saving ------------------------------------------------------------------
+
+  private queue(changes: CardUpdate): void {
+    this.pending = { ...this.pending, ...changes };
+    this.saveState.set('dirty');
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => void this.flush(), SAVE_DELAY_MS);
+  }
+
+  /** Send whatever is queued; resolves when everything typed so far is saved. */
+  protected async flush(): Promise<void> {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    if (this.inFlight) await this.inFlight;
+    const card = this.saved();
+    const changes = this.pending;
+    if (!card || !Object.keys(changes).length) return;
+    this.pending = {};
+    this.saveState.set('saving');
+    this.inFlight = this.cardsApi
+      .update(card, changes)
+      .then((updated) => {
+        this.saved.set(updated);
+        this.error.set(null);
+        this.saveState.set(Object.keys(this.pending).length ? 'dirty' : 'saved');
+      })
+      .catch((error) => {
+        // Keep the failed changes so the next edit (or "Next") retries them.
+        this.pending = { ...changes, ...this.pending };
+        this.error.set(errorMessage(error));
+        this.saveState.set('error');
+      })
+      .finally(() => (this.inFlight = null));
+    await this.inFlight;
+  }
+
+  protected async next(): Promise<void> {
+    await this.flush();
+    if (this.saveState() === 'error') return;
+    await this.router.navigate(['/send', this.cardId()]);
+  }
+
+  protected async duplicate(): Promise<void> {
+    const card = this.saved();
+    if (!card) return;
+    this.busy.set(true);
+    try {
+      const copy = await this.cardsApi.duplicate(card);
+      await this.router.navigate(['/design', copy.id]);
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

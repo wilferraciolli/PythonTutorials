@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from wiltech_labs_core import (
     EnvCORSMiddleware,
-    get_email_sender,
     health_router,
     register_error_handlers,
 )
@@ -15,6 +14,7 @@ from admin import admin_router
 from card_templates import card_template_router
 from cards import card_router
 from core.background import BackgroundConnection
+from core.emails import get_app_email_sender
 from deliveries import delivery_router
 from deliveries.dispatcher import build_dispatcher
 from jobs import jobs_router
@@ -32,7 +32,7 @@ async def _dispatch_loop(interval: float) -> None:
     while True:
         await asyncio.sleep(interval)
         try:
-            sent = await build_dispatcher(connection, get_email_sender(connection)).dispatch_due()
+            sent = await build_dispatcher(connection, get_app_email_sender(connection)).dispatch_due()
             if sent:
                 logger.info("dispatched %d scheduled card(s)", sent)
         except Exception:  # noqa: BLE001 - keep the loop alive; the next tick retries

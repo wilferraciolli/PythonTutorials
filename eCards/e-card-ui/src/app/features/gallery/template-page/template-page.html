@@ -1,0 +1,66 @@
+<a routerLink="/cards" class="TemplatePage-back">← All cards</a>
+
+@if (template.value(); as template) {
+  <div class="TemplatePage-layout">
+    <div class="TemplatePage-stage">
+      @if (sample(); as text) {
+        <app-card-stage
+          [design]="template.config"
+          [text]="text"
+          [effects]="{
+            snow: template.config.scene !== 'sparkles',
+            sparkles: template.config.scene !== 'snowfall',
+          }"
+          [(open)]="open"
+        />
+      }
+    </div>
+
+    <aside class="TemplatePage-info">
+      <p class="TemplatePage-category">
+        {{ template.category | titlecase }}
+        @if (template.isPremium) {
+          · Premium
+        }
+      </p>
+      <h1>{{ template.name }}</h1>
+      <p class="TemplatePage-description">{{ template.description }}</p>
+      <p class="TemplatePage-price">
+        {{ currency.format(currency.price(template.prices)) }}
+        <span>per recipient</span>
+      </p>
+
+      <ul class="TemplatePage-features">
+        <li><mat-icon>edit</mat-icon> Your own front greeting, message and signature</li>
+        <li><mat-icon>animated_images</mat-icon> Add photos, animated GIFs or short clips</li>
+        <li><mat-icon>schedule_send</mat-icon> Send now or on Christmas morning</li>
+        <li><mat-icon>visibility</mat-icon> See when it's opened</li>
+      </ul>
+
+      <button
+        mat-flat-button
+        type="button"
+        class="TemplatePage-cta"
+        [disabled]="creating()"
+        (click)="personalise()"
+      >
+        @if (creating()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          <mat-icon>brush</mat-icon>
+        }
+        Personalise this card
+      </button>
+      @if (error(); as message) {
+        <p class="TemplatePage-error" role="alert">{{ message }}</p>
+      }
+    </aside>
+  </div>
+} @else if (template.error()) {
+  <div class="TemplatePage-missing" role="alert">
+    <h1>That card isn't available</h1>
+    <a mat-stroked-button routerLink="/cards">See all cards</a>
+  </div>
+} @else {
+  <div class="TemplatePage-missing"><mat-spinner diameter="40" /></div>
+}

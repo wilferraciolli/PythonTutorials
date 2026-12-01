@@ -1,0 +1,93 @@
+<section class="HomePage-hero">
+  <div class="HomePage-copy">
+    <p class="HomePage-kicker">Christmas {{ season }} · new</p>
+    <h1 class="HomePage-title">Send a Christmas card that <em>opens in 3D</em>.</h1>
+    <p class="HomePage-lede">
+      Pick a design, add your own message and animated pictures, and we'll email it to everyone on
+      your list, now or on Christmas morning. No account needed.
+    </p>
+    <div class="HomePage-actions">
+      <a mat-flat-button routerLink="/cards" class="HomePage-cta">
+        <mat-icon>auto_awesome</mat-icon>
+        Choose your card
+      </a>
+      @if (fromPrice(); as price) {
+        <span class="HomePage-price">From {{ price }} per card</span>
+      }
+    </div>
+  </div>
+
+  <div class="HomePage-stage">
+    @if (hero(); as template) {
+      <app-card-stage
+        [design]="template.config"
+        [text]="{
+          frontText: template.config.defaultFrontText ?? 'Merry Christmas',
+          insideMessage: template.config.defaultMessage ?? '',
+          signature: 'Love, the eCards elves',
+          font: template.config.font,
+          recipientName: 'you',
+        }"
+        [effects]="{ snow: true, sparkles: true }"
+        [(open)]="heroOpen"
+      />
+    } @else if (templates.error()) {
+      <div class="HomePage-offline">
+        <p>
+          The card shop is waking up. Make sure <code>e-card-api</code> is running on port 8001.
+        </p>
+        <button mat-stroked-button type="button" (click)="templates.reload()">Try again</button>
+      </div>
+    } @else {
+      <div class="HomePage-loading" aria-label="Loading">✦</div>
+    }
+  </div>
+</section>
+
+<section class="HomePage-steps" aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <ol class="HomePage-step-list">
+    <li class="HomePage-step">
+      <span class="HomePage-step-icon" aria-hidden="true">🎄</span>
+      <h3>Choose a design</h3>
+      <p>Every card is a real 3D card: it turns, opens and sparkles on any phone or computer.</p>
+    </li>
+    <li class="HomePage-step">
+      <span class="HomePage-step-icon" aria-hidden="true">✍️</span>
+      <h3>Make it yours</h3>
+      <p>Write your message, choose a font and add photos, animated GIFs or short video clips.</p>
+    </li>
+    <li class="HomePage-step">
+      <span class="HomePage-step-icon" aria-hidden="true">💌</span>
+      <h3>Send it</h3>
+      <p>Pay in pounds or euros. Send it now or schedule it, and see when each card is opened.</p>
+    </li>
+  </ol>
+</section>
+
+@if (featured().length) {
+  <section class="HomePage-featured" aria-labelledby="featured-title">
+    <div class="HomePage-featured-head">
+      <h2 id="featured-title">This season's favourites</h2>
+      <a routerLink="/cards">See all cards →</a>
+    </div>
+    <ul class="HomePage-grid">
+      @for (template of featured(); track template.id) {
+        <li>
+          <a class="HomePage-tile" [routerLink]="['/templates', template.id]">
+            <app-card-thumb [design]="template.config" [label]="template.name" />
+            <span class="HomePage-tile-name">{{ template.name }}</span>
+            <span class="HomePage-tile-price">{{
+              currency.format(currency.price(template.prices))
+            }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="HomePage-soon">
+  <h2>Coming soon</h2>
+  <p>Background music for your card, then your own voice message or song.</p>
+</section>

@@ -13,7 +13,9 @@ os.environ["EMAIL_MODE"] = "log"
 os.environ.pop("CRON_SECRET", None)
 
 from fastapi.testclient import TestClient  # noqa: E402
-from wiltech_labs_core import MemoryEmailSender, get_email_sender  # noqa: E402
+from wiltech_labs_core import MemoryEmailSender  # noqa: E402
+
+from core.emails import get_app_email_sender  # noqa: E402
 
 from main import app  # noqa: E402
 
@@ -28,7 +30,7 @@ def client(tmp_path, emails, monkeypatch):
     # A fresh database and file folder per test (migrations run on first use).
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / f"{uuid.uuid4()}.db"))
     monkeypatch.setenv("FILES_DIR", str(tmp_path / "files"))
-    app.dependency_overrides[get_email_sender] = lambda: emails
+    app.dependency_overrides[get_app_email_sender] = lambda: emails
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

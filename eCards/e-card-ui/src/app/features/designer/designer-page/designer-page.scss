@@ -1,0 +1,138 @@
+.DesignerPage {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 28px;
+  align-items: start;
+
+  &-preview {
+    position: sticky;
+    top: 84px;
+    height: calc(100vh - 120px);
+    min-height: 480px;
+  }
+
+  &-panel {
+    background: var(--ec-card);
+    border-radius: var(--ec-radius-lg);
+    padding: 24px;
+    box-shadow: var(--ec-shadow);
+  }
+
+  &-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &-template {
+    margin: 0;
+    color: var(--ec-green);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ec-muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+
+    &.is-error {
+      color: #b00020;
+      font-weight: 700;
+    }
+  }
+
+  &-locked {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 16px;
+    border-radius: var(--ec-radius);
+    background: #fff6dd;
+    margin-bottom: 16px;
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
+  &-error {
+    color: #b00020;
+    white-space: pre-line;
+  }
+
+  &-group {
+    border: 0;
+    margin: 0 0 20px;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+
+    legend {
+      font: 700 1.1rem var(--ec-font-display);
+      margin-bottom: 10px;
+      padding: 0;
+    }
+  }
+
+  &-help {
+    margin: 0 0 8px;
+    color: var(--ec-muted);
+    font-size: 0.9rem;
+  }
+
+  &-font {
+    font-size: 1.15rem;
+  }
+
+  &-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ec-line);
+  }
+
+  &-next {
+    --mat-button-filled-container-height: 48px;
+  }
+
+  &-missing {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    min-height: 40vh;
+    text-align: center;
+
+    p {
+      color: var(--ec-muted);
+      max-width: 36em;
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .DesignerPage {
+    grid-template-columns: 1fr;
+
+    &-preview {
+      position: relative;
+      top: 0;
+      height: 440px;
+      min-height: 0;
+    }
+  }
+}

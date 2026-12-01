@@ -1,5 +1,7 @@
 from fastapi import Depends, Request
-from wiltech_labs_core import EmailSender, get_database, get_email_sender
+from wiltech_labs_core import EmailSender, get_database
+
+from core.emails import get_app_email_sender
 
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
@@ -14,7 +16,7 @@ from orders.payments import PaymentGateway, get_payment_gateway
 def get_order_service(
     request: Request,
     gateway: PaymentGateway = Depends(get_payment_gateway),
-    email_sender: EmailSender = Depends(get_email_sender),
+    email_sender: EmailSender = Depends(get_app_email_sender),
 ) -> OrderService:
     db = get_database(request)
     return OrderService(

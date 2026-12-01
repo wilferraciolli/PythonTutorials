@@ -52,7 +52,9 @@ export class CardStage {
     return `radial-gradient(ellipse at 50% 30%, ${palette.cover}55 0%, ${palette.sky} 70%)`;
   });
   protected readonly isAurora = computed(() => this.design().scene === 'aurora');
-  protected readonly isStarry = computed(() => this.design().scene === 'starry' || this.design().scene === 'aurora');
+  protected readonly isStarry = computed(
+    () => this.design().scene === 'starry' || this.design().scene === 'aurora',
+  );
   protected readonly label = computed(() => `Christmas card: ${this.text().frontText}`);
 
   private readonly host = viewChild<ElementRef<HTMLElement>>('host');
@@ -119,7 +121,10 @@ export class CardStage {
   }
 
   /** Load (and replace) the drawable behind a media input whenever its href changes. */
-  private trackMedia(media: () => MediaRef | null, target: ReturnType<typeof signal<FrameSource | null>>): void {
+  private trackMedia(
+    media: () => MediaRef | null,
+    target: ReturnType<typeof signal<FrameSource | null>>,
+  ): void {
     let current: string | null = null;
     effect((onCleanup) => {
       const ref = media();

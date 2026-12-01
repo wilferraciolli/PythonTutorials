@@ -113,7 +113,12 @@ export class CardScene {
   private readonly camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   private readonly card = new Group();
   private readonly cover = new Group();
-  private readonly faces = { front: makeFace(), insideLeft: makeFace(), insideRight: makeFace(), back: makeFace() };
+  private readonly faces = {
+    front: makeFace(),
+    insideLeft: makeFace(),
+    insideRight: makeFace(),
+    back: makeFace(),
+  };
   private readonly edge = new MeshStandardMaterial({ color: '#f4efe6', roughness: 0.9 });
   private readonly snow: Points;
   private readonly sparkles: Points;
@@ -134,8 +139,15 @@ export class CardScene {
   private turnX = 0;
   private disposed = false;
 
-  constructor(private readonly container: HTMLElement, private readonly interactive = true) {
-    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  constructor(
+    private readonly container: HTMLElement,
+    private readonly interactive = true,
+  ) {
+    this.renderer = new WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.domElement.style.touchAction = interactive ? 'none' : 'auto';
@@ -151,8 +163,22 @@ export class CardScene {
     this.scene.add(this.accentLight);
 
     const box = new BoxGeometry(W, H, THICKNESS);
-    const base = new Mesh(box, [this.edge, this.edge, this.edge, this.edge, this.faces.insideRight.material, this.faces.back.material]);
-    const coverMesh = new Mesh(box, [this.edge, this.edge, this.edge, this.edge, this.faces.front.material, this.faces.insideLeft.material]);
+    const base = new Mesh(box, [
+      this.edge,
+      this.edge,
+      this.edge,
+      this.edge,
+      this.faces.insideRight.material,
+      this.faces.back.material,
+    ]);
+    const coverMesh = new Mesh(box, [
+      this.edge,
+      this.edge,
+      this.edge,
+      this.edge,
+      this.faces.front.material,
+      this.faces.insideLeft.material,
+    ]);
     coverMesh.position.x = W / 2;
     this.cover.position.set(-W / 2, 0, THICKNESS * 1.05);
     this.cover.add(coverMesh);
@@ -202,7 +228,11 @@ export class CardScene {
     this.scene.traverse((object) => {
       const mesh = object as Mesh;
       mesh.geometry?.dispose();
-      const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+      const materials = Array.isArray(mesh.material)
+        ? mesh.material
+        : mesh.material
+          ? [mesh.material]
+          : [];
       materials.forEach((material: Material) => {
         (material as MeshStandardMaterial).map?.dispose();
         material.dispose();
@@ -218,7 +248,7 @@ export class CardScene {
   private tick(): void {
     if (this.disposed) return;
     const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     const t = this.reducedMotion ? 0 : (now - this.started) / 1000;
 
@@ -226,7 +256,10 @@ export class CardScene {
     const target = this.open ? 1 : 0;
     if (this.progress !== target) {
       const step = dt / OPEN_SECONDS;
-      this.progress = target > this.progress ? Math.min(1, this.progress + step) : Math.max(0, this.progress - step);
+      this.progress =
+        target > this.progress
+          ? Math.min(1, this.progress + step)
+          : Math.max(0, this.progress - step);
     }
     const p = ease(this.progress);
     this.cover.rotation.y = -OPEN_ANGLE * p;
@@ -349,7 +382,9 @@ export class CardScene {
       const colour = this.sparkles.geometry.getAttribute('color') as BufferAttribute;
       const array = colour.array as Float32Array;
       for (let i = 0; i < this.sparklePhases.length; i++) {
-        const brightness = this.reducedMotion ? 0.6 : Math.max(0, Math.sin(t * 2.4 + this.sparklePhases[i])) ** 3;
+        const brightness = this.reducedMotion
+          ? 0.6
+          : Math.max(0, Math.sin(t * 2.4 + this.sparklePhases[i])) ** 3;
         array[i * 3] = array[i * 3 + 1] = array[i * 3 + 2] = brightness;
       }
       colour.needsUpdate = true;

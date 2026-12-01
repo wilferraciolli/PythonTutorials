@@ -7,7 +7,12 @@
   @if (supports3d) {
     <div #host class="CardStage-canvas" [attr.aria-label]="label()"></div>
   } @else {
-    <div class="CardStage-flat" [class.is-open]="open()" [attr.aria-label]="label()" (click)="toggle()">
+    <div
+      class="CardStage-flat"
+      [class.is-open]="open()"
+      [attr.aria-label]="label()"
+      (click)="toggle()"
+    >
       <canvas #left2d class="CardStage-face is-left" width="768" height="1075"></canvas>
       <canvas #right2d class="CardStage-face is-right" width="768" height="1075"></canvas>
       <canvas #front2d class="CardStage-face is-front" width="768" height="1075"></canvas>
@@ -20,7 +25,9 @@
         {{ open() ? 'Close the card' : 'Open the card' }}
       </button>
       @if (supports3d && interactive()) {
-        <span class="CardStage-hint">Drag to turn · tap the card to open</span>
+        <span class="CardStage-hint"
+          >Drag to turn · tap the card to {{ open() ? 'close' : 'open' }}</span
+        >
       }
     </div>
   }

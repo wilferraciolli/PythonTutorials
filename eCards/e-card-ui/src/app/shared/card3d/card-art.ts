@@ -36,7 +36,12 @@ export const FONT_FAMILIES: Record<CardFont, string> = {
 };
 
 // Script faces run small at the same size; scale them up to match.
-const FONT_SCALE: Record<CardFont, number> = { classic: 1, script: 1.35, modern: 0.95, playful: 1.15 };
+const FONT_SCALE: Record<CardFont, number> = {
+  classic: 1,
+  script: 1.35,
+  modern: 0.95,
+  playful: 1.15,
+};
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -479,7 +484,15 @@ const drawGifts: ArtPainter = (ctx, cx, cy, s, t, p) => {
     ctx.fillRect(x + s * w * 0.42, y - s * 0.07 - bounce, s * w * 0.16, s * 0.08);
     for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.ellipse(x + s * w * 0.5 + side * s * 0.05, y - s * 0.1 - bounce, s * 0.05, s * 0.03, side * 0.4, 0, Math.PI * 2);
+      ctx.ellipse(
+        x + s * w * 0.5 + side * s * 0.05,
+        y - s * 0.1 - bounce,
+        s * 0.05,
+        s * 0.03,
+        side * 0.4,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
   });
@@ -507,7 +520,8 @@ const drawCabin: ArtPainter = (ctx, cx, cy, s, t, p) => {
     ctx.fillStyle = g;
     ctx.beginPath();
     for (let x = -s * 0.7; x <= s * 0.7; x += 8) {
-      const y = cy - s * (0.55 - band * 0.1) + Math.sin(x / (s * 0.18) + t * (0.8 + band * 0.3)) * s * 0.06;
+      const y =
+        cy - s * (0.55 - band * 0.1) + Math.sin(x / (s * 0.18) + t * (0.8 + band * 0.3)) * s * 0.06;
       if (x === -s * 0.7) ctx.moveTo(cx + x, y);
       else ctx.lineTo(cx + x, y);
     }
@@ -549,7 +563,13 @@ const drawCabin: ArtPainter = (ctx, cx, cy, s, t, p) => {
     const phase = (t * 0.35 + i / 5) % 1;
     ctx.fillStyle = `rgba(230,230,240,${0.5 * (1 - phase)})`;
     ctx.beginPath();
-    ctx.arc(cx + s * (0.18 + Math.sin(phase * 6) * 0.04), cy - s * (0.2 + phase * 0.4), s * (0.03 + phase * 0.05), 0, Math.PI * 2);
+    ctx.arc(
+      cx + s * (0.18 + Math.sin(phase * 6) * 0.04),
+      cy - s * (0.2 + phase * 0.4),
+      s * (0.03 + phase * 0.05),
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
   }
   // glowing windows
@@ -579,7 +599,16 @@ export const FRONT_ART_KEYS = Object.keys(ART);
 // --- faces -------------------------------------------------------------------
 
 /** Draw `source` cover-fitted into a rounded frame. */
-function framedMedia(ctx: Ctx, source: FrameSource, x: number, y: number, w: number, h: number, t: number, frame: string): void {
+function framedMedia(
+  ctx: Ctx,
+  source: FrameSource,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  t: number,
+  frame: string,
+): void {
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   roundRect(ctx, x + 6, y + 10, w, h, 18);
@@ -639,7 +668,13 @@ export function paintFront(
     ctx.shadowColor = 'rgba(0,0,0,0.35)';
     ctx.shadowBlur = 12;
     const blockHeight = fitted.lines.length * fitted.lineHeight;
-    drawLines(ctx, fitted.lines, w / 2, box.y + (box.h - blockHeight) / 2 + fitted.lineHeight / 2, fitted.lineHeight);
+    drawLines(
+      ctx,
+      fitted.lines,
+      w / 2,
+      box.y + (box.h - blockHeight) / 2 + fitted.lineHeight / 2,
+      fitted.lineHeight,
+    );
     ctx.shadowBlur = 0;
   }
 }
@@ -673,8 +708,11 @@ export function paintInsideLeft(
 
   if (text.personalMessage?.trim()) {
     // a little note pinned to the card, in the sender's words for this person
-    const top = media ? h * 0.7 : h * 0.3;
-    const noteH = media ? h * 0.24 : h * 0.4;
+    const maxH = media ? h * 0.24 : h * 0.4;
+    const fitted = fitText(ctx, text.personalMessage, text.font, w * 0.62, maxH - 60, 38, 20);
+    // The note is only as tall as its words need.
+    const noteH = Math.min(maxH, fitted.lines.length * fitted.lineHeight + 70);
+    const top = media ? h * 0.7 : h * 0.3 + (maxH - noteH) / 2;
     ctx.save();
     ctx.translate(w / 2, top + noteH / 2);
     ctx.rotate(-0.03);
@@ -685,7 +723,7 @@ export function paintInsideLeft(
     ctx.shadowBlur = 0;
     ctx.fillStyle = p.accent;
     ctx.fillRect(-30, -noteH / 2 - 14, 60, 26);
-    const fitted = fitText(ctx, text.personalMessage, text.font, w * 0.62, noteH - 60, 38, 20);
+    ctx.font = `400 ${fitted.size}px ${FONT_FAMILIES[text.font]}`;
     ctx.fillStyle = p.insideText;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -719,14 +757,28 @@ export function paintInsideRight(ctx: Ctx, design: CardDesign, text: CardText): 
     y += 110;
   }
   const signatureSpace = text.signature.trim() ? 180 : 60;
-  const fitted = fitText(ctx, text.insideMessage, text.font, w - 180, h - y - signatureSpace - 60, 54, 24);
+  const fitted = fitText(
+    ctx,
+    text.insideMessage,
+    text.font,
+    w - 180,
+    h - y - signatureSpace - 60,
+    54,
+    24,
+  );
   drawLines(ctx, fitted.lines, 90, y, fitted.lineHeight);
 
   if (text.signature.trim()) {
     const sig = fitText(ctx, text.signature, text.font, w - 220, 120, 58, 30);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    drawLines(ctx, sig.lines, w - 90, h - 110 - (sig.lines.length - 1) * sig.lineHeight, sig.lineHeight);
+    drawLines(
+      ctx,
+      sig.lines,
+      w - 90,
+      h - 110 - (sig.lines.length - 1) * sig.lineHeight,
+      sig.lineHeight,
+    );
   }
 }
 
@@ -753,6 +805,8 @@ export function paintBack(ctx: Ctx, design: CardDesign): void {
 export async function loadCardFonts(): Promise<void> {
   if (!('fonts' in document)) return;
   await Promise.allSettled(
-    Object.values(FONT_FAMILIES).map((family) => document.fonts.load(`400 48px ${family.split(',')[0]}`)),
+    Object.values(FONT_FAMILIES).map((family) =>
+      document.fonts.load(`400 48px ${family.split(',')[0]}`),
+    ),
   );
 }

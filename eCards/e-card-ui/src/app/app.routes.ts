@@ -12,7 +12,8 @@ export const routes: Routes = [
   {
     path: 'cards',
     title: 'Choose a card · eCards',
-    loadComponent: () => import('./features/gallery/gallery-page/gallery-page').then((m) => m.GalleryPage),
+    loadComponent: () =>
+      import('./features/gallery/gallery-page/gallery-page').then((m) => m.GalleryPage),
   },
   {
     path: 'templates/:templateId',
@@ -23,7 +24,8 @@ export const routes: Routes = [
   {
     path: 'design/:cardId',
     title: 'Design your card · eCards',
-    loadComponent: () => import('./features/designer/designer-page/designer-page').then((m) => m.DesignerPage),
+    loadComponent: () =>
+      import('./features/designer/designer-page/designer-page').then((m) => m.DesignerPage),
   },
   {
     path: 'send/:cardId',
@@ -38,12 +40,14 @@ export const routes: Routes = [
   {
     path: 'my-cards',
     title: 'My cards · eCards',
-    loadComponent: () => import('./features/my-cards/my-cards-page/my-cards-page').then((m) => m.MyCardsPage),
+    loadComponent: () =>
+      import('./features/my-cards/my-cards-page/my-cards-page').then((m) => m.MyCardsPage),
   },
   {
     path: 'c/:token',
     title: "You've got a card! · eCards",
-    loadComponent: () => import('./features/viewer/viewer-page/viewer-page').then((m) => m.ViewerPage),
+    loadComponent: () =>
+      import('./features/viewer/viewer-page/viewer-page').then((m) => m.ViewerPage),
   },
   {
     path: 'admin',

@@ -10,3 +10,15 @@ class TemplateCategory(str, Enum):
     FUN = "FUN"
     ELEGANT = "ELEGANT"
     KIDS = "KIDS"
+
+
+class FrontArt(str, Enum):
+    """The animated artworks the UI can draw on a cover (see the UI's card-art.ts)."""
+    TREE = "tree"
+    SNOWMAN = "snowman"
+    BAUBLE = "bauble"
+    REINDEER = "reindeer"
+    STAR = "star"
+    WREATH = "wreath"
+    GIFT = "gift"
+    CABIN = "cabin"

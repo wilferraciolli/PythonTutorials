@@ -1,6 +1,10 @@
 # eCards — Product & Feature Specification
 
-> Status: **documentation only** (no code yet). Created 2026-12-01.
+> Status: **MVP built** (2026-12-01): see the checklist in section 15. Created 2026-12-01.
+>
+> Decisions so far: guests **and** signed-in users can use everything (same Clerk
+> instance as showcase); prices in **GBP and EUR**.
+>
 > This folder is self-contained so it can be moved into its own repository later.
 
 ## 1. Vision
@@ -235,23 +239,23 @@ Notes:
 ## 14. Open questions
 
 1. Pricing: price per card? A free tier? Bulk packs?
-2. Can visitors check out as guests, or must they sign in before paying?
+2. ~~Can visitors check out as guests?~~ **Decided: yes.** Guests are identified by a browser token, and signing in adopts their cards.
 3. Which email provider and sending domain?
 4. Hosting: Cloudflare (Workers + D1 + R2) versus home server or a container platform for the API?
 5. Will the 3D templates be designed in-house (Blender → glTF) or bought or commissioned?
 6. How long are card links and media kept after delivery?
-7. Is the launch UK-only (GBP) at first, or does it need several currencies?
+7. ~~Currencies?~~ **Decided: GBP and EUR**, each template priced in both.
 
 ## 15. MVP checklist (Christmas launch)
 
-- [ ] 5–10 Christmas 3D templates (glTF + config)
-- [ ] Template gallery + 3D preview
-- [ ] Designer: message slots, image/animated-image upload, stock animations, effects
-- [ ] Drafts + autosave
-- [ ] Recipients + immediate/scheduled sending
-- [ ] Stripe checkout + webhook
-- [ ] Email with animated preview + "Open your card" link
-- [ ] Recipient viewer (3D + 2D fallback), open tracking, thank-you reply
-- [ ] Sender dashboard
-- [ ] Moderation, rate limits, unsubscribe/block
-- [ ] Admin: templates, orders, refunds
+- [x] 8 Christmas templates: animated art drawn in code (not glTF) on a Three.js hinged card
+- [x] Template gallery + 3D preview
+- [x] Designer: message slots, image/animated GIF/WebP/MP4 upload, effects (stock animation library: not yet)
+- [x] Drafts + autosave
+- [x] Recipients + immediate/scheduled sending
+- [x] Stripe checkout + webhook (fake mode for dev)
+- [x] Email with still preview + "Open your card" link (server-rendered animated preview: not yet)
+- [x] Recipient viewer (envelope, 3D + 2D fallback), open tracking, thank-you reply
+- [x] Sender dashboard
+- [ ] Moderation, rate limits, unsubscribe/block (upload type checks and per-order limits only)
+- [x] Admin: templates, orders, refunds

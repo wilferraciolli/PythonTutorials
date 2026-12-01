@@ -1,0 +1,47 @@
+<header class="GalleryPage-head">
+  <div>
+    <h1>Christmas cards</h1>
+    <p class="GalleryPage-lede">Every design opens in 3D. Tap one to see it move.</p>
+  </div>
+  <mat-button-toggle-group
+    aria-label="Filter by style"
+    hideSingleSelectionIndicator
+    [value]="category()"
+    (change)="category.set($event.value)"
+  >
+    @for (option of categories; track option.value) {
+      <mat-button-toggle [value]="option.value">{{ option.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</header>
+
+@if (templates.error()) {
+  <div class="GalleryPage-message" role="alert">
+    <p>We couldn't load the cards just now.</p>
+    <button mat-stroked-button type="button" (click)="templates.reload()">Try again</button>
+  </div>
+} @else {
+  <ul class="GalleryPage-grid" [attr.aria-busy]="templates.isLoading()">
+    @for (template of templates.value() ?? []; track template.id) {
+      <li>
+        <a class="GalleryPage-tile" [routerLink]="['/templates', template.id]">
+          <app-card-thumb [design]="template.config" [label]="template.name" />
+          <span class="GalleryPage-name">
+            {{ template.name }}
+            @if (template.isPremium) {
+              <span class="GalleryPage-badge">Premium</span>
+            }
+          </span>
+          <span class="GalleryPage-description">{{ template.description }}</span>
+          <span class="GalleryPage-price">{{
+            currency.format(currency.price(template.prices))
+          }}</span>
+        </a>
+      </li>
+    } @empty {
+      @if (!templates.isLoading()) {
+        <li class="GalleryPage-message">No cards in this style yet.</li>
+      }
+    }
+  </ul>
+}

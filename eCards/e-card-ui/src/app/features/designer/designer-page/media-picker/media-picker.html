@@ -1,0 +1,105 @@
+<div class="MediaPicker">
+  <div class="MediaPicker-row">
+    <div class="MediaPicker-preview" aria-hidden="true">
+      @if (selected(); as media) {
+        @if (isVideo(media.contentType)) {
+          <video
+            [src]="src(media.href)"
+            crossorigin="anonymous"
+            muted
+            autoplay
+            loop
+            playsinline
+          ></video>
+        } @else {
+          <img [src]="src(media.href)" crossorigin="anonymous" alt="" />
+        }
+      } @else {
+        <mat-icon>image</mat-icon>
+      }
+    </div>
+
+    <div class="MediaPicker-body">
+      <span class="MediaPicker-label">{{ label() }}</span>
+      <div class="MediaPicker-actions">
+        <label class="MediaPicker-upload" [class.is-disabled]="disabled() || uploading()">
+          <input
+            type="file"
+            class="visually-hidden"
+            [accept]="accept"
+            [disabled]="disabled() || uploading()"
+            (change)="upload($event)"
+          />
+          @if (uploading()) {
+            <mat-spinner diameter="16" />
+            Uploading…
+          } @else {
+            <mat-icon>upload</mat-icon>
+            Upload
+          }
+        </label>
+        @if ((library.value() ?? []).length) {
+          <button
+            mat-button
+            type="button"
+            [disabled]="disabled()"
+            (click)="showLibrary.set(!showLibrary())"
+          >
+            {{ showLibrary() ? 'Hide uploads' : 'My uploads' }}
+          </button>
+        }
+        @if (selected()) {
+          <button
+            mat-button
+            type="button"
+            [disabled]="disabled()"
+            (click)="selectedChange.emit(null)"
+          >
+            Remove
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="MediaPicker-error" role="alert">{{ message }}</p>
+  }
+
+  @if (showLibrary()) {
+    <ul class="MediaPicker-library" aria-label="Your uploads">
+      @for (media of library.value() ?? []; track media.id) {
+        <li>
+          <button
+            type="button"
+            class="MediaPicker-item"
+            [class.is-selected]="selected()?.id === media.id"
+            [attr.aria-label]="'Use ' + (media.originalName || 'this upload')"
+            (click)="choose(media)"
+          >
+            @if (isVideo(media.contentType)) {
+              <video
+                [src]="src(media.links['content'].href)"
+                crossorigin="anonymous"
+                muted
+                autoplay
+                loop
+                playsinline
+              ></video>
+            } @else {
+              <img
+                [src]="src(media.links['content'].href)"
+                crossorigin="anonymous"
+                alt=""
+                loading="lazy"
+              />
+            }
+            @if (media.kind === 'ANIMATION') {
+              <span class="MediaPicker-badge">Animated</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

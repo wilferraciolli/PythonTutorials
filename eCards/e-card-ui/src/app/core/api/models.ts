@@ -10,12 +10,7 @@ export type TemplateCategory = 'CLASSIC' | 'FUN' | 'ELEGANT' | 'KIDS';
 export type MediaKind = 'IMAGE' | 'ANIMATION';
 export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED';
 export type DeliveryStatus =
-  | 'PENDING_PAYMENT'
-  | 'SCHEDULED'
-  | 'SENDING'
-  | 'SENT'
-  | 'FAILED'
-  | 'CANCELLED';
+  'PENDING_PAYMENT' | 'SCHEDULED' | 'SENDING' | 'SENT' | 'FAILED' | 'CANCELLED';
 
 export interface CardPalette {
   cover: string;

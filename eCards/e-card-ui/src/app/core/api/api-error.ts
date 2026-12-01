@@ -10,7 +10,10 @@ interface FastApiValidationItem {
  * `{"detail": "..."}` for its own errors and FastAPI's list of field
  * problems for invalid input.
  */
-export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+export function errorMessage(
+  error: unknown,
+  fallback = 'Something went wrong. Please try again.',
+): string {
   if (!(error instanceof HttpErrorResponse)) {
     return error instanceof Error && error.message ? error.message : fallback;
   }

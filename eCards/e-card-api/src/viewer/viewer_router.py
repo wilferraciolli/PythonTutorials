@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, Request
-from wiltech_labs_core import EmailSender, get_database, get_email_sender
+from wiltech_labs_core import EmailSender, get_database
+
+from core.emails import get_app_email_sender
 
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
@@ -17,7 +19,7 @@ router = APIRouter(prefix="/c", tags=["viewer"])
 
 def get_viewer_service(
     request: Request,
-    email_sender: EmailSender = Depends(get_email_sender),
+    email_sender: EmailSender = Depends(get_app_email_sender),
 ) -> ViewerService:
     db = get_database(request)
     cards = CardRepository(db)

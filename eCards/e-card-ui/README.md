@@ -1,59 +1,62 @@
-# ECardUi
+# e-card-ui
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.0.
+Angular 22 front end for eCards. Guests and signed-in users can design a
+**3D animated Christmas card**, pay in pounds or euros, send it by email and
+see when it's opened. Recipients open it at `/c/:token` without an account.
+See [`../FEATURES.md`](../FEATURES.md).
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run it
 
 ```bash
-ng generate component component-name
+npm install
+npm start        # http://localhost:4200, talks to e-card-api on :8001
+npm test         # vitest
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Start [`../e-card-api`](../e-card-api) first (port 8001).
 
-```bash
-ng generate --help
-```
+## Routes
 
-## Building
+| Path | Who | Screen |
+|---|---|---|
+| `/` | anyone | Landing page with a live 3D card |
+| `/cards` | anyone | Gallery, filter by style |
+| `/templates/:id` | anyone | 3D preview, "Personalise" starts a draft |
+| `/design/:cardId` | owner | Designer: greeting, message, signature, lettering, pictures/animations, snow/sparkles, autosave |
+| `/send/:cardId` | owner | Recipients (with a note each), now or a date and time, GBP/EUR, pay |
+| `/orders/:orderId` | owner | Confirmation and each recipient's status |
+| `/my-cards` | owner | Sent (opened, replies, cancel, copy link), drafts, orders |
+| `/c/:token` | recipient | Envelope, then the 3D card opens, then a thank-you reply |
+| `/admin` | admins | Publish designs, set prices, refund |
 
-To build the project run:
+"Owner" means whoever made it: a signed-in user, or a guest identified by a
+random token in local storage (`core/guest`). Signing in moves guest cards to
+the account.
 
-```bash
-ng build
-```
+## How the 3D card works
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- `shared/card3d/card-art.ts` paints the four faces (front, inside left, inside
+  right, back) on canvases. Each design's artwork (tree, snowman, bauble,
+  reindeer, star, wreath, gifts, cabin) is drawn and animated in code, so
+  templates need no image files.
+- `shared/card3d/card-scene.ts` is the Three.js scene: a cover hinged on a
+  base panel, snow and sparkle particles, drag to turn, tap to open.
+- `shared/card3d/media-source.ts` plays uploads on the card. Videos loop.
+  Animated GIF/WebP play frame by frame through WebCodecs `ImageDecoder`;
+  browsers without it (Safari) show the first frame.
+- `shared/card-stage` wraps all of this for pages. Without WebGL it shows the
+  same faces flat, and it respects `prefers-reduced-motion`.
 
-## Running unit tests
+Auth is the same Clerk setup as `showcase` (`@wiltech-labs/ngx-auth`, JWT
+template `wiltech-dev-api`), and calls go through
+`@wiltech-labs/ngx-api-client`.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Where this departs from `showcase/docs/ANGULAR_APP_CONVENTIONS.md`
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Forms use plain signals with `(input)` handlers, not Signal Forms or
+  `ngx-forms`.
+- Unit tests cover logic only (guest token, currency, scheduling); there are
+  no per-component specs yet.
+- Local date and time are converted with `Date`, not `Temporal`.
+- The theme uses its own festive seeds (red and green), not the house palette.

@@ -32,7 +32,13 @@
     position: absolute;
     inset: -20% -10% 40%;
     z-index: -1;
-    background: linear-gradient(100deg, transparent 10%, #5ce1b566 35%, #9b5de555 55%, transparent 80%);
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      #5ce1b566 35%,
+      #9b5de555 55%,
+      transparent 80%
+    );
     filter: blur(30px);
     animation: CardStage-aurora 9s ease-in-out infinite alternate;
   }

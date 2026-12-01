@@ -6,8 +6,26 @@ const STORAGE_KEY = 'ecards.currency';
 
 // Regions whose shoppers expect euro prices by default.
 const EURO_REGIONS = new Set([
-  'AT', 'BE', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
-  'NL', 'PT', 'SI', 'SK',
+  'AT',
+  'BE',
+  'CY',
+  'DE',
+  'EE',
+  'ES',
+  'FI',
+  'FR',
+  'GR',
+  'HR',
+  'IE',
+  'IT',
+  'LT',
+  'LU',
+  'LV',
+  'MT',
+  'NL',
+  'PT',
+  'SI',
+  'SK',
 ]);
 
 export function defaultCurrency(language: string): Currency {
@@ -45,6 +63,8 @@ export class CurrencyStore {
 
   private initial(): Currency {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === 'GBP' || saved === 'EUR' ? saved : defaultCurrency(navigator.language || 'en-GB');
+    return saved === 'GBP' || saved === 'EUR'
+      ? saved
+      : defaultCurrency(navigator.language || 'en-GB');
   }
 }

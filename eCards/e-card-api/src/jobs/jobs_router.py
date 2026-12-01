@@ -1,7 +1,9 @@
 import hmac
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from wiltech_labs_core import EmailSender, get_config, get_email_sender
+from wiltech_labs_core import EmailSender, get_config
+
+from core.emails import get_app_email_sender
 
 from deliveries.dispatcher import build_dispatcher
 
@@ -15,7 +17,7 @@ router = APIRouter(prefix="/jobs", tags=["jobs"], include_in_schema=False)
 async def dispatch_due_cards(
     request: Request,
     x_cron_secret: str = Header(default=""),
-    email_sender: EmailSender = Depends(get_email_sender),
+    email_sender: EmailSender = Depends(get_app_email_sender),
 ) -> dict:
     secret = get_config(request, "CRON_SECRET")
     if not secret:

@@ -1,0 +1,148 @@
+<header class="MyCardsPage-head">
+  <div>
+    <h1>My cards</h1>
+    @if (deliveries.value()?.length) {
+      <p class="MyCardsPage-lede">{{ deliveries.value()!.length }} sent · {{ opened() }} opened</p>
+    }
+  </div>
+  <a mat-flat-button routerLink="/cards"><mat-icon>add</mat-icon> New card</a>
+</header>
+
+@if (!auth.isSignedIn()) {
+  <div class="MyCardsPage-guest" role="note">
+    <mat-icon>info</mat-icon>
+    <p>
+      You're using eCards as a guest, so your cards are saved in this browser only.
+      <button type="button" class="MyCardsPage-link" (click)="auth.signIn()">Sign in</button>
+      to keep them in your account and see them on any device.
+    </p>
+  </div>
+}
+
+@if (error(); as message) {
+  <p class="MyCardsPage-error" role="alert">{{ message }}</p>
+}
+
+<mat-tab-group mat-stretch-tabs="false" animationDuration="200ms">
+  <mat-tab [label]="'Sent (' + (deliveries.value()?.length ?? 0) + ')'">
+    <ul class="MyCardsPage-list">
+      @for (delivery of deliveries.value() ?? []; track delivery.id) {
+        <li class="MyCardsPage-row">
+          <div class="MyCardsPage-main">
+            <strong>{{ delivery.recipientName }}</strong>
+            <span class="MyCardsPage-muted"
+              >{{ delivery.recipientEmail }} · {{ delivery.cardTitle }}</span
+            >
+            <span class="MyCardsPage-muted">
+              @if (delivery.openedAt) {
+                Opened {{ formatDateTime(delivery.openedAt) }}
+              } @else if (delivery.sentAt) {
+                Delivered {{ formatDateTime(delivery.sentAt) }}, not opened yet
+              } @else if (delivery.status === 'SCHEDULED') {
+                Arrives {{ formatDateTime(delivery.scheduledAt) }}
+              }
+            </span>
+            @for (reply of delivery.replies; track reply.id) {
+              <blockquote class="MyCardsPage-reply">
+                <mat-icon>favorite</mat-icon>
+                “{{ reply.message }}”
+              </blockquote>
+            }
+          </div>
+          <span
+            class="MyCardsPage-status"
+            [attr.data-status]="delivery.status"
+            [class.is-opened]="!!delivery.openedAt"
+          >
+            {{ delivery.openedAt ? 'Opened' : statusLabels[delivery.status] }}
+          </span>
+          <div class="MyCardsPage-actions">
+            @if (delivery.links['viewCard']) {
+              <a mat-button [href]="viewerUrl(delivery, true)" target="_blank" rel="noopener"
+                >Preview</a
+              >
+              <button mat-button type="button" (click)="copyLink(delivery)">
+                {{ copied() === delivery.id ? 'Copied!' : 'Copy link' }}
+              </button>
+            }
+            @if (delivery.links['cancelDelivery']) {
+              <button
+                mat-button
+                type="button"
+                class="MyCardsPage-danger"
+                (click)="cancel(delivery)"
+              >
+                Cancel
+              </button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="MyCardsPage-empty">
+          @if (deliveries.isLoading()) {
+            <mat-spinner diameter="32" />
+          } @else {
+            Nothing sent yet. Your sent cards and their replies will show up here.
+          }
+        </li>
+      }
+    </ul>
+  </mat-tab>
+
+  <mat-tab [label]="'Drafts (' + drafts().length + ')'">
+    <ul class="MyCardsPage-grid">
+      @for (card of drafts(); track card.id) {
+        <li class="MyCardsPage-draft">
+          <a [routerLink]="['/design', card.id]">
+            <app-card-thumb
+              [design]="card.template.config"
+              [frontText]="card.frontText"
+              [font]="card.font"
+              [label]="card.title"
+            />
+          </a>
+          <strong>{{ card.title }}</strong>
+          <span class="MyCardsPage-muted">Edited {{ formatDateTime(card.updatedDate) }}</span>
+          <div class="MyCardsPage-actions">
+            <a mat-button [routerLink]="['/design', card.id]">Edit</a>
+            <a mat-button [routerLink]="['/send', card.id]">Send</a>
+            <button mat-button type="button" class="MyCardsPage-danger" (click)="remove(card)">
+              Delete
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="MyCardsPage-empty">
+          @if (cards.isLoading()) {
+            <mat-spinner diameter="32" />
+          } @else {
+            No drafts. <a routerLink="/cards">Choose a card</a> to start one.
+          }
+        </li>
+      }
+    </ul>
+  </mat-tab>
+
+  <mat-tab [label]="'Orders (' + (orders.value()?.length ?? 0) + ')'">
+    <ul class="MyCardsPage-list">
+      @for (order of orders.value() ?? []; track order.id) {
+        <li class="MyCardsPage-row">
+          <div class="MyCardsPage-main">
+            <a [routerLink]="['/orders', order.id]"
+              ><strong>{{ order.cardTitle }}</strong></a
+            >
+            <span class="MyCardsPage-muted">
+              {{ formatDateTime(order.createdDate) }} · {{ order.quantity }} recipient(s)
+            </span>
+          </div>
+          <span class="MyCardsPage-status" [attr.data-status]="order.status">{{
+            orderLabels[order.status]
+          }}</span>
+          <strong>{{ money(order) }}</strong>
+        </li>
+      } @empty {
+        <li class="MyCardsPage-empty">No orders yet.</li>
+      }
+    </ul>
+  </mat-tab>
+</mat-tab-group>

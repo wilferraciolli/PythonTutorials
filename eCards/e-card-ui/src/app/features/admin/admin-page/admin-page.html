@@ -1,0 +1,105 @@
+<h1>Admin</h1>
+
+@if (forbidden()) {
+  <p class="AdminPage-note" role="alert">Only admins can see this page.</p>
+} @else {
+  @if (error(); as message) {
+    <p class="AdminPage-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="AdminPage-section" aria-labelledby="templates-title">
+    <h2 id="templates-title">Card designs</h2>
+    @if (templates.isLoading()) {
+      <mat-spinner diameter="32" />
+    }
+    <table class="AdminPage-table">
+      <thead>
+        <tr>
+          <th scope="col">Design</th>
+          <th scope="col">Category</th>
+          <th scope="col">£ GBP</th>
+          <th scope="col">€ EUR</th>
+          <th scope="col">Published</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (template of templates.value() ?? []; track template.id) {
+          <tr>
+            <td>{{ template.name }}</td>
+            <td>{{ template.category }}</td>
+            <td>
+              <input
+                class="AdminPage-price"
+                type="number"
+                min="0"
+                step="0.01"
+                [attr.aria-label]="template.name + ' price in pounds'"
+                [value]="template.prices.gbp"
+                (change)="savePrice(template, 'priceGbp', $any($event.target).value)"
+              />
+            </td>
+            <td>
+              <input
+                class="AdminPage-price"
+                type="number"
+                min="0"
+                step="0.01"
+                [attr.aria-label]="template.name + ' price in euros'"
+                [value]="template.prices.eur"
+                (change)="savePrice(template, 'priceEur', $any($event.target).value)"
+              />
+            </td>
+            <td>
+              <mat-slide-toggle
+                [checked]="!!template.isPublished"
+                [attr.aria-label]="'Publish ' + template.name"
+                (change)="togglePublished(template, $event.checked)"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="AdminPage-section" aria-labelledby="orders-title">
+    <h2 id="orders-title">Recent orders</h2>
+    <p class="AdminPage-note">Paid revenue: {{ revenue() }}</p>
+    <table class="AdminPage-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Card</th>
+          <th scope="col">Sender</th>
+          <th scope="col">Recipients</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders.value() ?? []; track order.id) {
+          <tr>
+            <td>{{ formatDateTime(order.createdDate) }}</td>
+            <td>{{ order.cardTitle }}</td>
+            <td>
+              {{ order.senderName }}<br /><small>{{ order.senderEmail }}</small>
+            </td>
+            <td>{{ order.quantity }}</td>
+            <td>{{ money(order) }}</td>
+            <td>{{ orderLabels[order.status] }}</td>
+            <td>
+              @if (order.links['refund']) {
+                <button mat-button type="button" (click)="refund(order)">Refund</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="AdminPage-note">No orders yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

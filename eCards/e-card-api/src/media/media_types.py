@@ -8,6 +8,11 @@ from typing import Optional
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 
 
+class MediaStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    REMOVED = "REMOVED"  # taken down by an admin
+
+
 class MediaKind(str, Enum):
     IMAGE = "IMAGE"          # still picture
     ANIMATION = "ANIMATION"  # animated GIF / WebP, or a short muted video loop

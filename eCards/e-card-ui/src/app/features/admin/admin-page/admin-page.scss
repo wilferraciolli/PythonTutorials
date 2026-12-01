@@ -1,0 +1,46 @@
+.AdminPage {
+  &-section {
+    margin-top: 28px;
+    background: var(--ec-card);
+    border-radius: var(--ec-radius-lg);
+    padding: 24px;
+    box-shadow: var(--ec-shadow);
+    overflow-x: auto;
+  }
+
+  &-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--ec-line);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ec-muted);
+    }
+  }
+
+  &-price {
+    width: 90px;
+    padding: 6px 8px;
+    border: 1px solid var(--ec-line);
+    border-radius: 8px;
+    font: inherit;
+  }
+
+  &-note {
+    color: var(--ec-muted);
+  }
+
+  &-error {
+    color: #b00020;
+  }
+}
