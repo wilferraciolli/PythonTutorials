@@ -23,8 +23,8 @@ and local port `8001`.
 | 3 | Text Intelligence (#11) | [`text-intelligence/`](text-intelligence/) | ✅ Built and tested locally (needs a Groq key to answer) |
 | 4 | Doc → Markdown (#2) | [`doc-to-markdown/`](doc-to-markdown/) | ✅ Built and tested locally (PDF/Office need a Cloudflare token) |
 | 5 | OCR (#1) | [`ocr-service/`](ocr-service/) | ✅ Built and tested locally (needs a Groq, Gemini or OCR.space key) |
-| 6 | Invoice Extractor (#3) | | Next |
-| 7 | Speech-to-Text (#8) | | |
+| 6 | Invoice Extractor (#3) | [`invoice-extractor/`](invoice-extractor/) | ✅ Built and tested locally (calls the OCR service; needs a Groq key) |
+| 7 | Speech-to-Text (#8) | | Next |
 | 8 | Notification Hub (#15) | | |
 | 9 | Uptime Monitor (#16) | | |
 | 10 | Semantic Search / RAG (#12) | | |
