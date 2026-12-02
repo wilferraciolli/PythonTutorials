@@ -35,8 +35,8 @@ and local port `8001`.
 | 15 | Web Reader / Scraper (#4) | [`web-reader/`](web-reader/) | ✅ Built and tested locally (JSON needs Groq; render_js needs Browser Rendering) |
 | 16 | Image Tagger / Captioner (#7) | [`image-tagger/`](image-tagger/) | ✅ Built and tested locally (needs a Groq or Gemini key) |
 | 17 | Text-to-Speech (#9) | [`text-to-speech/`](text-to-speech/) | ✅ Built and tested locally (Workers AI Aura or a home TTS server) |
-| 18 | HTML/URL → PDF & Screenshot (#5) | | Next |
-| 19 | Image Toolkit (#6) | | |
+| 18 | HTML/URL → PDF & Screenshot (#5) | [`html-to-pdf/`](html-to-pdf/) | ✅ Built and tested locally (Browser Rendering or Gotenberg) |
+| 19 | Image Toolkit (#6) | | Next |
 
 "Tested locally" means the tests pass and the app works under uvicorn. Each
 service still needs a run under `pywrangler dev` (needs uv ≥ 0.13.4) and a
