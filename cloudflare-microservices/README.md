@@ -31,8 +31,8 @@ and local port `8001`.
 | 11 | Feed → JSON (#19) | [`feed-to-json/`](feed-to-json/) | ✅ Built and tested locally |
 | 12 | Translation (#10) | [`translation/`](translation/) | ✅ Built and tested locally (needs a Groq key or Workers AI) |
 | 13 | Webhook Inbox & Relay (#14) | [`webhook-inbox/`](webhook-inbox/) | ✅ Built and tested locally |
-| 14 | File Drop / Pastebin (#17) | | Next |
-| 15 | Web Reader / Scraper (#4) | | |
+| 14 | File Drop / Pastebin (#17) | [`file-drop/`](file-drop/) | ✅ Built and tested locally |
+| 15 | Web Reader / Scraper (#4) | | Next |
 | 16 | Image Tagger / Captioner (#7) | | |
 | 17 | Text-to-Speech (#9) | | |
 | 18 | HTML/URL → PDF & Screenshot (#5) | | |
