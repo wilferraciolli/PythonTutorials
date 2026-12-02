@@ -1,0 +1,1310 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Webhook Inbox & Relay",
+    "description": "Unique URLs that capture any webhook, verify its signature, keep it for inspection and replay, and relay it to your app with retries.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inboxes": {
+      "get": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "List Inboxes",
+        "operationId": "list_inboxes_api_inboxes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_InboxDTO__NoMetadata_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Create Inbox",
+        "operationId": "create_inbox_api_inboxes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InboxDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/inboxes/{inbox_id}": {
+      "get": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Get Inbox",
+        "operationId": "get_inbox_api_inboxes__inbox_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "inbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Inbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InboxDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Update Inbox",
+        "operationId": "update_inbox_api_inboxes__inbox_id__put",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "inbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Inbox Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InboxDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Delete Inbox",
+        "operationId": "delete_inbox_api_inboxes__inbox_id__delete",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "inbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Inbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inboxes/{inbox_id}/events": {
+      "get": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "List Events",
+        "description": "Newest first, without bodies (kept 30 days).",
+        "operationId": "list_events_api_inboxes__inbox_id__events_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "inbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Inbox Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_EventSummaryDTO__NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{event_id}": {
+      "get": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Get Event",
+        "description": "The full event: headers (credentials redacted) and body.",
+        "operationId": "get_event_api_events__event_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_EventDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{event_id}/replays": {
+      "post": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Replay Event",
+        "description": "Relays the event to the inbox's forward_url again, now.",
+        "operationId": "replay_event_api_events__event_id__replays_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_EventDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs": {
+      "post": {
+        "tags": [
+          "webhook inboxes"
+        ],
+        "summary": "Run Retries",
+        "description": "Retries relays that are due. The Worker's cron does this every minute.",
+        "operationId": "run_retries_api_runs_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RunDTO_NoMetadata_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/hooks/{token}": {
+      "patch": {
+        "tags": [
+          "capture"
+        ],
+        "summary": "Capture Webhook",
+        "description": "Stores the request as an event (and relays it). 401 on a bad signature, but the event is still stored.",
+        "operationId": "capture_webhook_hooks__token__patch",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "capture"
+        ],
+        "summary": "Capture Webhook",
+        "description": "Stores the request as an event (and relays it). 401 on a bad signature, but the event is still stored.",
+        "operationId": "capture_webhook_hooks__token__patch",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "capture"
+        ],
+        "summary": "Capture Webhook",
+        "description": "Stores the request as an event (and relays it). 401 on a bad signature, but the event is still stored.",
+        "operationId": "capture_webhook_hooks__token__patch",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "capture"
+        ],
+        "summary": "Capture Webhook",
+        "description": "Stores the request as an event (and relays it). 401 on a bad signature, but the event is still stored.",
+        "operationId": "capture_webhook_hooks__token__patch",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiResponse_EventDTO_NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EventDTO"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[EventDTO, NoMetadata]"
+      },
+      "ApiResponse_InboxDTO_NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/InboxDTO"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[InboxDTO, NoMetadata]"
+      },
+      "ApiResponse_RunDTO_NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RunDTO"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[RunDTO, NoMetadata]"
+      },
+      "ApiResponse_list_EventSummaryDTO__NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/EventSummaryDTO"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[list[EventSummaryDTO], NoMetadata]"
+      },
+      "ApiResponse_list_InboxDTO__NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/InboxDTO"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[list[InboxDTO], NoMetadata]"
+      },
+      "BodyEncoding": {
+        "type": "string",
+        "enum": [
+          "UTF8",
+          "BASE64"
+        ],
+        "title": "BodyEncoding"
+      },
+      "EventDTO": {
+        "properties": {
+          "links": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Links"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "inbox_id": {
+            "type": "string",
+            "title": "Inbox Id"
+          },
+          "received_date": {
+            "type": "string",
+            "title": "Received Date"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "signature_valid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Valid"
+          },
+          "forward_status": {
+            "$ref": "#/components/schemas/ForwardStatus"
+          },
+          "forward_attempts": {
+            "type": "integer",
+            "title": "Forward Attempts"
+          },
+          "last_forward_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Forward Status"
+          },
+          "last_forward_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Forward Error"
+          },
+          "next_attempt_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Attempt Date"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "body_encoding": {
+            "$ref": "#/components/schemas/BodyEncoding"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "inbox_id",
+          "received_date",
+          "method",
+          "size_bytes",
+          "forward_status",
+          "forward_attempts",
+          "headers",
+          "body",
+          "body_encoding"
+        ],
+        "title": "EventDTO"
+      },
+      "EventSummaryDTO": {
+        "properties": {
+          "links": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Links"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "inbox_id": {
+            "type": "string",
+            "title": "Inbox Id"
+          },
+          "received_date": {
+            "type": "string",
+            "title": "Received Date"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "signature_valid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Valid"
+          },
+          "forward_status": {
+            "$ref": "#/components/schemas/ForwardStatus"
+          },
+          "forward_attempts": {
+            "type": "integer",
+            "title": "Forward Attempts"
+          },
+          "last_forward_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Forward Status"
+          },
+          "last_forward_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Forward Error"
+          },
+          "next_attempt_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Attempt Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "inbox_id",
+          "received_date",
+          "method",
+          "size_bytes",
+          "forward_status",
+          "forward_attempts"
+        ],
+        "title": "EventSummaryDTO"
+      },
+      "ForwardStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PENDING",
+          "DELIVERED",
+          "FAILED",
+          "GAVE_UP",
+          "REJECTED"
+        ],
+        "title": "ForwardStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InboxDTO": {
+        "properties": {
+          "links": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Links"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "capture_url": {
+            "type": "string",
+            "title": "Capture Url",
+            "description": "Give this to the provider. It is the secret: keep it private."
+          },
+          "verification": {
+            "$ref": "#/components/schemas/Verification"
+          },
+          "has_signing_secret": {
+            "type": "boolean",
+            "title": "Has Signing Secret"
+          },
+          "signature_header": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Header"
+          },
+          "forward_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forward Url"
+          },
+          "events": {
+            "type": "integer",
+            "title": "Events"
+          },
+          "created_date": {
+            "type": "string",
+            "title": "Created Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "capture_url",
+          "verification",
+          "has_signing_secret",
+          "events",
+          "created_date"
+        ],
+        "title": "InboxDTO"
+      },
+      "InboxRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/Verification",
+            "default": "NONE"
+          },
+          "signing_secret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signing Secret",
+            "description": "The provider's webhook secret. On PUT, leave out to keep it."
+          },
+          "signature_header": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Header",
+            "description": "HMAC_SHA256 only (default X-Signature)"
+          },
+          "forward_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forward Url",
+            "description": "Relay each event here; leave out to only store"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "InboxRequest",
+        "description": "Body of `POST /inboxes` and `PUT /inboxes/{id}`."
+      },
+      "Link": {
+        "properties": {
+          "href": {
+            "type": "string",
+            "title": "Href"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "GET"
+          }
+        },
+        "type": "object",
+        "required": [
+          "href"
+        ],
+        "title": "Link",
+        "description": "A single navigation link describing a related action on a resource."
+      },
+      "Message": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "Message",
+        "description": "One entry in `_messages`: something useful to tell the client or user."
+      },
+      "MessageType": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "ERROR",
+          "SUCCESS"
+        ],
+        "title": "MessageType"
+      },
+      "NoMetadata": {
+        "properties": {},
+        "type": "object",
+        "title": "NoMetadata",
+        "description": "`_metadata` for a response whose fields have no client rules: `{}`."
+      },
+      "RunDTO": {
+        "properties": {
+          "retried": {
+            "type": "integer",
+            "title": "Retried"
+          },
+          "delivered": {
+            "type": "integer",
+            "title": "Delivered"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "gave_up": {
+            "type": "integer",
+            "title": "Gave Up"
+          }
+        },
+        "type": "object",
+        "required": [
+          "retried",
+          "delivered",
+          "failed",
+          "gave_up"
+        ],
+        "title": "RunDTO"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Verification": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "HMAC_SHA256",
+          "GITHUB",
+          "STRIPE",
+          "SVIX"
+        ],
+        "title": "Verification"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    }
+  }
+}

@@ -14,6 +14,9 @@ in the PythonTutorials repo): FastAPI, `uv`, routes under `/api`, the
 `_data` / `_metadata` / `_metaLinks` / `_messages` envelope, `AppError` errors,
 and local port `8001`.
 
+[`postman/`](postman/) holds one Postman collection covering every service,
+generated from their OpenAPI specs, with tests and request chaining.
+
 ## Status
 
 | Step | Service | Folder | Status |
