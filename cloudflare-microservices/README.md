@@ -30,8 +30,8 @@ and local port `8001`.
 | 10 | Semantic Search / RAG (#12) | [`semantic-search/`](semantic-search/) | ✅ Built and tested locally (needs Workers AI for embeddings, Groq for answers) |
 | 11 | Feed → JSON (#19) | [`feed-to-json/`](feed-to-json/) | ✅ Built and tested locally |
 | 12 | Translation (#10) | [`translation/`](translation/) | ✅ Built and tested locally (needs a Groq key or Workers AI) |
-| 13 | Webhook Inbox & Relay (#14) | | Next |
-| 14 | File Drop / Pastebin (#17) | | |
+| 13 | Webhook Inbox & Relay (#14) | [`webhook-inbox/`](webhook-inbox/) | ✅ Built and tested locally |
+| 14 | File Drop / Pastebin (#17) | | Next |
 | 15 | Web Reader / Scraper (#4) | | |
 | 16 | Image Tagger / Captioner (#7) | | |
 | 17 | Text-to-Speech (#9) | | |
