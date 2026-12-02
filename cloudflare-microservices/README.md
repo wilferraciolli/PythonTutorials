@@ -27,7 +27,7 @@ and local port `8001`.
 | 7 | Speech-to-Text (#8) | [`speech-to-text/`](speech-to-text/) | ✅ Built and tested locally (needs a Groq key or Cloudflare token) |
 | 8 | Notification Hub (#15) | [`notification-hub/`](notification-hub/) | ✅ Built and tested locally (needs at least one channel's settings) |
 | 9 | Uptime Monitor (#16) | [`uptime-monitor/`](uptime-monitor/) | ✅ Built and tested locally (alerts through the Notification Hub) |
-| 10 | Semantic Search / RAG (#12) | | Next |
+| 10 | Semantic Search / RAG (#12) | [`semantic-search/`](semantic-search/) | ✅ Built and tested locally (needs Workers AI for embeddings, Groq for answers) |
 | 11+ | The rest | | |
 
 "Tested locally" means the tests pass and the app works under uvicorn. Each

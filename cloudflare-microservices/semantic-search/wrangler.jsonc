@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "semantic-search",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"CF_EMBEDDING_MODEL": "@cf/baai/bge-base-en-v1.5",
+		"GROQ_BASE_URL": "https://api.groq.com/openai/v1",
+		"GROQ_MODEL": "llama-3.3-70b-versatile",
+		"CF_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+	},
+	// Secret, never here: npx wrangler secret put GROQ_API_KEY
+	// Embeddings and the answer fallback use this binding: no token needed.
+	"ai": { "binding": "AI" },
+	// Create once with `npx wrangler d1 create semantic-search-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "semantic-search-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}
