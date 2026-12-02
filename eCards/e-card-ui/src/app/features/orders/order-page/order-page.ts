@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   input,
@@ -20,6 +21,7 @@ import {
 } from '../../../core/api/labels';
 import { Order } from '../../../core/api/models';
 import { formatMoney } from '../../../core/currency/currency.store';
+import { valueOf } from '../../../core/api/resource-value';
 
 const CONFIRM_ATTEMPTS = 6;
 const CONFIRM_INTERVAL_MS = 2000;
@@ -53,6 +55,7 @@ export class OrderPage {
       return order;
     },
   });
+  protected readonly orderValue = computed(() => valueOf(this.order));
 
   private timer: ReturnType<typeof setTimeout> | null = null;
 

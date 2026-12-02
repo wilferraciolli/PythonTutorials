@@ -7,6 +7,9 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
   SENT: 'Delivered',
   FAILED: "Couldn't deliver",
   CANCELLED: 'Cancelled',
+  REVOKED: 'Link switched off',
+  BLOCKED: 'Recipient opted out',
+  EXPIRED: 'Expired (over a year old)',
 };
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {

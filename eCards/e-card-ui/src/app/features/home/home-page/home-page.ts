@@ -14,6 +14,7 @@ import { TemplatesApi } from '../../../core/api/ecards-api';
 import { CurrencyStore } from '../../../core/currency/currency.store';
 import { CardStage } from '../../../shared/card-stage/card-stage';
 import { CardThumb } from '../../../shared/card-thumb/card-thumb';
+import { valueOf } from '../../../core/api/resource-value';
 
 @Component({
   selector: 'app-home-page',
@@ -27,12 +28,13 @@ export class HomePage {
   protected readonly currency = inject(CurrencyStore);
 
   protected readonly templates = resource({ loader: () => this.templatesApi.list() });
-  protected readonly featured = computed(() => this.templates.value()?.slice(0, 4) ?? []);
-  protected readonly hero = computed(() => this.templates.value()?.[0] ?? null);
+  protected readonly templatesValue = computed(() => valueOf(this.templates));
+  protected readonly featured = computed(() => this.templatesValue()?.slice(0, 4) ?? []);
+  protected readonly hero = computed(() => this.templatesValue()?.[0] ?? null);
   protected readonly heroOpen = signal(false);
   protected readonly season = new Date().getFullYear();
   protected readonly fromPrice = computed(() => {
-    const prices = (this.templates.value() ?? []).map((template) =>
+    const prices = (this.templatesValue() ?? []).map((template) =>
       this.currency.price(template.prices),
     );
     return prices.length ? this.currency.format(Math.min(...prices)) : null;

@@ -1,3 +1,4 @@
+from enum import Enum
 from typing import Optional
 
 from pydantic import Field
@@ -34,5 +35,20 @@ class ReplyCreateRequest(CamelModel):
     message: str = Field(min_length=1, max_length=MAX_REPLY_LENGTH)
 
 
+class BlockScope(str, Enum):
+    SENDER = "SENDER"  # no more cards from whoever sent this one
+    ALL = "ALL"        # no more cards from eCards at all
+
+
+class BlockCreateRequest(CamelModel):
+    scope: BlockScope = BlockScope.SENDER
+
+
+class BlockDTO(CamelModel):
+    scope: BlockScope
+    sender_name: str
+
+
 ReceivedCardResponse = ApiResponse[ReceivedCardDTO, ReceivedCardMetadata]
 ReplyResponse = ApiResponse[ReplyDTO, NoMetadata]
+BlockResponse = ApiResponse[BlockDTO, NoMetadata]

@@ -111,6 +111,8 @@
 
     &[data-status='FAILED'],
     &[data-status='CANCELLED'],
+    &[data-status='REVOKED'],
+    &[data-status='BLOCKED'],
     &[data-status='REFUNDED'] {
       background: #fdecee;
       color: #8a0015;
@@ -145,6 +147,18 @@
     display: grid;
     gap: 4px;
     align-content: start;
+  }
+
+  &-privacy {
+    margin-top: 40px;
+    padding: 20px 24px;
+    border-radius: var(--ec-radius);
+    background: var(--ec-card);
+    box-shadow: var(--ec-shadow);
+
+    h2 {
+      font-size: 1.15rem;
+    }
   }
 
   &-empty {

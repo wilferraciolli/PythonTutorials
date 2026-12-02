@@ -10,3 +10,4 @@ class DeliveryStatus(str, Enum):
     CANCELLED = "CANCELLED"              # cancelled by the sender/admin, or the order was never paid
     REVOKED = "REVOKED"                  # sent, then the sender switched the link off
     BLOCKED = "BLOCKED"                  # not sent: the recipient asked not to get cards
+    EXPIRED = "EXPIRED"                  # sent long ago; the card's content has been cleared

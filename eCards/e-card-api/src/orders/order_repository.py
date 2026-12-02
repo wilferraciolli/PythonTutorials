@@ -51,6 +51,15 @@ class OrderRepository:
         rows = await self.db.fetch_all("SELECT * FROM orders ORDER BY created_date DESC LIMIT ?", (limit,))
         return [OrderModel(**row) for row in rows]
 
+    async def count_since(self, owner_key: str, since: str) -> tuple[int, int]:
+        """(orders, recipients) this owner checked out since `since`."""
+        row = await self.db.fetch_one(
+            "SELECT COUNT(*) AS orders, COALESCE(SUM(quantity), 0) AS recipients FROM orders"
+            " WHERE owner_key = ? AND created_date >= ?",
+            (owner_key, since),
+        )
+        return (int(row["orders"]), int(row["recipients"])) if row else (0, 0)
+
     async def set_checkout(self, order_id: str, payment_ref: str, checkout_url: str) -> None:
         await self.db.execute(
             "UPDATE orders SET payment_ref = ?, checkout_url = ? WHERE id = ?",

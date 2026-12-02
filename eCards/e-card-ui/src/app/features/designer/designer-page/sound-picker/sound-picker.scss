@@ -1,0 +1,102 @@
+.SoundPicker {
+  display: grid;
+  gap: 14px;
+
+  &-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  &-field {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+  }
+
+  &-label {
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  &-select {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #b9ada1;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+  }
+
+  &-range {
+    width: 100%;
+    accent-color: var(--ec-red);
+  }
+
+  &-voice {
+    display: grid;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--ec-line);
+  }
+
+  &-player {
+    width: 100%;
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--ec-red);
+    color: var(--ec-red);
+    font-weight: 700;
+    cursor: pointer;
+
+    &:focus-within {
+      outline: 3px solid var(--ec-gold);
+    }
+
+    &.is-disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  &-stop {
+    --mat-button-filled-container-color: #b00020;
+  }
+
+  &-live {
+    color: #b00020;
+    font-weight: 700;
+    animation: SoundPicker-blink 1s steps(2) infinite;
+  }
+
+  &-hint {
+    margin: 0;
+    color: var(--ec-muted);
+    font-size: 0.85rem;
+  }
+
+  &-error {
+    margin: 0;
+    color: #b00020;
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes SoundPicker-blink {
+  50% {
+    opacity: 0.3;
+  }
+}

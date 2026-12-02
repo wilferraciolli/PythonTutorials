@@ -95,7 +95,9 @@
     }
 
     &[data-status='FAILED'],
-    &[data-status='CANCELLED'] {
+    &[data-status='CANCELLED'],
+    &[data-status='REVOKED'],
+    &[data-status='BLOCKED'] {
       background: #fdecee;
       color: #8a0015;
     }

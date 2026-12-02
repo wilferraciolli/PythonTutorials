@@ -1,8 +1,8 @@
 <header class="MyCardsPage-head">
   <div>
     <h1>My cards</h1>
-    @if (deliveries.value()?.length) {
-      <p class="MyCardsPage-lede">{{ deliveries.value()!.length }} sent · {{ opened() }} opened</p>
+    @if (deliveriesValue()?.length) {
+      <p class="MyCardsPage-lede">{{ deliveriesValue()!.length }} sent · {{ opened() }} opened</p>
     }
   </div>
   <a mat-flat-button routerLink="/cards"><mat-icon>add</mat-icon> New card</a>
@@ -24,9 +24,9 @@
 }
 
 <mat-tab-group mat-stretch-tabs="false" animationDuration="200ms">
-  <mat-tab [label]="'Sent (' + (deliveries.value()?.length ?? 0) + ')'">
+  <mat-tab [label]="'Sent (' + (deliveriesValue()?.length ?? 0) + ')'">
     <ul class="MyCardsPage-list">
-      @for (delivery of deliveries.value() ?? []; track delivery.id) {
+      @for (delivery of deliveriesValue() ?? []; track delivery.id) {
         <li class="MyCardsPage-row">
           <div class="MyCardsPage-main">
             <strong>{{ delivery.recipientName }}</strong>
@@ -52,9 +52,9 @@
           <span
             class="MyCardsPage-status"
             [attr.data-status]="delivery.status"
-            [class.is-opened]="!!delivery.openedAt"
+            [class.is-opened]="showsOpened(delivery)"
           >
-            {{ delivery.openedAt ? 'Opened' : statusLabels[delivery.status] }}
+            {{ showsOpened(delivery) ? 'Opened' : statusLabels[delivery.status] }}
           </span>
           <div class="MyCardsPage-actions">
             @if (delivery.links['viewCard']) {
@@ -63,6 +63,16 @@
               >
               <button mat-button type="button" (click)="copyLink(delivery)">
                 {{ copied() === delivery.id ? 'Copied!' : 'Copy link' }}
+              </button>
+            }
+            @if (delivery.links['revokeDelivery']) {
+              <button
+                mat-button
+                type="button"
+                class="MyCardsPage-danger"
+                (click)="revoke(delivery)"
+              >
+                Switch off link
               </button>
             }
             @if (delivery.links['cancelDelivery']) {
@@ -95,7 +105,7 @@
         <li class="MyCardsPage-draft">
           <a [routerLink]="['/design', card.id]">
             <app-card-thumb
-              [design]="card.template.config"
+              [design]="cardDesign(card)"
               [frontText]="card.frontText"
               [font]="card.font"
               [label]="card.title"
@@ -123,9 +133,9 @@
     </ul>
   </mat-tab>
 
-  <mat-tab [label]="'Orders (' + (orders.value()?.length ?? 0) + ')'">
+  <mat-tab [label]="'Orders (' + (ordersValue()?.length ?? 0) + ')'">
     <ul class="MyCardsPage-list">
-      @for (order of orders.value() ?? []; track order.id) {
+      @for (order of ordersValue() ?? []; track order.id) {
         <li class="MyCardsPage-row">
           <div class="MyCardsPage-main">
             <a [routerLink]="['/orders', order.id]"
@@ -146,3 +156,24 @@
     </ul>
   </mat-tab>
 </mat-tab-group>
+
+<section class="MyCardsPage-privacy" aria-labelledby="privacy-title">
+  <h2 id="privacy-title">Your data</h2>
+  <p class="MyCardsPage-muted">
+    Download everything eCards keeps about you, or delete your drafts and unused pictures. Cards
+    you've bought, and their orders, are kept so your recipients can still open them.
+  </p>
+  <div class="MyCardsPage-actions">
+    <button mat-stroked-button type="button" (click)="exportData()">
+      <mat-icon>download</mat-icon>
+      Download my data
+    </button>
+    <button mat-stroked-button type="button" class="MyCardsPage-danger" (click)="eraseData()">
+      <mat-icon>delete</mat-icon>
+      Delete drafts and pictures
+    </button>
+  </div>
+  @if (privacyMessage(); as message) {
+    <p role="status">{{ message }}</p>
+  }
+</section>

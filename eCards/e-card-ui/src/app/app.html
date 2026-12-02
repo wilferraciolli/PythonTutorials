@@ -21,17 +21,21 @@
           [value]="currency.currency()"
           (change)="setCurrency($event.value)"
         >
-          <mat-button-toggle value="GBP" aria-label="Pounds sterling">£ GBP</mat-button-toggle>
-          <mat-button-toggle value="EUR" aria-label="Euros">€ EUR</mat-button-toggle>
+          <mat-button-toggle value="GBP" aria-label="Pounds sterling"
+            >£<span class="App-code"> GBP</span></mat-button-toggle
+          >
+          <mat-button-toggle value="EUR" aria-label="Euros"
+            >€<span class="App-code"> EUR</span></mat-button-toggle
+          >
         </mat-button-toggle-group>
 
         @if (auth.isSignedIn()) {
           <span class="App-user" [title]="userName()">{{ userName() }}</span>
           <button mat-stroked-button type="button" (click)="auth.signOut()">Sign out</button>
         } @else {
-          <button mat-flat-button type="button" (click)="auth.signIn()">
+          <button mat-flat-button type="button" aria-label="Sign in" (click)="auth.signIn()">
             <mat-icon>person</mat-icon>
-            Sign in
+            <span class="App-signin-text">Sign in</span>
           </button>
         }
       </div>

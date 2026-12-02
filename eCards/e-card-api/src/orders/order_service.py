@@ -8,6 +8,7 @@ from wiltech_labs_core import (
     EmailSender,
     InvalidInputError,
     NotFoundError,
+    TooManyRequestsError,
 )
 from wiltech_labs_rest import (
     API_PREFIX,
@@ -24,8 +25,10 @@ from wiltech_labs_rest import (
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
 from cards.enums import CardStatus
+from core.limits import MAX_ORDERS_PER_DAY, MAX_RECIPIENTS_PER_DAY, day_ago
 from core.money import Currency, from_minor
 from core.tokens import new_token
+from deliveries.block_repository import BlockRepository
 from deliveries.delivery_repository import DeliveryRepository
 from deliveries.dispatcher import DeliveryDispatcher
 from deliveries.emails import receipt_email
@@ -75,7 +78,9 @@ class OrderService:
         email_sender: EmailSender,
         dispatcher: DeliveryDispatcher,
         ui_base: str,
+        blocks: BlockRepository,
     ) -> None:
+        self.blocks = blocks
         self.orders = orders
         self.deliveries = deliveries
         self.cards = cards
@@ -103,6 +108,18 @@ class OrderService:
             raise InvalidInputError("Each recipient can only be added once.")
         if len(emails) > MAX_RECIPIENTS:
             raise InvalidInputError(f"A card can be sent to at most {MAX_RECIPIENTS} people per order.")
+
+        orders_today, recipients_today = await self.orders.count_since(owner_key, day_ago())
+        if orders_today >= MAX_ORDERS_PER_DAY or recipients_today + len(emails) > MAX_RECIPIENTS_PER_DAY:
+            raise TooManyRequestsError(
+                f"You can send up to {MAX_RECIPIENTS_PER_DAY} cards a day. Please try again tomorrow."
+            )
+
+        blocked = await self.blocks.blocked_recipients(emails, request.sender_email)
+        if blocked:
+            raise InvalidInputError(
+                f"{', '.join(sorted(blocked))} asked not to receive cards from you. Remove them to continue."
+            )
 
         now = utc_now()
         send_at = now if request.send_at is None else request.send_at

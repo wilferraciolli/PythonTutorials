@@ -38,7 +38,7 @@
             Upload
           }
         </label>
-        @if ((library.value() ?? []).length) {
+        @if ((libraryValue() ?? []).length) {
           <button
             mat-button
             type="button"
@@ -68,7 +68,7 @@
 
   @if (showLibrary()) {
     <ul class="MediaPicker-library" aria-label="Your uploads">
-      @for (media of library.value() ?? []; track media.id) {
+      @for (media of libraryValue() ?? []; track media.id) {
         <li>
           <button
             type="button"

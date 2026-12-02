@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   output,
@@ -15,6 +16,7 @@ import { errorMessage } from '../../../../core/api/api-error';
 import { apiUrl } from '../../../../core/api/api-url';
 import { MediaApi } from '../../../../core/api/ecards-api';
 import { Media, MediaRef } from '../../../../core/api/models';
+import { valueOf } from '../../../../core/api/resource-value';
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm';
@@ -36,6 +38,10 @@ export class MediaPicker {
   private readonly mediaApi = inject(MediaApi);
   protected readonly accept = ACCEPT;
   protected readonly library = resource({ loader: () => this.mediaApi.list() });
+  // Only pictures and animations: sounds have their own picker.
+  protected readonly libraryValue = computed(() =>
+    valueOf(this.library)?.filter((media) => media.kind !== 'AUDIO'),
+  );
   protected readonly showLibrary = signal(false);
   protected readonly uploading = signal(false);
   protected readonly error = signal<string | null>(null);

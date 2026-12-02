@@ -1,5 +1,5 @@
 <div class="ViewerPage" [style.background]="background()">
-  @if (received.value(); as received) {
+  @if (receivedValue(); as received) {
     @if (stage() !== 'card') {
       <button
         type="button"
@@ -22,10 +22,27 @@
         <p class="ViewerPage-tap">Tap the envelope to open your card</p>
       }
     } @else {
+      @if (hasSound()) {
+        <div class="ViewerPage-sound">
+          @if (receivedValue()?.card?.voiceMedia && !muted()) {
+            <button type="button" class="ViewerPage-sound-button" (click)="playVoice()">
+              {{ voicePlaying() ? '🔊 Playing their message…' : '▶ Play their message' }}
+            </button>
+          }
+          <button
+            type="button"
+            class="ViewerPage-sound-button"
+            [attr.aria-pressed]="muted()"
+            (click)="toggleMute()"
+          >
+            {{ muted() ? '🔇 Sound off' : '🔈 Sound on' }}
+          </button>
+        </div>
+      }
       <div class="ViewerPage-card">
         @if (text(); as text) {
           <app-card-stage
-            [design]="received.card.template.config"
+            [design]="cardDesign(received.card)"
             [text]="text"
             [effects]="received.card.effects"
             [frontMedia]="received.card.frontMedia"
@@ -64,16 +81,49 @@
         }
         <p class="ViewerPage-own">
           <a routerLink="/cards">Make your own 3D card →</a>
+          @if (!showOptOut()) {
+            <button type="button" class="ViewerPage-link" (click)="optOutOpen.set(true)">
+              Don't want cards from {{ received.senderName }}?
+            </button>
+          }
         </p>
       </section>
     }
   } @else if (received.error()) {
     <div class="ViewerPage-missing" role="alert">
       <h1>This card link has expired</h1>
-      <p>It may have been cancelled by the sender. Ask them to send it again.</p>
+      <p>It may have been switched off by the sender. Ask them to send it again.</p>
       <a mat-flat-button routerLink="/">Visit eCards</a>
     </div>
   } @else {
     <div class="ViewerPage-missing"><mat-spinner diameter="44" /></div>
+  }
+  @if (showOptOut()) {
+    <section class="ViewerPage-optout" aria-labelledby="optout-title">
+      @if (blocked(); as done) {
+        <p role="status">
+          ✓ Done. You won't get any more cards
+          {{ done.scope === 'SENDER' ? 'from ' + done.senderName : 'from eCards' }}.
+        </p>
+      } @else {
+        <h2 id="optout-title">Don't want cards like this?</h2>
+        <div class="ViewerPage-optout-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="blocking()"
+            (click)="block('SENDER')"
+          >
+            Stop cards from {{ receivedValue()?.senderName ?? 'this sender' }}
+          </button>
+          <button mat-stroked-button type="button" [disabled]="blocking()" (click)="block('ALL')">
+            Stop all eCards emails
+          </button>
+        </div>
+        @if (blockError(); as message) {
+          <p class="ViewerPage-error" role="alert">{{ message }}</p>
+        }
+      }
+    </section>
   }
 </div>

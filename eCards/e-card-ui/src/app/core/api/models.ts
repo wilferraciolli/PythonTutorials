@@ -5,12 +5,24 @@ export type Links = Record<string, ILink & { method?: string }>;
 
 export type Currency = 'GBP' | 'EUR';
 export type CardFont = 'classic' | 'script' | 'modern' | 'playful';
-export type CardStatus = 'DRAFT' | 'ORDERED';
+export type CardStatus = 'DRAFT' | 'ORDERED' | 'EXPIRED';
+export type FrontArt =
+  'tree' | 'snowman' | 'bauble' | 'reindeer' | 'star' | 'wreath' | 'gift' | 'cabin';
 export type TemplateCategory = 'CLASSIC' | 'FUN' | 'ELEGANT' | 'KIDS';
-export type MediaKind = 'IMAGE' | 'ANIMATION';
+export type MediaKind = 'IMAGE' | 'ANIMATION' | 'AUDIO';
+export type MusicTrack =
+  'jingle_bells' | 'silent_night' | 'we_wish_you' | 'deck_the_halls' | 'joy_to_the_world';
 export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED';
 export type DeliveryStatus =
-  'PENDING_PAYMENT' | 'SCHEDULED' | 'SENDING' | 'SENT' | 'FAILED' | 'CANCELLED';
+  | 'PENDING_PAYMENT'
+  | 'SCHEDULED'
+  | 'SENDING'
+  | 'SENT'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'REVOKED'
+  | 'BLOCKED'
+  | 'EXPIRED';
 
 export interface CardPalette {
   cover: string;
@@ -24,7 +36,7 @@ export interface CardPalette {
 /** A template's `config`: everything the 3D renderer needs to know about the design. */
 export interface TemplateConfig {
   palette: CardPalette;
-  frontArt: string;
+  frontArt: FrontArt;
   scene: string;
   font: CardFont;
   defaultFrontText?: string;
@@ -58,6 +70,7 @@ export interface Media {
   contentType: string;
   size: number;
   originalName: string | null;
+  status: 'ACTIVE' | 'REMOVED';
   createdDate: string;
   links: Links;
 }
@@ -74,9 +87,17 @@ export interface Card {
   insideMessage: string;
   signature: string;
   font: CardFont;
+  frontArt: FrontArt;
+  /** True when the sender picked artwork other than the template's. */
+  customFrontArt: boolean;
   effects: CardEffects;
   frontMedia: MediaRef | null;
   insideMedia: MediaRef | null;
+  /** Background music (null = none) and its volume, 0–100. */
+  music: MusicTrack | null;
+  musicVolume: number;
+  /** The sender's own recorded or uploaded audio. */
+  voiceMedia: MediaRef | null;
   status: CardStatus;
   template: { id: string; slug: string; name: string; config: TemplateConfig };
   createdDate: string;
@@ -90,9 +111,14 @@ export interface CardUpdate {
   insideMessage?: string;
   signature?: string;
   font?: CardFont;
+  /** null goes back to the template's own artwork. */
+  frontArt?: FrontArt | null;
   effects?: CardEffects;
   frontMediaId?: string | null;
   insideMediaId?: string | null;
+  music?: MusicTrack | null;
+  musicVolume?: number;
+  voiceMediaId?: string | null;
 }
 
 export interface RecipientInput {
@@ -170,4 +196,25 @@ export interface ReceivedCard {
   repliesLeft: number;
   card: Card;
   links: Links;
+}
+
+export type BlockScope = 'SENDER' | 'ALL';
+
+export interface MyData {
+  exportedDate: string;
+  owner: 'guest' | 'user';
+  cards: Card[];
+  uploads: Media[];
+  orders: Order[];
+  sentCards: Delivery[];
+}
+
+export interface Erased {
+  draftsDeleted: number;
+  uploadsDeleted: number;
+}
+
+/** A card's design as drawn: its template, with the artwork the sender picked. */
+export function cardDesign(card: Card): TemplateConfig {
+  return { ...card.template.config, frontArt: card.frontArt };
 }

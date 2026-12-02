@@ -1,7 +1,7 @@
 from typing import Optional
 from uuid import uuid4
 
-from wiltech_labs_core import ConflictError, InvalidInputError, NotFoundError
+from wiltech_labs_core import ConflictError, InvalidInputError, NotFoundError, TooManyRequestsError
 from wiltech_labs_rest import (
     API_PREFIX,
     FieldMetadata,
@@ -13,6 +13,7 @@ from wiltech_labs_rest import (
 )
 
 from card_templates.card_template_repository import CardTemplateRepository
+from card_templates.enums import FrontArt
 from card_templates.models import CardTemplateModel
 from cards.card_repository import CardRepository
 from cards.constants import (
@@ -31,7 +32,7 @@ from cards.constants import (
     MAX_SIGNATURE_LENGTH,
     MAX_TITLE_LENGTH,
 )
-from cards.enums import CardFont, CardStatus
+from cards.enums import CardFont, CardStatus, MusicTrack
 from cards.models import CardEffects, CardModel
 from cards.schemas import (
     CardCreateRequest,
@@ -44,8 +45,10 @@ from cards.schemas import (
     CardUpdateRequest,
     MediaRef,
 )
+from core.limits import MAX_CARDS_PER_DAY, day_ago
 from media.media_repository import MediaRepository
 from media.media_service import media_content_href
+from media.media_types import MediaKind, MediaStatus
 from media.models import MediaAssetModel
 
 
@@ -72,6 +75,7 @@ class CardService:
         template = await self.templates.get_by_id(request.template_id)
         if template is None or not template.is_published:
             raise InvalidInputError("That card design is not available.")
+        await self._check_daily_limit(owner_key)
 
         now = utc_now()
         config = template.config
@@ -102,11 +106,17 @@ class CardService:
         kwargs: dict = {}
         if "font" in sent:
             kwargs["font"] = request.font
-        for field in ("front_media_id", "inside_media_id"):
+        if "front_art" in sent:
+            kwargs["front_art"] = request.front_art
+        if "music" in sent:
+            kwargs["music"] = request.music
+        if request.music_volume is not None:
+            kwargs["music_volume"] = request.music_volume
+        for field, audio in (("front_media_id", False), ("inside_media_id", False), ("voice_media_id", True)):
             if field in sent:
                 media_id = getattr(request, field)
                 if media_id is not None:
-                    await self._check_media(owner_key, media_id)
+                    await self._check_media(owner_key, media_id, audio)
                 kwargs[field] = media_id
 
         updated = await self.cards.update(
@@ -125,6 +135,7 @@ class CardService:
         existing = await self._get_owned(owner_key, card_id)
         if existing is None:
             return None
+        await self._check_daily_limit(owner_key)
         now = utc_now()
         copy = existing.model_copy(update={
             "id": str(uuid4()),
@@ -164,10 +175,16 @@ class CardService:
         # Someone else's card is "not found", so ids can't be probed.
         return model if model and model.owner_key == owner_key else None
 
-    async def _check_media(self, owner_key: str, media_id: str) -> None:
+    async def _check_daily_limit(self, owner_key: str) -> None:
+        if await self.cards.count_since(owner_key, day_ago()) >= MAX_CARDS_PER_DAY:
+            raise TooManyRequestsError("You've started a lot of cards today. Please finish one or try again tomorrow.")
+
+    async def _check_media(self, owner_key: str, media_id: str, audio: bool) -> None:
         media = await self.media.get_by_id(media_id)
-        if media is None or media.owner_key != owner_key:
-            raise InvalidInputError("That picture was not found among your uploads.")
+        if media is None or media.owner_key != owner_key or media.status is not MediaStatus.ACTIVE:
+            raise InvalidInputError("That file was not found among your uploads.")
+        if (media.kind is MediaKind.AUDIO) != audio:
+            raise InvalidInputError("That's a sound, not a picture." if not audio else "That upload isn't a sound.")
 
     # --- mapping ------------------------------------------------------------
 
@@ -177,6 +194,13 @@ class CardService:
             return CardFont(template.config.get("font", CardFont.CLASSIC.value))
         except ValueError:
             return CardFont.CLASSIC
+
+    @staticmethod
+    def _template_art(template: CardTemplateModel) -> FrontArt:
+        try:
+            return FrontArt(template.config.get("frontArt", FrontArt.TREE.value))
+        except ValueError:
+            return FrontArt.TREE
 
     @staticmethod
     def _template_effects(template: CardTemplateModel) -> CardEffects:
@@ -192,7 +216,8 @@ class CardService:
             for template_id in dict.fromkeys(model.template_id for model in models)
         }
         media = await self.media.get_by_ids(
-            [media_id for model in models for media_id in (model.front_media_id, model.inside_media_id) if media_id]
+            [media_id for model in models for media_id in (model.front_media_id, model.inside_media_id, model.voice_media_id)
+             if media_id]
         )
         dtos = []
         for model in models:
@@ -206,9 +231,14 @@ class CardService:
                 inside_message=model.inside_message,
                 signature=model.signature,
                 font=model.font or self._template_font(template),
+                front_art=model.front_art or self._template_art(template),
+                custom_front_art=model.front_art is not None,
                 effects=CardEffectsPayload(**model.effects.model_dump()),
                 front_media=self._media_ref(media.get(model.front_media_id or "")),
                 inside_media=self._media_ref(media.get(model.inside_media_id or "")),
+                music=model.music,
+                music_volume=model.music_volume,
+                voice_media=self._media_ref(media.get(model.voice_media_id or "")),
                 status=model.status,
                 template=CardTemplateRef(id=template.id, slug=template.slug, name=template.name, config=template.config),
                 created_date=model.created_date,
@@ -219,7 +249,8 @@ class CardService:
 
     @staticmethod
     def _media_ref(media: Optional[MediaAssetModel]) -> Optional[MediaRef]:
-        if media is None:
+        # A picture an admin took down disappears from the card.
+        if media is None or media.status is not MediaStatus.ACTIVE:
             return None
         return MediaRef(id=media.id, kind=media.kind, content_type=media.content_type, href=media_content_href(media.id))
 
@@ -254,6 +285,9 @@ class CardService:
             inside_message=FieldMetadata(maxLength=MAX_INSIDE_MESSAGE_LENGTH, readOnly=locked or None),
             signature=FieldMetadata(maxLength=MAX_SIGNATURE_LENGTH, readOnly=locked or None),
             font=choice_field(CardFont),
+            front_art=choice_field(FrontArt),
+            music=choice_field(MusicTrack).model_copy(update={"mandatory": None}),
+            music_volume=FieldMetadata(min=0, max=100, default=60),
             status=choice_field(CardStatus).model_copy(update={"readOnly": True}),
         )
 

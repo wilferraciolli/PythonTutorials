@@ -15,6 +15,7 @@ from deliveries.constants import (
     DELIVERY_DATA_NAME,
     LINK_CANCEL_DELIVERY,
     LINK_ORDER,
+    LINK_REVOKE_DELIVERY,
     LINK_SELF,
     LINK_VIEW_CARD,
 )
@@ -47,6 +48,15 @@ class DeliveryService:
         if delivery is None:
             return None
         await self.deliveries.cancel(delivery_id)
+        refreshed = await self.deliveries.get_by_id(delivery_id)
+        return (await self._to_dtos([refreshed]))[0] if refreshed else None
+
+    async def revoke(self, owner_key: str, delivery_id: str) -> Optional[DeliveryDTO]:
+        """Switch off the recipient's link of a card already sent."""
+        delivery = await self._get_owned(owner_key, delivery_id)
+        if delivery is None:
+            return None
+        await self.deliveries.revoke(delivery_id)
         refreshed = await self.deliveries.get_by_id(delivery_id)
         return (await self._to_dtos([refreshed]))[0] if refreshed else None
 
@@ -95,6 +105,8 @@ class DeliveryService:
         }
         if delivery.status in (DeliveryStatus.SCHEDULED, DeliveryStatus.SENT):
             links[LINK_VIEW_CARD] = Link(href=f"{API_PREFIX}/c/{delivery.view_token}?preview=true", method="GET")
+        if delivery.status is DeliveryStatus.SENT:
+            links[LINK_REVOKE_DELIVERY] = Link(href=f"{API_PREFIX}/deliveries/{delivery.id}/revoke", method="POST")
         if delivery.status is DeliveryStatus.SCHEDULED:
             links[LINK_CANCEL_DELIVERY] = Link(href=f"{API_PREFIX}/deliveries/{delivery.id}/cancel", method="POST")
         return links
@@ -108,6 +120,8 @@ class DeliveryService:
 
     def build_response(self, delivery: DeliveryDTO) -> DeliveryResponse:
         messages = []
+        if delivery.status is DeliveryStatus.REVOKED:
+            messages.append(Message(type=MessageType.INFO, value="The link is switched off; the card can't be opened any more."))
         if delivery.status is DeliveryStatus.CANCELLED:
             messages.append(Message(
                 type=MessageType.INFO,

@@ -11,7 +11,7 @@ from wiltech_labs_core import get_database, get_file_store
 
 from media.media_repository import MediaRepository
 from media.media_service import MediaService
-from media.media_types import MAX_UPLOAD_BYTES
+from media.media_types import MAX_UPLOAD_BYTES, UploadPurpose
 from media.schemas import MediaListResponse, MediaResponse
 from users.owner import Owner, get_owner
 
@@ -25,13 +25,14 @@ def get_media_service(request: Request) -> MediaService:
 @router.post("", status_code=201)
 async def upload_media(
     file: UploadFile = File(...),
+    purpose: UploadPurpose = UploadPurpose.PICTURE,
     owner: Owner = Depends(get_owner),
     service: MediaService = Depends(get_media_service),
 ) -> MediaResponse:
     # Read one byte past the limit so an oversized file is refused without
     # holding all of it in memory.
     data = await file.read(MAX_UPLOAD_BYTES + 1)
-    media = await service.upload(owner.key, data, file.filename)
+    media = await service.upload(owner.key, data, file.filename, purpose)
     return service.build_response(media)
 
 

@@ -1,0 +1,112 @@
+<div class="SoundPicker">
+  <div class="SoundPicker-row">
+    <label class="SoundPicker-field">
+      <span class="SoundPicker-label">Background music</span>
+      <select
+        class="SoundPicker-select"
+        [value]="music() ?? ''"
+        [disabled]="disabled()"
+        (change)="chooseMusic($any($event.target).value)"
+      >
+        <option value="">No music</option>
+        @for (track of tracks; track track.value) {
+          <option [value]="track.value">{{ track.title }}</option>
+        }
+      </select>
+    </label>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="!music()"
+      [attr.aria-pressed]="previewing()"
+      (click)="togglePreview()"
+    >
+      <mat-icon>{{ previewing() ? 'stop' : 'play_arrow' }}</mat-icon>
+      {{ previewing() ? 'Stop' : 'Listen' }}
+    </button>
+  </div>
+
+  @if (music()) {
+    <label class="SoundPicker-field">
+      <span class="SoundPicker-label">Music volume: {{ volume() }}%</span>
+      <input
+        class="SoundPicker-range"
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        [value]="volume()"
+        [disabled]="disabled()"
+        (input)="setVolume($any($event.target).value)"
+      />
+    </label>
+  }
+
+  <div class="SoundPicker-voice">
+    <span class="SoundPicker-label"
+      >Your own voice message or song (up to {{ maxSeconds }} seconds)</span
+    >
+    @if (voice(); as sound) {
+      <audio
+        class="SoundPicker-player"
+        controls
+        [src]="src(sound.href)"
+        crossorigin="anonymous"
+      ></audio>
+    }
+    <div class="SoundPicker-actions">
+      @if (recording()) {
+        <button
+          mat-flat-button
+          type="button"
+          class="SoundPicker-stop"
+          (click)="stopRecording(true)"
+        >
+          <mat-icon>stop_circle</mat-icon>
+          Stop · {{ seconds() }}s / {{ maxSeconds }}s
+        </button>
+        <span class="SoundPicker-live" aria-live="polite">● Recording</span>
+      } @else {
+        @if (canRecord) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="disabled() || uploading()"
+            (click)="startRecording()"
+          >
+            <mat-icon>mic</mat-icon>
+            {{ voice() ? 'Record again' : 'Record a message' }}
+          </button>
+        }
+        <label class="SoundPicker-upload" [class.is-disabled]="disabled() || uploading()">
+          <input
+            type="file"
+            class="visually-hidden"
+            accept="audio/*"
+            [disabled]="disabled() || uploading()"
+            (change)="uploadFile($event)"
+          />
+          @if (uploading()) {
+            <mat-spinner diameter="16" />
+            Saving…
+          } @else {
+            <mat-icon>upload</mat-icon>
+            Upload a sound
+          }
+        </label>
+        @if (voice()) {
+          <button mat-button type="button" [disabled]="disabled()" (click)="voiceChange.emit(null)">
+            Remove
+          </button>
+        }
+      }
+    </div>
+    @if (voice() && music()) {
+      <p class="SoundPicker-hint">The music softens while your message plays.</p>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="SoundPicker-error" role="alert">{{ message }}</p>
+  }
+</div>

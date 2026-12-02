@@ -34,3 +34,15 @@ async def cancel_delivery(
     if delivery is None:
         raise HTTPException(status_code=404, detail="Delivery not found")
     return service.build_response(delivery)
+
+
+@router.post("/{delivery_id}/revoke")
+async def revoke_delivery(
+    delivery_id: str,
+    owner: Owner = Depends(get_owner),
+    service: DeliveryService = Depends(get_delivery_service),
+) -> DeliveryResponse:
+    delivery = await service.revoke(owner.key, delivery_id)
+    if delivery is None:
+        raise HTTPException(status_code=404, detail="Delivery not found")
+    return service.build_response(delivery)

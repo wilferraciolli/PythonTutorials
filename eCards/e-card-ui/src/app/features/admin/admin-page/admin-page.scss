@@ -36,6 +36,45 @@
     font: inherit;
   }
 
+  &-uploads {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  &-upload {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+
+    img,
+    video {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #eee;
+    }
+
+    &.is-removed {
+      opacity: 0.6;
+    }
+  }
+
+  &-removed {
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #fdecee;
+    color: #8a0015;
+    font-size: 0.8rem;
+  }
+
   &-note {
     color: var(--ec-muted);
   }

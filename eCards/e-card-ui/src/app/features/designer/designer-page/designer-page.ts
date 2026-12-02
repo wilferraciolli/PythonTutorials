@@ -20,10 +20,22 @@ import { Router, RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../../core/api/api-error';
 import { CardsApi } from '../../../core/api/ecards-api';
-import { Card, CardEffects, CardFont, CardUpdate, MediaRef } from '../../../core/api/models';
+import {
+  Card,
+  CardEffects,
+  CardFont,
+  CardUpdate,
+  FrontArt,
+  MediaRef,
+  MusicTrack,
+  TemplateConfig,
+} from '../../../core/api/models';
 import { CardText, FONT_FAMILIES } from '../../../shared/card3d/card-art';
 import { CardStage } from '../../../shared/card-stage/card-stage';
+import { ArtworkPicker } from './artwork-picker/artwork-picker';
 import { MediaPicker } from './media-picker/media-picker';
+import { SoundPicker } from './sound-picker/sound-picker';
+import { valueOf } from '../../../core/api/resource-value';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
 
@@ -42,6 +54,8 @@ const SAVE_DELAY_MS = 700;
     MatSlideToggleModule,
     CardStage,
     MediaPicker,
+    ArtworkPicker,
+    SoundPicker,
   ],
   templateUrl: './designer-page.html',
   styleUrl: './designer-page.scss',
@@ -57,24 +71,40 @@ export class DesignerPage {
     params: () => ({ id: this.cardId() }),
     loader: ({ params }) => this.cardsApi.get(params.id),
   });
+  protected readonly loadedValue = computed(() => valueOf(this.loaded));
 
   /** The card as the server last returned it (links, status, media). */
-  private readonly saved = linkedSignal<Card | undefined>(() => this.loaded.value());
+  private readonly saved = linkedSignal<Card | undefined>(() => this.loadedValue());
 
   // The draft: starts from the loaded card, then follows the user's edits.
-  protected readonly title = linkedSignal(() => this.loaded.value()?.title ?? '');
-  protected readonly frontText = linkedSignal(() => this.loaded.value()?.frontText ?? '');
-  protected readonly insideMessage = linkedSignal(() => this.loaded.value()?.insideMessage ?? '');
-  protected readonly signature = linkedSignal(() => this.loaded.value()?.signature ?? '');
-  protected readonly font = linkedSignal<CardFont>(() => this.loaded.value()?.font ?? 'classic');
+  protected readonly title = linkedSignal(() => this.loadedValue()?.title ?? '');
+  protected readonly frontText = linkedSignal(() => this.loadedValue()?.frontText ?? '');
+  protected readonly insideMessage = linkedSignal(() => this.loadedValue()?.insideMessage ?? '');
+  protected readonly signature = linkedSignal(() => this.loadedValue()?.signature ?? '');
+  protected readonly font = linkedSignal<CardFont>(() => this.loadedValue()?.font ?? 'classic');
+  protected readonly frontArt = linkedSignal<FrontArt>(
+    () => this.loadedValue()?.frontArt ?? 'tree',
+  );
+  /** The template's design with the artwork the sender picked, as drawn on the card. */
+  protected readonly design = computed<TemplateConfig | null>(() => {
+    const card = this.saved();
+    return card ? { ...card.template.config, frontArt: this.frontArt() } : null;
+  });
   protected readonly effects = linkedSignal<CardEffects>(
-    () => this.loaded.value()?.effects ?? { snow: true, sparkles: false },
+    () => this.loadedValue()?.effects ?? { snow: true, sparkles: false },
   );
   protected readonly frontMedia = linkedSignal<MediaRef | null>(
-    () => this.loaded.value()?.frontMedia ?? null,
+    () => this.loadedValue()?.frontMedia ?? null,
   );
   protected readonly insideMedia = linkedSignal<MediaRef | null>(
-    () => this.loaded.value()?.insideMedia ?? null,
+    () => this.loadedValue()?.insideMedia ?? null,
+  );
+  protected readonly music = linkedSignal<MusicTrack | null>(
+    () => this.loadedValue()?.music ?? null,
+  );
+  protected readonly musicVolume = linkedSignal(() => this.loadedValue()?.musicVolume ?? 60);
+  protected readonly voiceMedia = linkedSignal<MediaRef | null>(
+    () => this.loadedValue()?.voiceMedia ?? null,
   );
 
   protected readonly open = signal(false);
@@ -130,6 +160,9 @@ export class DesignerPage {
       case 'font':
         this.font.set(value as CardFont);
         break;
+      case 'frontArt':
+        this.frontArt.set((value as FrontArt | null) ?? this.saved()!.template.config.frontArt);
+        break;
       case 'effects':
         this.effects.set(value as CardEffects);
         break;
@@ -145,6 +178,21 @@ export class DesignerPage {
     this.frontMedia.set(media);
     if (media) this.open.set(false);
     this.queue({ frontMediaId: media?.id ?? null });
+  }
+
+  protected setMusic(music: MusicTrack | null): void {
+    this.music.set(music);
+    this.queue({ music });
+  }
+
+  protected setMusicVolume(volume: number): void {
+    this.musicVolume.set(volume);
+    this.queue({ musicVolume: volume });
+  }
+
+  protected setVoice(media: MediaRef | null): void {
+    this.voiceMedia.set(media);
+    this.queue({ voiceMediaId: media?.id ?? null });
   }
 
   protected setInsideMedia(media: MediaRef | null): void {

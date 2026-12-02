@@ -2,7 +2,7 @@
   <div class="DesignerPage">
     <section class="DesignerPage-preview" aria-label="Live preview">
       <app-card-stage
-        [design]="card.template.config"
+        [design]="design() ?? card.template.config"
         [text]="text()"
         [effects]="effects()"
         [frontMedia]="frontMedia()"
@@ -115,6 +115,24 @@
       </fieldset>
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
+        <legend>Cover artwork</legend>
+        <p class="DesignerPage-help">
+          Every artwork is animated. Pick the one that suits them best.
+        </p>
+        <app-artwork-picker
+          [design]="card.template.config"
+          [selected]="frontArt()"
+          [disabled]="locked() || !!frontMedia()"
+          (choose)="edit('frontArt', $event); open.set(false)"
+        />
+        @if (frontMedia()) {
+          <p class="DesignerPage-help">
+            Your front picture replaces the artwork. Remove it to use artwork again.
+          </p>
+        }
+      </fieldset>
+
+      <fieldset class="DesignerPage-group" [disabled]="locked()">
         <legend>Pictures</legend>
         <p class="DesignerPage-help">
           Photos, animated GIFs or WebPs, or a short MP4/WebM clip (up to 8 MB). Animations play on
@@ -131,6 +149,22 @@
           [selected]="insideMedia()"
           [disabled]="locked()"
           (selectedChange)="setInsideMedia($event)"
+        />
+      </fieldset>
+
+      <fieldset class="DesignerPage-group" [disabled]="locked()">
+        <legend>Sound</legend>
+        <p class="DesignerPage-help">
+          Plays when they open the card. Nothing plays until they tap.
+        </p>
+        <app-sound-picker
+          [music]="music()"
+          [volume]="musicVolume()"
+          [voice]="voiceMedia()"
+          [disabled]="locked()"
+          (musicChange)="setMusic($event)"
+          (volumeChange)="setMusicVolume($event)"
+          (voiceChange)="setVoice($event)"
         />
       </fieldset>
 

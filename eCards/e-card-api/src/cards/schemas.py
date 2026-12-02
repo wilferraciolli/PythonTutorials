@@ -11,13 +11,14 @@ from wiltech_labs_rest import (
     UtcTimestamp,
 )
 
+from card_templates.enums import FrontArt
 from cards.constants import (
     MAX_FRONT_TEXT_LENGTH,
     MAX_INSIDE_MESSAGE_LENGTH,
     MAX_SIGNATURE_LENGTH,
     MAX_TITLE_LENGTH,
 )
-from cards.enums import CardFont, CardStatus
+from cards.enums import CardFont, CardStatus, MusicTrack
 from media.media_types import MediaKind
 
 # --- Requests ---------------------------------------------------------------
@@ -40,9 +41,15 @@ class CardUpdateRequest(CamelModel):
     inside_message: Optional[str] = Field(default=None, max_length=MAX_INSIDE_MESSAGE_LENGTH)
     signature: Optional[str] = Field(default=None, max_length=MAX_SIGNATURE_LENGTH)
     font: Optional[CardFont] = None
+    # One of the built-in animated artworks; null goes back to the template's.
+    front_art: Optional[FrontArt] = None
     effects: Optional[CardEffectsPayload] = None
     front_media_id: Optional[str] = None
     inside_media_id: Optional[str] = None
+    # Background music (null = none), its volume, and the sender's own audio (an AUDIO upload).
+    music: Optional[MusicTrack] = None
+    music_volume: Optional[int] = Field(default=None, ge=0, le=100)
+    voice_media_id: Optional[str] = None
 
 
 # --- DTOs -------------------------------------------------------------------
@@ -70,9 +77,15 @@ class CardDTO(CamelLinkedResource):
     inside_message: str
     signature: str
     font: CardFont
+    front_art: FrontArt
+    # True when the sender picked artwork other than the template's.
+    custom_front_art: bool
     effects: CardEffectsPayload
     front_media: Optional[MediaRef] = None
     inside_media: Optional[MediaRef] = None
+    music: Optional[MusicTrack] = None
+    music_volume: int
+    voice_media: Optional[MediaRef] = None
     status: CardStatus
     template: CardTemplateRef
     created_date: UtcTimestamp
@@ -86,6 +99,9 @@ class CardMetadata(CamelMetadataBase):
     inside_message: FieldMetadata
     signature: FieldMetadata
     font: FieldMetadata
+    front_art: FieldMetadata
+    music: FieldMetadata
+    music_volume: FieldMetadata
     status: FieldMetadata
 
 

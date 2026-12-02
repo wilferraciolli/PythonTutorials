@@ -6,4 +6,7 @@ export const environment = {
   apiUrl: 'https://e-card-api.example.workers.dev',
   clerkPublishableKey: 'pk_test_b25lLXB5dGhvbi00ODYxLmNsZXJrLmFjY291bnRzLmRldiQ',
   clerkJwtTemplate: 'wiltech-dev-api',
+  // Cloudflare Turnstile site key for guest checkouts; empty = no robot check
+  // (the API's TURNSTILE_SECRET_KEY must be set to match).
+  turnstileSiteKey: '',
 };

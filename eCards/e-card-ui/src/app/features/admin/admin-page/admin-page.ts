@@ -12,10 +12,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { errorMessage } from '../../../core/api/api-error';
+import { apiUrl } from '../../../core/api/api-url';
 import { AdminApi } from '../../../core/api/ecards-api';
 import { ORDER_STATUS_LABELS, formatDateTime } from '../../../core/api/labels';
-import { CardTemplate, Order } from '../../../core/api/models';
+import { CardTemplate, Media, Order } from '../../../core/api/models';
 import { formatMoney } from '../../../core/currency/currency.store';
+import { valueOf } from '../../../core/api/resource-value';
 
 /** Admins: publish templates, set prices, refund orders. The API enforces the ADMIN role. */
 @Component({
@@ -31,14 +33,18 @@ export class AdminPage {
   protected readonly formatDateTime = formatDateTime;
 
   protected readonly templates = resource({ loader: () => this.adminApi.templates() });
+  protected readonly templatesValue = computed(() => valueOf(this.templates));
   protected readonly orders = resource({ loader: () => this.adminApi.orders() });
+  protected readonly ordersValue = computed(() => valueOf(this.orders));
+  protected readonly uploads = resource({ loader: () => this.adminApi.uploads() });
+  protected readonly uploadsValue = computed(() => valueOf(this.uploads));
   protected readonly forbidden = computed(() => {
     const error = this.templates.error();
     return error instanceof HttpErrorResponse && error.status === 403;
   });
   protected readonly revenue = computed(() => {
     const totals = { GBP: 0, EUR: 0 };
-    for (const order of this.orders.value() ?? []) {
+    for (const order of this.ordersValue() ?? []) {
       if (order.status === 'PAID') totals[order.currency] += order.totalAmount;
     }
     return `${formatMoney(totals.GBP, 'GBP')} · ${formatMoney(totals.EUR, 'EUR')}`;
@@ -67,6 +73,21 @@ export class AdminPage {
         .updateTemplate(template, { [currency]: amount })
         .then(() => this.templates.reload()),
     );
+  }
+
+  protected src(href: string): string {
+    return apiUrl(href);
+  }
+
+  protected async takeDown(media: Media): Promise<void> {
+    if (
+      !confirm(
+        'Take this picture down? It disappears from every card, including ones already sent.',
+      )
+    ) {
+      return;
+    }
+    await this.run(() => this.adminApi.removeUpload(media).then(() => this.uploads.reload()));
   }
 
   protected async refund(order: Order): Promise<void> {

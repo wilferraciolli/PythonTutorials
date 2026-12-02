@@ -1,4 +1,4 @@
-@if (card.value(); as card) {
+@if (cardValue(); as card) {
   <a [routerLink]="['/design', card.id]" class="SendPage-back">← Back to the design</a>
 
   @if (checkout() === 'cancelled') {
@@ -157,7 +157,7 @@
 
       <aside class="SendPage-summary" aria-label="Order summary">
         <app-card-thumb
-          [design]="card.template.config"
+          [design]="cardDesign(card)"
           [frontText]="card.frontText"
           [font]="card.font"
           [label]="card.title"
@@ -183,11 +183,16 @@
           </dl>
         }
 
+        @if (needsRobotCheck()) {
+          @for (round of [robotCheckRound()]; track round) {
+            <app-turnstile-widget />
+          }
+        }
         <button
           mat-flat-button
           type="button"
           class="SendPage-pay"
-          [disabled]="submitting()"
+          [disabled]="submitting() || (needsRobotCheck() && !turnstile.token())"
           (click)="pay()"
         >
           @if (submitting()) {

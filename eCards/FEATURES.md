@@ -1,6 +1,7 @@
 # eCards — Product & Feature Specification
 
-> Status: **MVP built** (2026-12-01): see the checklist in section 15. Created 2026-12-01.
+> Status (2026-12-02): **phases 1–3 built**: the Christmas MVP (checklist in section 15),
+> background music and the sender's own audio. Phase 4 is the backlog. Created 2026-12-01.
 >
 > Decisions so far: guests **and** signed-in users can use everything (same Clerk
 > instance as showcase); prices in **GBP and EUR**.
@@ -132,6 +133,13 @@ the option for users to **upload or record their own audio**.
 
 ## 6. Phase 2 — Background music
 
+**Built (2026-12-02):** five public-domain carols (Jingle Bells, Silent Night, We Wish You a
+Merry Christmas, Deck the Halls, Joy to the World) played by a music-box synthesiser in the
+browser (Web Audio), so there are no audio files to host or license. The sender chooses a track,
+previews it and sets the volume; the recipient's tap on the envelope starts it, with a sound
+on/off button. Not yet: trimming a start point, admin-uploaded tracks with licence details, and
+premium tracks.
+
 - A curated library of royalty-free Christmas tracks (instrumental carols, jingles).
 - Choose a track per card, trim the start point, and set the volume.
 - Preview the track in the designer.
@@ -140,6 +148,12 @@ the option for users to **upload or record their own audio**.
 - Some tracks can be premium (paid).
 
 ## 7. Phase 3 — User audio
+
+**Built (2026-12-02):** record a voice message in the browser (MediaRecorder, up to 60 seconds)
+or upload MP3, M4A, OGG, WAV or WebM audio (up to 8 MB, checked by content). It plays once the
+card opens, with a "Play their message" button, and the music softens underneath. Not yet:
+server-side conversion and volume levelling (needs ffmpeg, so a container or the home server),
+and a rights confirmation. Uploads can be taken down by an admin like pictures.
 
 - **Upload** audio (MP3, M4A, WAV, OGG), with proposed limits of 60 seconds and 10 MB.
 - **Record a voice message** in the browser using MediaRecorder.
@@ -250,12 +264,14 @@ Notes:
 
 - [x] 8 Christmas templates: animated art drawn in code (not glTF) on a Three.js hinged card
 - [x] Template gallery + 3D preview
-- [x] Designer: message slots, image/animated GIF/WebP/MP4 upload, effects (stock animation library: not yet)
+- [x] Designer: message slots, image/animated GIF/WebP/MP4 upload, effects, 8 animated artworks to choose from
 - [x] Drafts + autosave
 - [x] Recipients + immediate/scheduled sending
 - [x] Stripe checkout + webhook (fake mode for dev)
 - [x] Email with still preview + "Open your card" link (server-rendered animated preview: not yet)
 - [x] Recipient viewer (envelope, 3D + 2D fallback), open tracking, thank-you reply
 - [x] Sender dashboard
-- [ ] Moderation, rate limits, unsubscribe/block (upload type checks and per-order limits only)
+- [x] Moderation (admin takes uploads down), daily limits per guest/user, opt-out link in every card email (one sender or all), senders can switch off a sent link
+- [x] Privacy: download my data, delete drafts and unused uploads; retention job clears cards a year after delivery and stale guest drafts after 90 days
+- [x] Bot check (Cloudflare Turnstile) on guest checkouts, off until a site key is set
 - [x] Admin: templates, orders, refunds

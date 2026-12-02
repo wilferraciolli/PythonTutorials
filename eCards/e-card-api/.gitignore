@@ -12,3 +12,4 @@ local.db
 files/
 .pytest_cache/
 .ruff_cache/
+outbox/

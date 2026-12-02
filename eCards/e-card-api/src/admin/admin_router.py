@@ -7,6 +7,9 @@ from card_templates.schemas import (
     CardTemplateAdminResponse,
     CardTemplateUpdateRequest,
 )
+from media.media_router import get_media_service
+from media.media_service import MediaService
+from media.schemas import MediaListResponse, MediaResponse
 from orders.dependencies import get_order_service
 from orders.order_service import OrderService
 from orders.schemas import OrderListResponse, OrderResponse
@@ -51,3 +54,23 @@ async def refund_order(
     if order is None:
         raise HTTPException(status_code=404, detail="Order not found")
     return service.build_response(order)
+
+
+@router.get("/media")
+async def get_recent_uploads(
+    service: MediaService = Depends(get_media_service),
+) -> MediaListResponse:
+    """Newest uploads from everyone, for moderation."""
+    return service.build_list_response(await service.get_recent_for_admin())
+
+
+@router.post("/media/{media_id}/remove")
+async def remove_upload(
+    media_id: str,
+    service: MediaService = Depends(get_media_service),
+) -> MediaResponse:
+    """Take an upload down: it disappears from every card, sent ones included."""
+    media = await service.remove(media_id)
+    if media is None:
+        raise HTTPException(status_code=404, detail="Media not found")
+    return service.build_response(media)

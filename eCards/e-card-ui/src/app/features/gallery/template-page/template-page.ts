@@ -18,6 +18,7 @@ import { CardsApi, TemplatesApi } from '../../../core/api/ecards-api';
 import { CurrencyStore } from '../../../core/currency/currency.store';
 import { CardText } from '../../../shared/card3d/card-art';
 import { CardStage } from '../../../shared/card-stage/card-stage';
+import { valueOf } from '../../../core/api/resource-value';
 
 @Component({
   selector: 'app-template-page',
@@ -45,12 +46,13 @@ export class TemplatePage {
     params: () => ({ id: this.templateId() }),
     loader: ({ params }) => this.templatesApi.get(params.id),
   });
+  protected readonly templateValue = computed(() => valueOf(this.template));
   protected readonly open = signal(false);
   protected readonly creating = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly sample = computed<CardText | null>(() => {
-    const template = this.template.value();
+    const template = this.templateValue();
     if (!template) return null;
     return {
       frontText: template.config.defaultFrontText ?? 'Merry Christmas',
@@ -61,7 +63,7 @@ export class TemplatePage {
   });
 
   protected async personalise(): Promise<void> {
-    const template = this.template.value();
+    const template = this.templateValue();
     if (!template || this.creating()) return;
     this.creating.set(true);
     this.error.set(null);

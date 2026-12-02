@@ -14,6 +14,7 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { GuestClaim } from './core/guest/guest-claim';
 import { guestInterceptor } from './core/guest/guest.interceptor';
+import { turnstileInterceptor } from './core/turnstile/turnstile';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     ),
     // authInterceptor adds the Clerk token when signed in; guestInterceptor
     // always adds the guest token. Both only for e-card-api.
-    provideHttpClient(withInterceptors([authInterceptor, guestInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, guestInterceptor, turnstileInterceptor])),
     // Same Clerk instance and JWT template as showcase.
     provideAuth({
       clerkPublishableKey: environment.clerkPublishableKey,

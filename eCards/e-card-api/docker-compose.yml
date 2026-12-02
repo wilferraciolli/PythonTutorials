@@ -12,9 +12,11 @@ services:
       MIGRATIONS_DIR: /app/migrations
       FILE_STORE_MODE: local
       FILES_DIR: /data/files
+      OUTBOX_DIR: /app/outbox
     volumes:
       - ./src:/app/src
       - ./migrations:/app/migrations
+      - ./outbox:/app/outbox
       - ecards-data:/data
     command:
       [

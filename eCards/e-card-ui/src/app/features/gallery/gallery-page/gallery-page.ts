@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
@@ -7,6 +14,7 @@ import { TemplatesApi } from '../../../core/api/ecards-api';
 import { TemplateCategory } from '../../../core/api/models';
 import { CurrencyStore } from '../../../core/currency/currency.store';
 import { CardThumb } from '../../../shared/card-thumb/card-thumb';
+import { valueOf } from '../../../core/api/resource-value';
 
 @Component({
   selector: 'app-gallery-page',
@@ -31,4 +39,5 @@ export class GalleryPage {
     params: () => ({ category: this.category() }),
     loader: ({ params }) => this.templatesApi.list(params.category || null),
   });
+  protected readonly templatesValue = computed(() => valueOf(this.templates));
 }

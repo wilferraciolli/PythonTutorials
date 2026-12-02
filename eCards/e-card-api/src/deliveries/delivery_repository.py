@@ -120,6 +120,34 @@ class DeliveryRepository:
             ),
         )
 
+    async def set_status(self, delivery_id: str, status: DeliveryStatus) -> None:
+        await self.db.execute("UPDATE deliveries SET status = ? WHERE id = ?", (status.value, delivery_id))
+
+    async def revoke(self, delivery_id: str) -> bool:
+        """SENT -> REVOKED: the recipient's link stops working."""
+        row = await self.db.execute_returning(
+            "UPDATE deliveries SET status = ? WHERE id = ? AND status = ? RETURNING id",
+            (DeliveryStatus.REVOKED.value, delivery_id, DeliveryStatus.SENT.value),
+        )
+        return row is not None
+
+    async def block_scheduled(self, recipient_email: str, sender_email: Optional[str]) -> None:
+        """Stop cards not sent yet to this recipient: from one sender, or from everyone when None."""
+        sql = "UPDATE deliveries SET status = ? WHERE status = ? AND LOWER(recipient_email) = ?"
+        params: tuple = (DeliveryStatus.BLOCKED.value, DeliveryStatus.SCHEDULED.value, recipient_email.lower())
+        if sender_email is not None:
+            sql += " AND order_id IN (SELECT id FROM orders WHERE LOWER(sender_email) = ?)"
+            params = (*params, sender_email.lower())
+        await self.db.execute(sql, params)
+
+    async def get_by_owner_for_export(self, owner_key: str) -> list[DeliveryModel]:
+        rows = await self.db.fetch_all(
+            "SELECT d.* FROM deliveries d JOIN orders o ON o.id = d.order_id WHERE o.owner_key = ?"
+            " ORDER BY d.scheduled_at",
+            (owner_key,),
+        )
+        return [DeliveryModel(**row) for row in rows]
+
     async def cancel(self, delivery_id: str) -> bool:
         row = await self.db.execute_returning(
             "UPDATE deliveries SET status = ? WHERE id = ? AND status = ? RETURNING id",

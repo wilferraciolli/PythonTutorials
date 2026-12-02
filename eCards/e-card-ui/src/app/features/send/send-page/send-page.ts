@@ -19,9 +19,11 @@ import { AuthStore } from '@wiltech-labs/ngx-auth';
 
 import { errorMessage } from '../../../core/api/api-error';
 import { CardsApi, TemplatesApi } from '../../../core/api/ecards-api';
-import { Currency } from '../../../core/api/models';
+import { cardDesign, Currency } from '../../../core/api/models';
 import { CurrencyStore } from '../../../core/currency/currency.store';
+import { TurnstileStore } from '../../../core/turnstile/turnstile';
 import { CardThumb } from '../../../shared/card-thumb/card-thumb';
+import { TurnstileWidget } from '../../../shared/turnstile-widget/turnstile-widget';
 import {
   EMAIL_PATTERN,
   defaultSendTime,
@@ -29,6 +31,7 @@ import {
   toDateInput,
   toTimeInput,
 } from '../send-schedule';
+import { valueOf } from '../../../core/api/resource-value';
 
 interface RecipientRow {
   key: number;
@@ -51,12 +54,14 @@ const SENDER_KEY = 'ecards.sender';
     MatInputModule,
     MatProgressSpinnerModule,
     CardThumb,
+    TurnstileWidget,
   ],
   templateUrl: './send-page.html',
   styleUrl: './send-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SendPage {
+  protected readonly cardDesign = cardDesign;
   readonly cardId = input.required<string>();
   /** `?checkout=cancelled` when the buyer comes back from Stripe without paying. */
   readonly checkout = input<string | undefined>();
@@ -65,19 +70,28 @@ export class SendPage {
   private readonly templatesApi = inject(TemplatesApi);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthStore);
+  protected readonly turnstile = inject(TurnstileStore);
+  /** Guests confirm they're human (when a Turnstile site key is set). */
+  protected readonly needsRobotCheck = computed(
+    () => !!this.turnstile.siteKey && !this.auth.isSignedIn(),
+  );
+  /** Bumped to show a fresh robot check after a failed attempt (each token works once). */
+  protected readonly robotCheckRound = signal(0);
   protected readonly currency = inject(CurrencyStore);
 
   protected readonly card = resource({
     params: () => ({ id: this.cardId() }),
     loader: ({ params }) => this.cardsApi.get(params.id),
   });
+  protected readonly cardValue = computed(() => valueOf(this.card));
   protected readonly template = resource({
     params: () => {
-      const card = this.card.value();
+      const card = this.cardValue();
       return card ? { id: card.template.id } : undefined;
     },
     loader: ({ params }) => this.templatesApi.get(params.id),
   });
+  protected readonly templateValue = computed(() => valueOf(this.template));
 
   private readonly rememberedSender = JSON.parse(localStorage.getItem(SENDER_KEY) ?? '{}') as {
     name?: string;
@@ -105,7 +119,7 @@ export class SendPage {
   protected readonly maxRecipients = MAX_RECIPIENTS;
 
   protected readonly unitPrice = computed(() => {
-    const template = this.template.value();
+    const template = this.templateValue();
     return template ? this.currency.price(template.prices) : null;
   });
   protected readonly total = computed(() => {
@@ -152,7 +166,7 @@ export class SendPage {
 
   protected async pay(): Promise<void> {
     this.submitted.set(true);
-    const card = this.card.value();
+    const card = this.cardValue();
     if (!card || this.problems().length || this.submitting()) return;
 
     const sendAt = this.when() === 'later' ? localToUtcIso(this.sendDate(), this.sendTime()) : null;
@@ -182,6 +196,7 @@ export class SendPage {
       await this.router.navigate(['/orders', order.id], { queryParams: { checkout: 'success' } });
     } catch (error) {
       this.error.set(errorMessage(error));
+      if (this.needsRobotCheck()) this.robotCheckRound.update((round) => round + 1);
     } finally {
       this.submitting.set(false);
     }

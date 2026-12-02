@@ -1,11 +1,11 @@
 from fastapi import Depends, Request
 from wiltech_labs_core import EmailSender, get_database
 
-from core.emails import get_app_email_sender
-
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
+from core.emails import get_app_email_sender
 from core.urls import ui_base_url
+from deliveries.block_repository import BlockRepository
 from deliveries.delivery_repository import DeliveryRepository
 from deliveries.dispatcher import build_dispatcher
 from orders.order_repository import OrderRepository
@@ -28,4 +28,5 @@ def get_order_service(
         email_sender,
         build_dispatcher(request, email_sender),
         ui_base_url(request),
+        BlockRepository(db),
     )

@@ -3,7 +3,10 @@ import { ApiClientService, ILink } from '@wiltech-labs/ngx-api-client';
 
 import { apiUrl } from './api-url';
 import {
+  BlockScope,
   Card,
+  Erased,
+  MyData,
   CardTemplate,
   CardUpdate,
   CheckoutInput,
@@ -83,10 +86,15 @@ export class MediaApi {
     return this.api.get('mediaList', apiUrl('/api/media'));
   }
 
-  upload(file: File): Promise<Media> {
+  /** `AUDIO` for a voice message or song; pictures and animations otherwise. */
+  upload(
+    file: File | Blob,
+    purpose: 'PICTURE' | 'AUDIO' = 'PICTURE',
+    name?: string,
+  ): Promise<Media> {
     const form = new FormData();
-    form.append('file', file, file.name);
-    return this.api.post('media', apiUrl('/api/media'), form);
+    form.append('file', file, name ?? (file instanceof File ? file.name : 'upload'));
+    return this.api.post('media', apiUrl(`/api/media?purpose=${purpose}`), form);
   }
 
   delete(media: Media): Promise<void> {
@@ -120,6 +128,10 @@ export class DeliveriesApi {
     return this.api.get('deliveries', apiUrl('/api/deliveries'));
   }
 
+  revoke(delivery: Delivery): Promise<Delivery> {
+    return this.api.post('delivery', apiUrl(delivery.links['revokeDelivery'].href), {});
+  }
+
   cancel(delivery: Delivery): Promise<Delivery> {
     return this.api.post('delivery', apiUrl(delivery.links['cancelDelivery'].href), {});
   }
@@ -132,6 +144,11 @@ export class ViewerApi {
   open(token: string, preview: boolean): Promise<ReceivedCard> {
     const query = preview ? '?preview=true' : '';
     return this.api.get('receivedCard', apiUrl(`/api/c/${encodeURIComponent(token)}${query}`));
+  }
+
+  /** Works from the token alone, so the email's opt-out link works even when the card can't be opened. */
+  block(token: string, scope: BlockScope): Promise<{ scope: BlockScope; senderName: string }> {
+    return this.api.post('block', apiUrl(`/api/c/${encodeURIComponent(token)}/block`), { scope });
   }
 
   reply(received: ReceivedCard, message: string): Promise<Reply> {
@@ -158,6 +175,14 @@ export class AdminApi {
     return this.api.get('orders', apiUrl('/api/admin/orders'));
   }
 
+  uploads(): Promise<Media[]> {
+    return this.api.get('mediaList', apiUrl('/api/admin/media'));
+  }
+
+  removeUpload(media: Media): Promise<Media> {
+    return this.api.post('media', apiUrl(media.links['removeMedia'].href), {});
+  }
+
   refund(order: Order): Promise<Order> {
     return this.api.post('order', apiUrl(order.links['refund'].href), {});
   }
@@ -169,5 +194,18 @@ export class MeApi {
 
   claimGuest(): Promise<unknown> {
     return this.api.post('me', apiUrl('/api/me/claim-guest'), {});
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class PrivacyApi {
+  private readonly api = inject(ApiClientService);
+
+  export(): Promise<MyData> {
+    return this.api.get('myData', apiUrl('/api/my-data'));
+  }
+
+  erase(): Promise<Erased> {
+    return this.api.post('erased', apiUrl('/api/my-data/erase'), {});
   }
 }

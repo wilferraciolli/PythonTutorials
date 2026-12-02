@@ -4,7 +4,8 @@ from typing import Any, Optional
 from pydantic import BaseModel, field_validator
 from wiltech_labs_rest import UtcDateTime
 
-from cards.enums import CardFont, CardStatus
+from card_templates.enums import FrontArt
+from cards.enums import CardFont, CardStatus, MusicTrack
 
 
 class CardEffects(BaseModel):
@@ -22,9 +23,13 @@ class CardModel(BaseModel):
     inside_message: str
     signature: str
     font: Optional[CardFont] = None
+    front_art: Optional[FrontArt] = None
     effects: CardEffects
     front_media_id: Optional[str] = None
     inside_media_id: Optional[str] = None
+    music: Optional[MusicTrack] = None
+    music_volume: int = 60
+    voice_media_id: Optional[str] = None
     status: CardStatus
     created_date: UtcDateTime
     updated_date: UtcDateTime

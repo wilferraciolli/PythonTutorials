@@ -22,7 +22,7 @@
   </div>
 } @else {
   <ul class="GalleryPage-grid" [attr.aria-busy]="templates.isLoading()">
-    @for (template of templates.value() ?? []; track template.id) {
+    @for (template of templatesValue() ?? []; track template.id) {
       <li>
         <a class="GalleryPage-tile" [routerLink]="['/templates', template.id]">
           <app-card-thumb [design]="template.config" [label]="template.name" />

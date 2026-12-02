@@ -23,11 +23,11 @@ Start [`../e-card-api`](../e-card-api) first (port 8001).
 | `/` | anyone | Landing page with a live 3D card |
 | `/cards` | anyone | Gallery, filter by style |
 | `/templates/:id` | anyone | 3D preview, "Personalise" starts a draft |
-| `/design/:cardId` | owner | Designer: greeting, message, signature, lettering, pictures/animations, snow/sparkles, autosave |
+| `/design/:cardId` | owner | Designer: greeting, message, signature, lettering, cover artwork, pictures/animations, music, voice message (record or upload), snow/sparkles, autosave |
 | `/send/:cardId` | owner | Recipients (with a note each), now or a date and time, GBP/EUR, pay |
 | `/orders/:orderId` | owner | Confirmation and each recipient's status |
-| `/my-cards` | owner | Sent (opened, replies, cancel, copy link), drafts, orders |
-| `/c/:token` | recipient | Envelope, then the 3D card opens, then a thank-you reply |
+| `/my-cards` | owner | Sent (opened, replies, cancel, switch off link, copy link), drafts, orders, download/delete my data |
+| `/c/:token` | recipient | Envelope, then the 3D card opens with its music and voice message, a thank-you reply, and an opt-out (`?unsubscribe=1` from the email) |
 | `/admin` | admins | Publish designs, set prices, refund |
 
 "Owner" means whoever made it: a signed-in user, or a guest identified by a
@@ -45,6 +45,9 @@ the account.
 - `shared/card3d/media-source.ts` plays uploads on the card. Videos loop.
   Animated GIF/WebP play frame by frame through WebCodecs `ImageDecoder`;
   browsers without it (Safari) show the first frame.
+- `shared/card-audio` is the sound: `carols.ts` holds five public-domain carols as notes, and
+  `music-box.ts` plays them with Web Audio (no audio files). The viewer starts it on the
+  envelope tap, because browsers only allow sound after a tap.
 - `shared/card-stage` wraps all of this for pages. Without WebGL it shows the
   same faces flat, and it respects `prefers-reduced-motion`.
 
@@ -56,7 +59,14 @@ template `wiltech-dev-api`), and calls go through
 
 - Forms use plain signals with `(input)` handlers, not Signal Forms or
   `ngx-forms`.
-- Unit tests cover logic only (guest token, currency, scheduling); there are
+- Unit tests cover logic only (guest token, currency, scheduling, card art, carols); there are
   no per-component specs yet.
 - Local date and time are converted with `Date`, not `Temporal`.
 - The theme uses its own festive seeds (red and green), not the house palette.
+
+## Gotcha: reading resources
+
+`resource.value()` **throws** once a resource has failed (Angular 22), so a
+404 would crash the page instead of showing its message. Pages read through
+`valueOf(resource)` (`core/api/resource-value.ts`), which gives `undefined`
+on error, and check `resource.error()` for the error screen.

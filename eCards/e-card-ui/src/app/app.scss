@@ -106,14 +106,31 @@
 @media (max-width: 720px) {
   .App {
     &-bar {
-      gap: 10px;
+      gap: 8px;
+      padding: 8px 14px;
+    }
+
+    &-logo {
+      flex: 1;
+      font-size: 1.35rem;
+    }
+
+    &-tools {
+      gap: 6px;
     }
 
     &-nav {
       order: 3;
       flex-basis: 100%;
+      justify-content: center;
     }
 
+    &-link {
+      padding: 6px 12px;
+    }
+
+    &-code,
+    &-signin-text,
     &-user {
       display: none;
     }

@@ -118,6 +118,27 @@
     animation: ViewerPage-pulse 1.6s ease-in-out infinite alternate;
   }
 
+  &-sound {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  &-sound-button {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font: 600 0.9rem var(--ec-font-ui);
+    color: #1b1b24;
+    background: rgb(255 255 255 / 88%);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--ec-gold);
+    }
+  }
+
   &-card {
     width: min(96vw, 1000px);
     height: min(72vh, 720px);
@@ -152,9 +173,50 @@
     color: #ffd6da;
   }
 
-  &-own a {
-    color: #fff;
-    font-weight: 700;
+  &-own {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+
+    a {
+      color: #fff;
+      font-weight: 700;
+    }
+  }
+
+  &-link {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: rgb(255 255 255 / 75%);
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  &-optout {
+    width: min(92vw, 560px);
+    padding: 18px;
+    border-radius: var(--ec-radius);
+    background: rgb(255 255 255 / 94%);
+    color: var(--ec-ink);
+    text-align: center;
+
+    h2 {
+      font-size: 1.1rem;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &-optout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
   }
 
   &-missing {

@@ -1,7 +1,7 @@
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from wiltech_labs_core import get_config
+from wiltech_labs_core import Turnstile, client_ip, get_config, get_turnstile
 
 from orders.dependencies import get_order_service
 from orders.order_service import OrderService
@@ -14,11 +14,31 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["orders"])
 
 
+TURNSTILE_HEADER = "X-Turnstile-Token"
+
+
+async def require_human_guest(
+    request: Request,
+    owner: Owner = Depends(get_owner),
+    turnstile: Turnstile = Depends(get_turnstile),
+) -> Owner:
+    """
+    A guest's checkout sends emails to strangers, so it must pass Cloudflare
+    Turnstile (`X-Turnstile-Token`, action `checkout`). Signed-in users are
+    already known, and with no TURNSTILE_SECRET_KEY set nothing is checked.
+    """
+    if owner.is_guest and turnstile.enabled:
+        result = await turnstile.verify(request.headers.get(TURNSTILE_HEADER), client_ip(request), action="checkout")
+        if not result.success:
+            raise HTTPException(status_code=403, detail="Please confirm you're not a robot, then try again.")
+    return owner
+
+
 @router.post("/cards/{card_id}/checkout", status_code=201)
 async def checkout(
     card_id: str,
     request: OrderCreateRequest,
-    owner: Owner = Depends(get_owner),
+    owner: Owner = Depends(require_human_guest),
     service: OrderService = Depends(get_order_service),
 ) -> OrderResponse:
     """

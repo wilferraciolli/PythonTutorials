@@ -10,4 +10,7 @@ export const environment = {
   apiUrl: 'http://localhost:8001',
   clerkPublishableKey: 'pk_test_b25lLXB5dGhvbi00ODYxLmNsZXJrLmFjY291bnRzLmRldiQ',
   clerkJwtTemplate: 'wiltech-dev-api',
+  // Cloudflare Turnstile site key for guest checkouts; empty = no robot check
+  // (the API's TURNSTILE_SECRET_KEY must be set to match).
+  turnstileSiteKey: '',
 };

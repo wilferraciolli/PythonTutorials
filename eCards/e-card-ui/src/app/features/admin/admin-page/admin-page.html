@@ -23,7 +23,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (template of templates.value() ?? []; track template.id) {
+        @for (template of templatesValue() ?? []; track template.id) {
           <tr>
             <td>{{ template.name }}</td>
             <td>{{ template.category }}</td>
@@ -62,6 +62,44 @@
     </table>
   </section>
 
+  <section class="AdminPage-section" aria-labelledby="uploads-title">
+    <h2 id="uploads-title">Uploads to review</h2>
+    <p class="AdminPage-note">
+      Newest first. Taking one down removes it from every card, including sent ones.
+    </p>
+    <ul class="AdminPage-uploads">
+      @for (media of uploadsValue() ?? []; track media.id) {
+        <li class="AdminPage-upload" [class.is-removed]="media.status === 'REMOVED'">
+          @if (media.status === 'REMOVED') {
+            <span class="AdminPage-removed">Taken down</span>
+          } @else if (media.contentType.startsWith('video/')) {
+            <video
+              [src]="src(media.links['content'].href)"
+              crossorigin="anonymous"
+              muted
+              autoplay
+              loop
+              playsinline
+            ></video>
+          } @else {
+            <img
+              [src]="src(media.links['content'].href)"
+              crossorigin="anonymous"
+              alt=""
+              loading="lazy"
+            />
+          }
+          <small>{{ formatDateTime(media.createdDate) }}</small>
+          @if (media.links['removeMedia']) {
+            <button mat-button type="button" (click)="takeDown(media)">Take down</button>
+          }
+        </li>
+      } @empty {
+        <li class="AdminPage-note">No uploads yet.</li>
+      }
+    </ul>
+  </section>
+
   <section class="AdminPage-section" aria-labelledby="orders-title">
     <h2 id="orders-title">Recent orders</h2>
     <p class="AdminPage-note">Paid revenue: {{ revenue() }}</p>
@@ -78,7 +116,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (order of orders.value() ?? []; track order.id) {
+        @for (order of ordersValue() ?? []; track order.id) {
           <tr>
             <td>{{ formatDateTime(order.createdDate) }}</td>
             <td>{{ order.cardTitle }}</td>

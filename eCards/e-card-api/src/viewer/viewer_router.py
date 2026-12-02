@@ -1,16 +1,22 @@
 from fastapi import APIRouter, Depends, Request
 from wiltech_labs_core import EmailSender, get_database
 
-from core.emails import get_app_email_sender
-
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
 from cards.card_service import CardService
+from core.emails import get_app_email_sender
 from core.urls import ui_base_url
+from deliveries.block_repository import BlockRepository
 from deliveries.delivery_repository import DeliveryRepository
 from media.media_repository import MediaRepository
 from orders.order_repository import OrderRepository
-from viewer.schemas import ReceivedCardResponse, ReplyCreateRequest, ReplyResponse
+from viewer.schemas import (
+    BlockCreateRequest,
+    BlockResponse,
+    ReceivedCardResponse,
+    ReplyCreateRequest,
+    ReplyResponse,
+)
 from viewer.viewer_service import ViewerService
 
 # Public: the token in the path is the recipient's credential. No sign-in.
@@ -30,6 +36,7 @@ def get_viewer_service(
         CardService(cards, CardTemplateRepository(db), MediaRepository(db)),
         email_sender,
         ui_base_url(request),
+        BlockRepository(db),
     )
 
 
@@ -50,3 +57,13 @@ async def reply_to_card(
     service: ViewerService = Depends(get_viewer_service),
 ) -> ReplyResponse:
     return service.build_reply_response(await service.reply(token, request.message))
+
+
+@router.post("/{token}/block")
+async def block_sender(
+    token: str,
+    request: BlockCreateRequest,
+    service: ViewerService = Depends(get_viewer_service),
+) -> BlockResponse:
+    """The email's "don't want cards like this?" link: stop cards from this sender, or from eCards."""
+    return service.build_block_response(await service.block(token, request.scope))

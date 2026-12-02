@@ -7,6 +7,7 @@ from wiltech_labs_core import (
     InvalidInputError,
     NotFoundError,
     StoredFile,
+    TooManyRequestsError,
 )
 from wiltech_labs_rest import (
     API_PREFIX,
@@ -17,9 +18,11 @@ from wiltech_labs_rest import (
     utc_now,
 )
 
+from core.limits import MAX_UPLOADS_PER_DAY, day_ago
 from media.constants import (
     LINK_CONTENT,
     LINK_DELETE_MEDIA,
+    LINK_REMOVE_MEDIA,
     LINK_SELF,
     LINK_UPLOAD_MEDIA,
     MEDIA_DATA_NAME,
@@ -29,8 +32,10 @@ from media.media_repository import MediaRepository
 from media.media_types import (
     MAX_UPLOAD_BYTES,
     MediaKind,
+    MediaStatus,
     classify,
     extension,
+    UploadPurpose,
     sniff_content_type,
 )
 from media.models import MediaAssetModel
@@ -48,15 +53,28 @@ class MediaService:
         self.repository = repository
         self.files = files
 
-    async def upload(self, owner_key: str, data: bytes, original_name: Optional[str]) -> MediaDTO:
+    async def upload(
+        self,
+        owner_key: str,
+        data: bytes,
+        original_name: Optional[str],
+        purpose: UploadPurpose = UploadPurpose.PICTURE,
+    ) -> MediaDTO:
         if not data:
             raise InvalidInputError("The file is empty.")
         if len(data) > MAX_UPLOAD_BYTES:
             raise InvalidInputError(f"Files can be at most {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
 
-        content_type = sniff_content_type(data)
+        if await self.repository.count_since(owner_key, day_ago()) >= MAX_UPLOADS_PER_DAY:
+            raise TooManyRequestsError("That's a lot of uploads for one day. Please try again tomorrow.")
+
+        content_type = sniff_content_type(data, purpose)
         if content_type is None:
-            raise InvalidInputError("Upload a JPG, PNG, GIF, WebP, MP4 or WebM file.")
+            raise InvalidInputError(
+                "Upload an MP3, M4A, OGG, WAV or WebM audio file."
+                if purpose is UploadPurpose.AUDIO
+                else "Upload a JPG, PNG, GIF, WebP, MP4 or WebM file."
+            )
 
         media_id = str(uuid4())
         file_key = f"media/{media_id}.{extension(content_type)}"
@@ -79,7 +97,8 @@ class MediaService:
 
     async def get_content(self, media_id: str) -> StoredFile:
         model = await self.repository.get_by_id(media_id)
-        stored = await self.files.get(model.file_key) if model else None
+        # A removed upload is gone for everyone, even with its link.
+        stored = await self.files.get(model.file_key) if model and model.status is MediaStatus.ACTIVE else None
         if stored is None:
             raise NotFoundError("Media not found")
         return stored
@@ -94,27 +113,52 @@ class MediaService:
         await self.files.delete(model.file_key)
         return True
 
+    # --- moderation (admins) --------------------------------------------------
+
+    async def get_recent_for_admin(self, limit: int = 120) -> list[MediaDTO]:
+        return [self.to_dto(model, admin=True) for model in await self.repository.get_recent(limit)]
+
+    async def remove(self, media_id: str) -> Optional[MediaDTO]:
+        """Take an upload down: it vanishes from every card and its URL stops working."""
+        model = await self.repository.get_by_id(media_id)
+        if model is None:
+            return None
+        await self.repository.set_status(media_id, MediaStatus.REMOVED)
+        updated = await self.repository.get_by_id(media_id)
+        return self.to_dto(updated, admin=True) if updated else None
+
     @staticmethod
-    def to_dto(model: MediaAssetModel) -> MediaDTO:
+    def to_dto(model: MediaAssetModel, admin: bool = False) -> MediaDTO:
         return MediaDTO(
             id=model.id,
             kind=model.kind,
             content_type=model.content_type,
             size=model.size,
             original_name=model.original_name,
+            status=model.status,
             created_date=model.created_date,
-            links={
-                LINK_SELF: Link(href=f"{API_PREFIX}/media/{model.id}", method="GET"),
-                LINK_CONTENT: Link(href=media_content_href(model.id), method="GET"),
-                LINK_DELETE_MEDIA: Link(href=f"{API_PREFIX}/media/{model.id}", method="DELETE"),
-            },
+            links=MediaService.build_links(model, admin),
         )
+
+    @staticmethod
+    def build_links(model: MediaAssetModel, admin: bool) -> dict[str, Link]:
+        links = {
+            LINK_SELF: Link(href=f"{API_PREFIX}/media/{model.id}", method="GET"),
+            LINK_CONTENT: Link(href=media_content_href(model.id), method="GET"),
+        }
+        if admin:
+            if model.status is MediaStatus.ACTIVE:
+                links[LINK_REMOVE_MEDIA] = Link(href=f"{API_PREFIX}/admin/media/{model.id}/remove", method="POST")
+        else:
+            links[LINK_DELETE_MEDIA] = Link(href=f"{API_PREFIX}/media/{model.id}", method="DELETE")
+        return links
 
     @staticmethod
     def build_metadata() -> MediaMetadata:
         return MediaMetadata(
             id=read_only(hidden=True),
             kind=choice_field(MediaKind),
+            status=choice_field(MediaStatus).model_copy(update={"readOnly": True}),
             size=FieldMetadata(readOnly=True, max=MAX_UPLOAD_BYTES),
         )
 

@@ -30,14 +30,14 @@ def _paragraphs(text: str) -> str:
     return "".join(f"<p style=\"margin:0 0 12px\">{escape(line)}</p>" for line in text.splitlines() if line.strip())
 
 
-def _layout(title: str, body: str, background: str = "#f4f1ea") -> str:
+def _layout(title: str, body: str, background: str = "#f4f1ea", footer: str = "") -> str:
     return (
         f"<!doctype html><html><head><meta charset=\"utf-8\"><title>{escape(title)}</title></head>"
         f"<body style=\"margin:0;padding:24px 12px;background:{background};font-family:{FONT_STACK};color:#222\">"
         f"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td align=\"center\">"
         f"<table role=\"presentation\" width=\"100%\" style=\"max-width:520px;background:#ffffff;border-radius:16px;"
         f"overflow:hidden\" cellpadding=\"0\" cellspacing=\"0\">{body}</table>"
-        f"<p style=\"font-size:12px;color:#777;margin:16px 0 0\">Sent with eCards</p>"
+        f"<p style=\"font-size:12px;color:#777;margin:16px 0 0\">Sent with eCards{footer}</p>"
         f"</td></tr></table></body></html>"
     )
 
@@ -54,6 +54,7 @@ def card_email(
     template_config: dict[str, Any],
     front_image_url: Optional[str],
     view_url: str,
+    unsubscribe_url: str,
 ) -> EmailMessage:
     colours = _palette(template_config)
     subject = f"{sender_name} sent you a Christmas card 🎄"
@@ -90,12 +91,18 @@ def card_email(
         f"Dear {recipient_name},\n\n{sender_name} has sent you an animated 3D Christmas card.\n\n"
         + (f"A note from {sender_name}:\n{personal_message}\n\n" if personal_message else "")
         + f"Open your card: {view_url}\n"
+        + f"\nDon't want cards like this? {unsubscribe_url}\n"
+    )
+    # Every card email lets the recipient stop cards from this sender, or from eCards altogether.
+    footer = (
+        f" · <a href=\"{escape(unsubscribe_url)}\" style=\"color:#777\">"
+        f"Don't want cards from {escape(sender_name)}?</a>"
     )
 
     return EmailMessage(
         to=(recipient_email,),
         subject=subject,
-        html=_layout(subject, body),
+        html=_layout(subject, body, footer=footer),
         text=text,
         reply_to=sender_email,
         tags={"type": "card"},

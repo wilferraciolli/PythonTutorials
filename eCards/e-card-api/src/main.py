@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+import time
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
@@ -17,24 +18,35 @@ from core.background import BackgroundConnection
 from core.emails import get_app_email_sender
 from deliveries import delivery_router
 from deliveries.dispatcher import build_dispatcher
+from privacy.retention import build_retention
 from jobs import jobs_router
 from media import media_router
 from orders import order_router
+from privacy import privacy_router
 from users import me_router
 from viewer import viewer_router
 
 logger = logging.getLogger(__name__)
 
+RETENTION_EVERY_SECONDS = 6 * 60 * 60
+
 
 async def _dispatch_loop(interval: float) -> None:
     """Local runs only: send scheduled cards when they fall due."""
     connection = BackgroundConnection()
+    last_retention = 0.0
     while True:
         await asyncio.sleep(interval)
         try:
             sent = await build_dispatcher(connection, get_app_email_sender(connection)).dispatch_due()
             if sent:
                 logger.info("dispatched %d scheduled card(s)", sent)
+            # Retention once every few hours is plenty.
+            if time.monotonic() - last_retention > RETENTION_EVERY_SECONDS:
+                last_retention = time.monotonic()
+                result = await build_retention(connection).run()
+                if result.cards_cleared or result.drafts_deleted or result.uploads_deleted:
+                    logger.info("retention: %s", result)
         except Exception:  # noqa: BLE001 - keep the loop alive; the next tick retries
             logger.exception("scheduled card dispatch failed")
 
@@ -80,4 +92,5 @@ app.include_router(order_router.router, prefix="/api")
 app.include_router(delivery_router.router, prefix="/api")
 app.include_router(viewer_router.router, prefix="/api")
 app.include_router(jobs_router.router, prefix="/api")
+app.include_router(privacy_router.router, prefix="/api")
 app.include_router(admin_router.router, prefix="/api")

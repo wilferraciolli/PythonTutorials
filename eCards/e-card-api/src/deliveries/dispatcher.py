@@ -21,8 +21,10 @@ from wiltech_labs_rest import to_db_datetime, utc_now
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
 from core.urls import api_base_url, ui_base_url
+from deliveries.block_repository import BlockRepository
 from deliveries.delivery_repository import DeliveryRepository
 from deliveries.emails import card_email
+from deliveries.enums import DeliveryStatus
 from deliveries.models import DeliveryModel
 from media.media_repository import MediaRepository
 from media.media_service import media_content_href
@@ -45,7 +47,9 @@ class DeliveryDispatcher:
         email_sender: EmailSender,
         ui_base: str,
         api_base: str,
+        blocks: BlockRepository,
     ) -> None:
+        self.blocks = blocks
         self.deliveries = deliveries
         self.orders = orders
         self.cards = cards
@@ -62,6 +66,10 @@ class DeliveryDispatcher:
         for delivery in due:
             if not await self.deliveries.claim(delivery.id):
                 continue  # another run took it
+            order = await self.orders.get_by_id(delivery.order_id)
+            if order and await self.blocks.is_blocked(delivery.recipient_email, order.sender_email):
+                await self.deliveries.set_status(delivery.id, DeliveryStatus.BLOCKED)
+                continue
             try:
                 await self.email_sender.send(await self._build_email(delivery))
             except Exception as error:  # noqa: BLE001 - any failure is retried later
@@ -98,6 +106,7 @@ class DeliveryDispatcher:
             template_config=template.config if template else {},
             front_image_url=front_image_url,
             view_url=f"{self.ui_base}/c/{delivery.view_token}",
+            unsubscribe_url=f"{self.ui_base}/c/{delivery.view_token}?unsubscribe=1",
         )
 
 
@@ -112,4 +121,5 @@ def build_dispatcher(connection: HTTPConnection, email_sender: EmailSender) -> D
         email_sender,
         ui_base_url(connection),
         api_base_url(connection),
+        BlockRepository(db),
     )

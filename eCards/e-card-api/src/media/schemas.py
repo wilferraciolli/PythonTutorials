@@ -8,7 +8,7 @@ from wiltech_labs_rest import (
     UtcTimestamp,
 )
 
-from media.media_types import MediaKind
+from media.media_types import MediaKind, MediaStatus
 
 
 class MediaDTO(CamelLinkedResource):
@@ -18,12 +18,14 @@ class MediaDTO(CamelLinkedResource):
     content_type: str
     size: int
     original_name: Optional[str] = None
+    status: MediaStatus
     created_date: UtcTimestamp
 
 
 class MediaMetadata(CamelMetadataBase):
     id: FieldMetadata
     kind: FieldMetadata
+    status: FieldMetadata
     size: FieldMetadata
 
 

@@ -3,7 +3,7 @@ from typing import Optional
 from pydantic import BaseModel
 from wiltech_labs_rest import UtcDateTime
 
-from media.media_types import MediaKind
+from media.media_types import MediaKind, MediaStatus
 
 
 class MediaAssetModel(BaseModel):
@@ -14,4 +14,5 @@ class MediaAssetModel(BaseModel):
     size: int
     file_key: str
     original_name: Optional[str] = None
+    status: MediaStatus = MediaStatus.ACTIVE
     created_date: UtcDateTime

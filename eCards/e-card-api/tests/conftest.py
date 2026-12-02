@@ -16,7 +16,6 @@ from fastapi.testclient import TestClient  # noqa: E402
 from wiltech_labs_core import MemoryEmailSender  # noqa: E402
 
 from core.emails import get_app_email_sender  # noqa: E402
-
 from main import app  # noqa: E402
 
 
