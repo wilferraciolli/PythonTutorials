@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "image-tagger",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"IMAGE_PROVIDERS": "GROQ,GEMINI"
+	},
+	// Secrets, never here (set the ones you have):
+	//   npx wrangler secret put GROQ_API_KEY
+	//   npx wrangler secret put GEMINI_API_KEY
+	// Create once with `npx wrangler d1 create image-tagger-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "image-tagger-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

@@ -33,8 +33,8 @@ and local port `8001`.
 | 13 | Webhook Inbox & Relay (#14) | [`webhook-inbox/`](webhook-inbox/) | ✅ Built and tested locally |
 | 14 | File Drop / Pastebin (#17) | [`file-drop/`](file-drop/) | ✅ Built and tested locally |
 | 15 | Web Reader / Scraper (#4) | [`web-reader/`](web-reader/) | ✅ Built and tested locally (JSON needs Groq; render_js needs Browser Rendering) |
-| 16 | Image Tagger / Captioner (#7) | | Next |
-| 17 | Text-to-Speech (#9) | | |
+| 16 | Image Tagger / Captioner (#7) | [`image-tagger/`](image-tagger/) | ✅ Built and tested locally (needs a Groq or Gemini key) |
+| 17 | Text-to-Speech (#9) | | Next |
 | 18 | HTML/URL → PDF & Screenshot (#5) | | |
 | 19 | Image Toolkit (#6) | | |
 
