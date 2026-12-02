@@ -28,7 +28,15 @@ and local port `8001`.
 | 8 | Notification Hub (#15) | [`notification-hub/`](notification-hub/) | ✅ Built and tested locally (needs at least one channel's settings) |
 | 9 | Uptime Monitor (#16) | [`uptime-monitor/`](uptime-monitor/) | ✅ Built and tested locally (alerts through the Notification Hub) |
 | 10 | Semantic Search / RAG (#12) | [`semantic-search/`](semantic-search/) | ✅ Built and tested locally (needs Workers AI for embeddings, Groq for answers) |
-| 11+ | The rest | | |
+| 11 | Feed → JSON (#19) | [`feed-to-json/`](feed-to-json/) | ✅ Built and tested locally |
+| 12 | Translation (#10) | | Next |
+| 13 | Webhook Inbox & Relay (#14) | | |
+| 14 | File Drop / Pastebin (#17) | | |
+| 15 | Web Reader / Scraper (#4) | | |
+| 16 | Image Tagger / Captioner (#7) | | |
+| 17 | Text-to-Speech (#9) | | |
+| 18 | HTML/URL → PDF & Screenshot (#5) | | |
+| 19 | Image Toolkit (#6) | | |
 
 "Tested locally" means the tests pass and the app works under uvicorn. Each
 service still needs a run under `pywrangler dev` (needs uv ≥ 0.13.4) and a

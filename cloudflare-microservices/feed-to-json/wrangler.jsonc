@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "feed-to-json",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"FEED_CACHE_MINUTES": "15"
+	},
+	// Create once with `npx wrangler d1 create feed-to-json-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "feed-to-json-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}
