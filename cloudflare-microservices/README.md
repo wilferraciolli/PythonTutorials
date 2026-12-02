@@ -26,8 +26,8 @@ and local port `8001`.
 | 6 | Invoice Extractor (#3) | [`invoice-extractor/`](invoice-extractor/) | ✅ Built and tested locally (calls the OCR service; needs a Groq key) |
 | 7 | Speech-to-Text (#8) | [`speech-to-text/`](speech-to-text/) | ✅ Built and tested locally (needs a Groq key or Cloudflare token) |
 | 8 | Notification Hub (#15) | [`notification-hub/`](notification-hub/) | ✅ Built and tested locally (needs at least one channel's settings) |
-| 9 | Uptime Monitor (#16) | | Next |
-| 10 | Semantic Search / RAG (#12) | | |
+| 9 | Uptime Monitor (#16) | [`uptime-monitor/`](uptime-monitor/) | ✅ Built and tested locally (alerts through the Notification Hub) |
+| 10 | Semantic Search / RAG (#12) | | Next |
 | 11+ | The rest | | |
 
 "Tested locally" means the tests pass and the app works under uvicorn. Each
