@@ -1,0 +1,29 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "html-to-pdf",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Hourly: entry.py's scheduled() deletes expired files.
+	"triggers": { "crons": ["0 * * * *"] },
+	"vars": {
+		"PUBLIC_BASE_URL": "https://html-to-pdf.<your-subdomain>.workers.dev",
+		"RENDER_PROVIDERS": "CLOUDFLARE,GOTENBERG"
+	},
+	// Secrets, never here:
+	//   npx wrangler secret put CF_ACCOUNT_ID
+	//   npx wrangler secret put CF_BROWSER_API_TOKEN
+	//   npx wrangler secret put GOTENBERG_URL          (optional, a Tunnel hostname)
+	// Create once with `npx wrangler r2 bucket create html-to-pdf`.
+	"r2_buckets": [
+		{ "binding": "FILES", "bucket_name": "html-to-pdf" }
+	],
+	// Create once with `npx wrangler d1 create html-to-pdf-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "html-to-pdf-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

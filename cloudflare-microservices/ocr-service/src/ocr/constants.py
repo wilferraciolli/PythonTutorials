@@ -1,0 +1,4 @@
+OCR_RESULT_DATA_NAME = "ocrResult"
+SCOPE_OCR = "ocr:read"
+
+MAX_FILE_BYTES = 15 * 1024 * 1024

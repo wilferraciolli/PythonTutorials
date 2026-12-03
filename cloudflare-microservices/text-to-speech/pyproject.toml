@@ -1,0 +1,26 @@
+[project]
+name = "text-to-speech"
+version = "0.1.0"
+description = "Text in, MP3 out (Workers AI Deepgram Aura, or an OpenAI-compatible TTS server such as Piper at home), stored in R2 and cached."
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "httpx>=0.29.0",
+    "python-multipart>=0.0.34",
+    "uvicorn",
+    "wiltech-labs-auth>=1.0.2",
+    "wiltech-labs-core[sqlite]>=1.1.5",
+    "wiltech-labs-rest>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.17.0",
+    "pytest>=9.2.0",
+    "workers-py",
+    "workers-runtime-sdk",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

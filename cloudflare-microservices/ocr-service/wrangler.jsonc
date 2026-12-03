@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ocr-service",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"OCR_PROVIDERS": "GROQ,GEMINI,OCRSPACE"
+	},
+	// Secrets, never here (set the ones you have):
+	//   npx wrangler secret put GROQ_API_KEY
+	//   npx wrangler secret put GEMINI_API_KEY
+	//   npx wrangler secret put OCRSPACE_API_KEY
+	// Create once with `npx wrangler d1 create ocr-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ocr-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

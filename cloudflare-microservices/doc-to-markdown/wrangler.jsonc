@@ -1,0 +1,17 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "doc-to-markdown",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// toMarkdown through the binding: no token needed inside the Worker.
+	"ai": { "binding": "AI" },
+	// Create once with `npx wrangler d1 create doc-to-markdown-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "doc-to-markdown-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "image-toolkit",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"PUBLIC_BASE_URL": "https://image-toolkit.<your-subdomain>.workers.dev",
+		"IMAGE_ENGINES": "CLOUDFLARE,IMGPROXY"
+	},
+	// Cloudflare Images transformations through a binding (free plan: a monthly allowance of unique transformations).
+	"images": { "binding": "IMAGES" },
+	// Optional home engine, as secrets: npx wrangler secret put IMGPROXY_URL / IMGPROXY_KEY / IMGPROXY_SALT
+	// Create once with `npx wrangler r2 bucket create image-toolkit`.
+	"r2_buckets": [
+		{ "binding": "FILES", "bucket_name": "image-toolkit" }
+	],
+	// Create once with `npx wrangler d1 create image-toolkit-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "image-toolkit-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

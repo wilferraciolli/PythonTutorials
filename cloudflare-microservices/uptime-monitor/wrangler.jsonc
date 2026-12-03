@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "uptime-monitor",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Every minute: entry.py's scheduled() checks whatever is due.
+	"triggers": { "crons": ["* * * * *"] },
+	"vars": {
+		"NOTIFY_URL": "https://notification-hub.<your-subdomain>.workers.dev",
+		"PUBLIC_BASE_URL": "https://uptime-monitor.<your-subdomain>.workers.dev"
+	},
+	// Secret, never here: npx wrangler secret put NOTIFY_API_KEY
+	// Create once with `npx wrangler d1 create uptime-monitor-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "uptime-monitor-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

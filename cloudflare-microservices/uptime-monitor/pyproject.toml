@@ -1,0 +1,25 @@
+[project]
+name = "uptime-monitor"
+version = "0.1.0"
+description = "Checks URLs on a schedule and heartbeats from cron jobs, records status and latency, alerts through the Notification Hub."
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "httpx>=0.29.0",
+    "uvicorn",
+    "wiltech-labs-auth>=1.0.2",
+    "wiltech-labs-core[sqlite]>=1.1.5",
+    "wiltech-labs-rest>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.17.0",
+    "pytest>=9.2.0",
+    "workers-py",
+    "workers-runtime-sdk",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
