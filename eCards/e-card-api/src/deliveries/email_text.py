@@ -9,6 +9,7 @@ caller (emails.py), never here.
 from datetime import datetime
 
 from core.language import Language
+from core.money import CURRENCY_SYMBOLS, Currency, from_minor
 
 TEXT: dict[Language, dict[str, str]] = {
     Language.EN_GB: {
@@ -106,6 +107,17 @@ def t(language: Language, key: str, **values: object) -> str:
     """The sentence `key` in `language` (English if missing), with `values` filled in."""
     template = TEXT.get(language, {}).get(key) or TEXT[Language.EN_GB][key]
     return template.format(**values)
+
+
+def format_money(language: Language, amount_minor: int, currency: Currency) -> str:
+    """£2.49 · € 2,49 · 2,49 € (as the site shows it, in the card's language)."""
+    symbol = CURRENCY_SYMBOLS[currency]
+    amount = f"{from_minor(amount_minor):.2f}"
+    if language is Language.PT_BR:
+        return f"{symbol} {amount.replace('.', ',')}"
+    if language is Language.EL_GR:
+        return f"{amount.replace('.', ',')} {symbol}"
+    return f"{symbol}{amount}"
 
 
 def format_date(language: Language, moment: datetime) -> str:

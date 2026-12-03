@@ -11,8 +11,10 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { errorMessage } from '../../../../core/api/api-error';
+import { LanguageStore } from '../../../../core/i18n/language.store';
 import { apiUrl } from '../../../../core/api/api-url';
 import { MediaApi } from '../../../../core/api/ecards-api';
 import { Media, MediaRef } from '../../../../core/api/models';
@@ -24,12 +26,13 @@ const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm';
 /** Choose one of your uploads for a spot on the card, or upload a new one. */
 @Component({
   selector: 'app-media-picker',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslocoDirective],
   templateUrl: './media-picker.html',
   styleUrl: './media-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MediaPicker {
+  private readonly language = inject(LanguageStore);
   readonly label = input.required<string>();
   readonly selected = input<MediaRef | null>(null);
   readonly disabled = input(false);
@@ -74,7 +77,7 @@ export class MediaPicker {
     inputElement.value = '';
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      this.error.set('That file is over 8 MB. Try a smaller picture or a shorter clip.');
+      this.error.set(this.language.t('common.fileTooBig'));
       return;
     }
     this.uploading.set(true);

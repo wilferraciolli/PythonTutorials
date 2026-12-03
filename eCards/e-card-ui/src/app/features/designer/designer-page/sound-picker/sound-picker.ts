@@ -10,12 +10,14 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { errorMessage } from '../../../../core/api/api-error';
+import { LanguageStore } from '../../../../core/i18n/language.store';
 import { apiUrl } from '../../../../core/api/api-url';
 import { MediaApi } from '../../../../core/api/ecards-api';
 import { Media, MediaRef, MusicTrack } from '../../../../core/api/models';
-import { CAROLS, MUSIC_TRACKS } from '../../../../shared/card-audio/carols';
+import { MUSIC_TRACKS } from '../../../../shared/card-audio/carols';
 import { MusicBox } from '../../../../shared/card-audio/music-box';
 
 const MAX_RECORD_SECONDS = 60;
@@ -26,12 +28,13 @@ const RECORD_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audi
 /** Background music and the sender's own voice message for a card. */
 @Component({
   selector: 'app-sound-picker',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslocoDirective],
   templateUrl: './sound-picker.html',
   styleUrl: './sound-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SoundPicker {
+  private readonly language = inject(LanguageStore);
   readonly music = input<MusicTrack | null>(null);
   readonly volume = input(60);
   readonly voice = input<MediaRef | null>(null);
@@ -46,7 +49,7 @@ export class SoundPicker {
   private stream: MediaStream | null = null;
   private ticker: ReturnType<typeof setInterval> | null = null;
 
-  protected readonly tracks = MUSIC_TRACKS.map((value) => ({ value, title: CAROLS[value].title }));
+  protected readonly tracks = MUSIC_TRACKS;
   protected readonly previewing = signal(false);
   protected readonly recording = signal(false);
   protected readonly seconds = signal(0);
@@ -104,7 +107,7 @@ export class SoundPicker {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      this.error.set('Allow the microphone to record a message, or upload a sound file instead.');
+      this.error.set(this.language.t('sound.microphone'));
       return;
     }
     const mimeType = RECORD_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
@@ -147,11 +150,11 @@ export class SoundPicker {
     element.value = '';
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      this.error.set('That file is over 8 MB. Try a shorter clip.');
+      this.error.set(this.language.t('sound.tooBig'));
       return;
     }
     if (!(await this.shortEnough(file))) {
-      this.error.set(`Keep it to ${MAX_RECORD_SECONDS} seconds or less.`);
+      this.error.set(this.language.t('sound.tooLong', { seconds: MAX_RECORD_SECONDS }));
       return;
     }
     await this.uploadAudio(file, file.name);

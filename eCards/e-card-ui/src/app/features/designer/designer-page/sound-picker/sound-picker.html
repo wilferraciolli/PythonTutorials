@@ -1,16 +1,17 @@
+<ng-container *transloco="let t">
 <div class="SoundPicker">
   <div class="SoundPicker-row">
     <label class="SoundPicker-field">
-      <span class="SoundPicker-label">Background music</span>
+      <span class="SoundPicker-label">{{ t('sound.music') }}</span>
       <select
         class="SoundPicker-select"
         [value]="music() ?? ''"
         [disabled]="disabled()"
         (change)="chooseMusic($any($event.target).value)"
       >
-        <option value="">No music</option>
-        @for (track of tracks; track track.value) {
-          <option [value]="track.value">{{ track.title }}</option>
+        <option value="">{{ t('sound.noMusic') }}</option>
+        @for (track of tracks; track track) {
+          <option [value]="track">{{ t('music.' + track) }}</option>
         }
       </select>
     </label>
@@ -22,13 +23,13 @@
       (click)="togglePreview()"
     >
       <mat-icon>{{ previewing() ? 'stop' : 'play_arrow' }}</mat-icon>
-      {{ previewing() ? 'Stop' : 'Listen' }}
+      {{ previewing() ? t('sound.stop') : t('sound.listen') }}
     </button>
   </div>
 
   @if (music()) {
     <label class="SoundPicker-field">
-      <span class="SoundPicker-label">Music volume: {{ volume() }}%</span>
+      <span class="SoundPicker-label">{{ t('sound.volume', { volume: volume() }) }}</span>
       <input
         class="SoundPicker-range"
         type="range"
@@ -43,9 +44,7 @@
   }
 
   <div class="SoundPicker-voice">
-    <span class="SoundPicker-label"
-      >Your own voice message or song (up to {{ maxSeconds }} seconds)</span
-    >
+    <span class="SoundPicker-label">{{ t('sound.voice', { seconds: maxSeconds }) }}</span>
     @if (voice(); as sound) {
       <audio
         class="SoundPicker-player"
@@ -63,9 +62,9 @@
           (click)="stopRecording(true)"
         >
           <mat-icon>stop_circle</mat-icon>
-          Stop · {{ seconds() }}s / {{ maxSeconds }}s
+          {{ t('sound.stopRecording', { seconds: seconds(), max: maxSeconds }) }}
         </button>
-        <span class="SoundPicker-live" aria-live="polite">● Recording</span>
+        <span class="SoundPicker-live" aria-live="polite">{{ t('sound.recording') }}</span>
       } @else {
         @if (canRecord) {
           <button
@@ -75,7 +74,7 @@
             (click)="startRecording()"
           >
             <mat-icon>mic</mat-icon>
-            {{ voice() ? 'Record again' : 'Record a message' }}
+            {{ voice() ? t('sound.recordAgain') : t('sound.record') }}
           </button>
         }
         <label class="SoundPicker-upload" [class.is-disabled]="disabled() || uploading()">
@@ -88,21 +87,21 @@
           />
           @if (uploading()) {
             <mat-spinner diameter="16" />
-            Saving…
+            {{ t('sound.saving') }}
           } @else {
             <mat-icon>upload</mat-icon>
-            Upload a sound
+            {{ t('sound.upload') }}
           }
         </label>
         @if (voice()) {
           <button mat-button type="button" [disabled]="disabled()" (click)="voiceChange.emit(null)">
-            Remove
+            {{ t('common.remove') }}
           </button>
         }
       }
     </div>
     @if (voice() && music()) {
-      <p class="SoundPicker-hint">The music softens while your message plays.</p>
+      <p class="SoundPicker-hint">{{ t('sound.softens') }}</p>
     }
   </div>
 
@@ -110,3 +109,4 @@
     <p class="SoundPicker-error" role="alert">{{ message }}</p>
   }
 </div>
+</ng-container>

@@ -71,6 +71,12 @@
     --mat-button-toggle-height: 36px;
   }
 
+  &-language {
+    min-width: 0;
+    padding: 0 10px;
+    font-weight: 700;
+  }
+
   &-user {
     max-width: 140px;
     overflow: hidden;
@@ -117,6 +123,10 @@
 
     &-tools {
       gap: 6px;
+    }
+
+    &-language {
+      padding: 0 6px;
     }
 
     &-nav {

@@ -1,3 +1,4 @@
+import { TranslocoDirective } from '@jsverse/transloco';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,13 +15,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 
 import { OrdersApi } from '../../../core/api/ecards-api';
-import {
-  DELIVERY_STATUS_LABELS,
-  ORDER_STATUS_LABELS,
-  formatDateTime,
-} from '../../../core/api/labels';
 import { Order } from '../../../core/api/models';
 import { formatMoney } from '../../../core/currency/currency.store';
+import { LanguageStore } from '../../../core/i18n/language.store';
 import { valueOf } from '../../../core/api/resource-value';
 
 const CONFIRM_ATTEMPTS = 6;
@@ -28,7 +25,7 @@ const CONFIRM_INTERVAL_MS = 2000;
 
 @Component({
   selector: 'app-order-page',
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [TranslocoDirective, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './order-page.html',
   styleUrl: './order-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,9 +36,7 @@ export class OrderPage {
   readonly checkout = input<string | undefined>();
 
   private readonly ordersApi = inject(OrdersApi);
-  protected readonly statusLabels = DELIVERY_STATUS_LABELS;
-  protected readonly orderLabels = ORDER_STATUS_LABELS;
-  protected readonly formatDateTime = formatDateTime;
+  protected readonly language = inject(LanguageStore);
   protected readonly confirming = signal(false);
 
   protected readonly order = resource({
@@ -64,7 +59,7 @@ export class OrderPage {
   }
 
   protected money(order: Order, amount: number): string {
-    return formatMoney(amount, order.currency);
+    return formatMoney(amount, order.currency, this.language.language());
   }
 
   private async confirm(order: Order, attempt = 1): Promise<void> {

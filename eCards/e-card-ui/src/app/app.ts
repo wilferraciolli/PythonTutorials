@@ -3,12 +3,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from '@wiltech-labs/ngx-auth';
 import { filter, map } from 'rxjs';
 
 import { Currency } from './core/api/models';
 import { CurrencyStore } from './core/currency/currency.store';
+import { LANGUAGES, LanguageStore } from './core/i18n/language.store';
 
 @Component({
   selector: 'app-root',
@@ -19,6 +22,8 @@ import { CurrencyStore } from './core/currency/currency.store';
     MatButtonModule,
     MatButtonToggleModule,
     MatIconModule,
+    MatMenuModule,
+    TranslocoDirective,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -27,6 +32,8 @@ import { CurrencyStore } from './core/currency/currency.store';
 export class App {
   protected readonly auth = inject(AuthStore);
   protected readonly currency = inject(CurrencyStore);
+  protected readonly language = inject(LanguageStore);
+  protected readonly languages = LANGUAGES;
   private readonly router = inject(Router);
 
   private readonly url = toSignal(

@@ -1,50 +1,51 @@
+<ng-container *transloco="let t">
 @if (orderValue(); as order) {
   <div class="OrderPage">
     @if (order.status === 'PAID') {
       <div class="OrderPage-hero is-paid">
         <span class="OrderPage-icon" aria-hidden="true">🎉</span>
-        <h1>Thank you, {{ order.senderName }}!</h1>
-        <p>Your card is on its way. We've emailed a receipt to {{ order.senderEmail }}.</p>
+        <h1>{{ t('order.thanks', { name: order.senderName }) }}</h1>
+        <p>{{ t('order.onItsWay', { email: order.senderEmail }) }}</p>
       </div>
     } @else if (order.status === 'PENDING') {
       <div class="OrderPage-hero">
         @if (confirming()) {
           <mat-spinner diameter="40" />
-          <h1>Confirming your payment…</h1>
+          <h1>{{ t('order.confirming') }}</h1>
         } @else {
-          <h1>Waiting for payment</h1>
+          <h1>{{ t('order.waiting') }}</h1>
           @if (order.links['pay']; as pay) {
-            <a mat-flat-button [href]="pay.href">Finish paying</a>
+            <a mat-flat-button [href]="pay.href">{{ t('order.finish') }}</a>
           }
         }
       </div>
     } @else {
       <div class="OrderPage-hero">
-        <h1>Order {{ orderLabels[order.status].toLowerCase() }}</h1>
+        <h1>{{ t('order.order', { status: t('orderStatus.' + order.status) }) }}</h1>
       </div>
     }
 
     <section class="OrderPage-panel" aria-labelledby="summary-title">
       <h2 id="summary-title">{{ order.cardTitle }}</h2>
       <dl class="OrderPage-facts">
-        <dt>Status</dt>
-        <dd>{{ orderLabels[order.status] }}</dd>
-        <dt>Total</dt>
+        <dt>{{ t('order.status') }}</dt>
+        <dd>{{ t('orderStatus.' + order.status) }}</dd>
+        <dt>{{ t('order.total') }}</dt>
         <dd>
           {{ money(order, order.totalAmount) }}
           <span class="OrderPage-muted"
             >({{ order.quantity }} × {{ money(order, order.unitAmount) }})</span
           >
         </dd>
-        <dt>Ordered</dt>
-        <dd>{{ formatDateTime(order.createdDate) }}</dd>
+        <dt>{{ t('order.ordered') }}</dt>
+        <dd>{{ language.dateTime(order.createdDate) }}</dd>
         @if (order.paymentProvider === 'fake') {
-          <dt>Payment</dt>
-          <dd class="OrderPage-muted">Test mode: no money was taken</dd>
+          <dt>{{ t('order.payment') }}</dt>
+          <dd class="OrderPage-muted">{{ t('order.testMode') }}</dd>
         }
       </dl>
 
-      <h3>Recipients</h3>
+      <h3>{{ t('order.recipients') }}</h3>
       <ul class="OrderPage-recipients">
         @for (recipient of order.recipients; track recipient.id) {
           <li class="OrderPage-recipient">
@@ -53,15 +54,15 @@
               <span class="OrderPage-muted">{{ recipient.email }}</span>
             </span>
             <span class="OrderPage-status" [attr.data-status]="recipient.status">
-              {{ statusLabels[recipient.status] }}
+              {{ t('deliveryStatus.' + recipient.status) }}
             </span>
             <span class="OrderPage-muted OrderPage-when">
               @if (recipient.openedAt) {
-                Opened {{ formatDateTime(recipient.openedAt) }}
+                {{ t('order.opened', { when: language.dateTime(recipient.openedAt) }) }}
               } @else if (recipient.sentAt) {
-                Sent {{ formatDateTime(recipient.sentAt) }}
+                {{ t('order.sent', { when: language.dateTime(recipient.sentAt) }) }}
               } @else {
-                Arrives {{ formatDateTime(recipient.scheduledAt) }}
+                {{ t('order.arrives', { when: language.dateTime(recipient.scheduledAt) }) }}
               }
             </span>
           </li>
@@ -71,18 +72,19 @@
       <div class="OrderPage-actions">
         <a mat-flat-button routerLink="/my-cards">
           <mat-icon>inbox</mat-icon>
-          Track my cards
+          {{ t('order.track') }}
         </a>
-        <a mat-stroked-button routerLink="/cards">Send another card</a>
+        <a mat-stroked-button routerLink="/cards">{{ t('order.another') }}</a>
       </div>
     </section>
   </div>
 } @else if (order.error()) {
   <div class="OrderPage-hero" role="alert">
-    <h1>We couldn't find that order</h1>
-    <p>Orders made as a guest can only be seen in the browser they were made in.</p>
-    <a mat-flat-button routerLink="/my-cards">My cards</a>
+    <h1>{{ t('order.notFound') }}</h1>
+    <p>{{ t('order.notFoundHelp') }}</p>
+    <a mat-flat-button routerLink="/my-cards">{{ t('common.myCards') }}</a>
   </div>
 } @else {
   <div class="OrderPage-hero"><mat-spinner diameter="40" /></div>
 }
+</ng-container>

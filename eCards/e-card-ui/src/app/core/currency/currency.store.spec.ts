@@ -13,4 +13,11 @@ describe('currency', () => {
     expect(formatMoney(2.49, 'GBP')).toBe('£2.49');
     expect(formatMoney(2.99, 'EUR')).toBe('€2.99');
   });
+
+  it('formats prices the local way', () => {
+    expect(formatMoney(2.29, 'EUR', 'pt-BR').replace(/\s/g, ' ')).toBe('€ 2,29');
+    expect(formatMoney(2.29, 'EUR', 'el-GR').replace(/\s/g, ' ')).toBe('2,29 €');
+    expect(defaultCurrency('el')).toBe('EUR');
+    expect(defaultCurrency('el-GR')).toBe('EUR');
+  });
 });

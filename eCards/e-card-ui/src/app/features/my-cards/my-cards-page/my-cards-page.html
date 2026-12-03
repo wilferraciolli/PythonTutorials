@@ -1,20 +1,21 @@
+<ng-container *transloco="let t">
 <header class="MyCardsPage-head">
   <div>
-    <h1>My cards</h1>
+    <h1>{{ t('myCards.title') }}</h1>
     @if (deliveriesValue()?.length) {
-      <p class="MyCardsPage-lede">{{ deliveriesValue()!.length }} sent · {{ opened() }} opened</p>
+      <p class="MyCardsPage-lede">{{ t('myCards.summary', { sent: deliveriesValue()!.length, opened: opened() }) }}</p>
     }
   </div>
-  <a mat-flat-button routerLink="/cards"><mat-icon>add</mat-icon> New card</a>
+  <a mat-flat-button routerLink="/cards"><mat-icon>add</mat-icon> {{ t('myCards.newCard') }}</a>
 </header>
 
 @if (!auth.isSignedIn()) {
   <div class="MyCardsPage-guest" role="note">
     <mat-icon>info</mat-icon>
     <p>
-      You're using eCards as a guest, so your cards are saved in this browser only.
-      <button type="button" class="MyCardsPage-link" (click)="auth.signIn()">Sign in</button>
-      to keep them in your account and see them on any device.
+      {{ t('myCards.guest') }}
+      <button type="button" class="MyCardsPage-link" (click)="auth.signIn()">{{ t('myCards.guestSignIn') }}</button>
+      {{ t('myCards.guestAfter') }}
     </p>
   </div>
 }
@@ -24,7 +25,7 @@
 }
 
 <mat-tab-group mat-stretch-tabs="false" animationDuration="200ms">
-  <mat-tab [label]="'Sent (' + (deliveriesValue()?.length ?? 0) + ')'">
+  <mat-tab [label]="t('myCards.sentTab', { count: deliveriesValue()?.length ?? 0 })">
     <ul class="MyCardsPage-list">
       @for (delivery of deliveriesValue() ?? []; track delivery.id) {
         <li class="MyCardsPage-row">
@@ -35,11 +36,11 @@
             >
             <span class="MyCardsPage-muted">
               @if (delivery.openedAt) {
-                Opened {{ formatDateTime(delivery.openedAt) }}
+                {{ t('myCards.opened', { when: language.dateTime(delivery.openedAt) }) }}
               } @else if (delivery.sentAt) {
-                Delivered {{ formatDateTime(delivery.sentAt) }}, not opened yet
+                {{ t('myCards.delivered', { when: language.dateTime(delivery.sentAt) }) }}
               } @else if (delivery.status === 'SCHEDULED') {
-                Arrives {{ formatDateTime(delivery.scheduledAt) }}
+                {{ t('myCards.arrives', { when: language.dateTime(delivery.scheduledAt) }) }}
               }
             </span>
             @for (reply of delivery.replies; track reply.id) {
@@ -54,15 +55,15 @@
             [attr.data-status]="delivery.status"
             [class.is-opened]="showsOpened(delivery)"
           >
-            {{ showsOpened(delivery) ? 'Opened' : statusLabels[delivery.status] }}
+            {{ t('deliveryStatus.' + (showsOpened(delivery) ? 'OPENED' : delivery.status)) }}
           </span>
           <div class="MyCardsPage-actions">
             @if (delivery.links['viewCard']) {
               <a mat-button [href]="viewerUrl(delivery, true)" target="_blank" rel="noopener"
-                >Preview</a
+                >{{ t('myCards.preview') }}</a
               >
               <button mat-button type="button" (click)="copyLink(delivery)">
-                {{ copied() === delivery.id ? 'Copied!' : 'Copy link' }}
+                {{ copied() === delivery.id ? t('myCards.copied') : t('myCards.copyLink') }}
               </button>
             }
             @if (delivery.links['revokeDelivery']) {
@@ -72,7 +73,7 @@
                 class="MyCardsPage-danger"
                 (click)="revoke(delivery)"
               >
-                Switch off link
+                {{ t('myCards.switchOff') }}
               </button>
             }
             @if (delivery.links['cancelDelivery']) {
@@ -82,7 +83,7 @@
                 class="MyCardsPage-danger"
                 (click)="cancel(delivery)"
               >
-                Cancel
+                {{ t('myCards.cancel') }}
               </button>
             }
           </div>
@@ -92,14 +93,14 @@
           @if (deliveries.isLoading()) {
             <mat-spinner diameter="32" />
           } @else {
-            Nothing sent yet. Your sent cards and their replies will show up here.
+            {{ t('myCards.nothingSent') }}
           }
         </li>
       }
     </ul>
   </mat-tab>
 
-  <mat-tab [label]="'Drafts (' + drafts().length + ')'">
+  <mat-tab [label]="t('myCards.draftsTab', { count: drafts().length })">
     <ul class="MyCardsPage-grid">
       @for (card of drafts(); track card.id) {
         <li class="MyCardsPage-draft">
@@ -112,12 +113,12 @@
             />
           </a>
           <strong>{{ card.title }}</strong>
-          <span class="MyCardsPage-muted">Edited {{ formatDateTime(card.updatedDate) }}</span>
+          <span class="MyCardsPage-muted">{{ t('myCards.edited', { when: language.dateTime(card.updatedDate) }) }}</span>
           <div class="MyCardsPage-actions">
-            <a mat-button [routerLink]="['/design', card.id]">Edit</a>
-            <a mat-button [routerLink]="['/send', card.id]">Send</a>
+            <a mat-button [routerLink]="['/design', card.id]">{{ t('myCards.edit') }}</a>
+            <a mat-button [routerLink]="['/send', card.id]">{{ t('myCards.send') }}</a>
             <button mat-button type="button" class="MyCardsPage-danger" (click)="remove(card)">
-              Delete
+              {{ t('myCards.delete') }}
             </button>
           </div>
         </li>
@@ -126,14 +127,14 @@
           @if (cards.isLoading()) {
             <mat-spinner diameter="32" />
           } @else {
-            No drafts. <a routerLink="/cards">Choose a card</a> to start one.
+            {{ t('myCards.noDrafts') }} <a routerLink="/cards">{{ t('myCards.chooseCard') }}</a> {{ t('myCards.toStart') }}
           }
         </li>
       }
     </ul>
   </mat-tab>
 
-  <mat-tab [label]="'Orders (' + (ordersValue()?.length ?? 0) + ')'">
+  <mat-tab [label]="t('myCards.ordersTab', { count: ordersValue()?.length ?? 0 })">
     <ul class="MyCardsPage-list">
       @for (order of ordersValue() ?? []; track order.id) {
         <li class="MyCardsPage-row">
@@ -142,38 +143,38 @@
               ><strong>{{ order.cardTitle }}</strong></a
             >
             <span class="MyCardsPage-muted">
-              {{ formatDateTime(order.createdDate) }} · {{ order.quantity }} recipient(s)
+              {{ language.dateTime(order.createdDate) }} · {{ t('myCards.recipients', { count: order.quantity }) }}
             </span>
           </div>
           <span class="MyCardsPage-status" [attr.data-status]="order.status">{{
-            orderLabels[order.status]
+            t('orderStatus.' + order.status)
           }}</span>
           <strong>{{ money(order) }}</strong>
         </li>
       } @empty {
-        <li class="MyCardsPage-empty">No orders yet.</li>
+        <li class="MyCardsPage-empty">{{ t('myCards.noOrders') }}</li>
       }
     </ul>
   </mat-tab>
 </mat-tab-group>
 
 <section class="MyCardsPage-privacy" aria-labelledby="privacy-title">
-  <h2 id="privacy-title">Your data</h2>
+  <h2 id="privacy-title">{{ t('myCards.dataTitle') }}</h2>
   <p class="MyCardsPage-muted">
-    Download everything eCards keeps about you, or delete your drafts and unused pictures. Cards
-    you've bought, and their orders, are kept so your recipients can still open them.
+    {{ t('myCards.dataHelp') }}
   </p>
   <div class="MyCardsPage-actions">
     <button mat-stroked-button type="button" (click)="exportData()">
       <mat-icon>download</mat-icon>
-      Download my data
+      {{ t('myCards.download') }}
     </button>
     <button mat-stroked-button type="button" class="MyCardsPage-danger" (click)="eraseData()">
       <mat-icon>delete</mat-icon>
-      Delete drafts and pictures
+      {{ t('myCards.erase') }}
     </button>
   </div>
   @if (privacyMessage(); as message) {
     <p role="status">{{ message }}</p>
   }
 </section>
+</ng-container>

@@ -15,10 +15,12 @@ import { routes } from './app.routes';
 import { GuestClaim } from './core/guest/guest-claim';
 import { guestInterceptor } from './core/guest/guest.interceptor';
 import { turnstileInterceptor } from './core/turnstile/turnstile';
+import { provideI18n } from './core/i18n/i18n.providers';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideI18n(),
     // Routed components read route/query params as `input()`s.
     provideRouter(
       routes,

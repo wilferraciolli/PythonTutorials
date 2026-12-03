@@ -34,6 +34,15 @@ Start [`../e-card-api`](../e-card-api) first (port 8001).
 random token in local storage (`core/guest`). Signing in moves guest cards to
 the account.
 
+## Languages
+
+English, Português (Brasil) and Ελληνικά, with Transloco. The dictionaries are
+in `core/i18n/translations` (English is the typed reference; a spec checks the
+others have every key and placeholder). `LanguageStore` picks the language
+from the browser, remembers the header choice, and formats dates;
+`CurrencyStore` formats prices in it. A card's own `language` drives what is
+painted on it and the recipient's page (`/c/:token` switches to it, then back).
+
 ## How the 3D card works
 
 - `shared/card3d/card-art.ts` paints the four faces (front, inside left, inside

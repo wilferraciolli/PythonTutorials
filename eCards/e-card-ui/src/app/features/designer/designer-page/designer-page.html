@@ -1,6 +1,7 @@
+<ng-container *transloco="let t">
 @if (saved(); as card) {
   <div class="DesignerPage">
-    <section class="DesignerPage-preview" aria-label="Live preview">
+    <section class="DesignerPage-preview" [attr.aria-label]="t('designer.preview')">
       <app-card-stage
         [design]="design() ?? card.template.config"
         [text]="text()"
@@ -15,7 +16,7 @@
       <header class="DesignerPage-head">
         <div>
           <p class="DesignerPage-template">{{ card.template.name }}</p>
-          <h1>Design your card</h1>
+          <h1>{{ t('designer.title') }}</h1>
         </div>
         <span
           class="DesignerPage-status"
@@ -24,16 +25,16 @@
         >
           @switch (saveState()) {
             @case ('saving') {
-              Saving…
+              {{ t('designer.saving') }}
             }
             @case ('dirty') {
-              Editing…
+              {{ t('designer.editing') }}
             }
             @case ('error') {
-              Not saved
+              {{ t('designer.notSaved') }}
             }
             @default {
-              <mat-icon>cloud_done</mat-icon> Saved
+              <mat-icon>cloud_done</mat-icon> {{ t('designer.saved') }}
             }
           }
         </span>
@@ -42,12 +43,9 @@
       @if (locked()) {
         <div class="DesignerPage-locked" role="status">
           <mat-icon>lock</mat-icon>
-          <p>
-            This card has been bought, so it can't be changed. Make a copy to send it to more
-            people.
-          </p>
+          <p>{{ t('designer.locked') }}</p>
           <button mat-flat-button type="button" [disabled]="busy()" (click)="duplicate()">
-            Make a copy
+            {{ t('designer.copy') }}
           </button>
         </div>
       }
@@ -57,10 +55,24 @@
       }
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
-        <legend>Words</legend>
+        <legend>{{ t('designer.words') }}</legend>
 
         <mat-form-field appearance="outline">
-          <mat-label>Front greeting</mat-label>
+          <mat-label>{{ t('designer.language') }}</mat-label>
+          <mat-select
+            [value]="cardLanguage()"
+            [disabled]="locked()"
+            (selectionChange)="setCardLanguage($event.value)"
+          >
+            @for (option of languages; track option.value) {
+              <mat-option [value]="option.value" [attr.lang]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ t('designer.languageHint') }}</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('designer.front') }}</mat-label>
           <input
             matInput
             [value]="frontText()"
@@ -72,7 +84,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Your message inside</mat-label>
+          <mat-label>{{ t('designer.inside') }}</mat-label>
           <textarea
             matInput
             rows="6"
@@ -85,10 +97,10 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Signed</mat-label>
+          <mat-label>{{ t('designer.signed') }}</mat-label>
           <input
             matInput
-            placeholder="With love, the Smiths"
+            [placeholder]="t('designer.signedPlaceholder')"
             [value]="signature()"
             [attr.maxlength]="limits.signature"
             (input)="edit('signature', $any($event.target).value)"
@@ -97,7 +109,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Lettering</mat-label>
+          <mat-label>{{ t('designer.lettering') }}</mat-label>
           <mat-select
             [value]="font()"
             [disabled]="locked()"
@@ -106,7 +118,7 @@
             @for (option of fonts; track option.value) {
               <mat-option [value]="option.value">
                 <span [style.font-family]="option.family" class="DesignerPage-font">{{
-                  option.label
+                  t('font.' + option.value)
                 }}</span>
               </mat-option>
             }
@@ -115,10 +127,8 @@
       </fieldset>
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
-        <legend>Cover artwork</legend>
-        <p class="DesignerPage-help">
-          Every artwork is animated. Pick the one that suits them best.
-        </p>
+        <legend>{{ t('designer.artwork') }}</legend>
+        <p class="DesignerPage-help">{{ t('designer.artworkHelp') }}</p>
         <app-artwork-picker
           [design]="card.template.config"
           [selected]="frontArt()"
@@ -126,26 +136,21 @@
           (choose)="edit('frontArt', $event); open.set(false)"
         />
         @if (frontMedia()) {
-          <p class="DesignerPage-help">
-            Your front picture replaces the artwork. Remove it to use artwork again.
-          </p>
+          <p class="DesignerPage-help">{{ t('designer.artworkReplaced') }}</p>
         }
       </fieldset>
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
-        <legend>Pictures</legend>
-        <p class="DesignerPage-help">
-          Photos, animated GIFs or WebPs, or a short MP4/WebM clip (up to 8 MB). Animations play on
-          the card.
-        </p>
+        <legend>{{ t('designer.pictures') }}</legend>
+        <p class="DesignerPage-help">{{ t('designer.picturesHelp') }}</p>
         <app-media-picker
-          label="Front of the card"
+          [label]="t('designer.frontPicture')"
           [selected]="frontMedia()"
           [disabled]="locked()"
           (selectedChange)="setFrontMedia($event)"
         />
         <app-media-picker
-          label="Inside, left page"
+          [label]="t('designer.insidePicture')"
           [selected]="insideMedia()"
           [disabled]="locked()"
           (selectedChange)="setInsideMedia($event)"
@@ -153,10 +158,8 @@
       </fieldset>
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
-        <legend>Sound</legend>
-        <p class="DesignerPage-help">
-          Plays when they open the card. Nothing plays until they tap.
-        </p>
+        <legend>{{ t('designer.sound') }}</legend>
+        <p class="DesignerPage-help">{{ t('designer.soundHelp') }}</p>
         <app-sound-picker
           [music]="music()"
           [volume]="musicVolume()"
@@ -169,27 +172,27 @@
       </fieldset>
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
-        <legend>Effects</legend>
+        <legend>{{ t('designer.effects') }}</legend>
         <mat-slide-toggle
           [checked]="effects().snow"
           [disabled]="locked()"
           (change)="setEffect('snow', $event.checked)"
         >
-          Falling snow
+          {{ t('designer.snow') }}
         </mat-slide-toggle>
         <mat-slide-toggle
           [checked]="effects().sparkles"
           [disabled]="locked()"
           (change)="setEffect('sparkles', $event.checked)"
         >
-          Sparkles
+          {{ t('designer.sparkles') }}
         </mat-slide-toggle>
       </fieldset>
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
-        <legend>For your records</legend>
+        <legend>{{ t('designer.records') }}</legend>
         <mat-form-field appearance="outline">
-          <mat-label>Card name (only you see this)</mat-label>
+          <mat-label>{{ t('designer.cardName') }}</mat-label>
           <input
             matInput
             [value]="title()"
@@ -200,10 +203,10 @@
       </fieldset>
 
       <footer class="DesignerPage-actions">
-        <a mat-button routerLink="/my-cards">My cards</a>
+        <a mat-button routerLink="/my-cards">{{ t('common.myCards') }}</a>
         @if (!locked()) {
           <button mat-flat-button type="button" class="DesignerPage-next" (click)="next()">
-            Next: who's it for?
+            {{ t('designer.next') }}
             <mat-icon iconPositionEnd>arrow_forward</mat-icon>
           </button>
         }
@@ -212,13 +215,11 @@
   </div>
 } @else if (loaded.error()) {
   <div class="DesignerPage-missing" role="alert">
-    <h1>We couldn't find that card</h1>
-    <p>
-      It may belong to another browser or account. Cards made as a guest stay in the browser they
-      were made in.
-    </p>
-    <a mat-flat-button routerLink="/cards">Start a new card</a>
+    <h1>{{ t('designer.missing') }}</h1>
+    <p>{{ t('designer.missingHelp') }}</p>
+    <a mat-flat-button routerLink="/cards">{{ t('common.startNewCard') }}</a>
   </div>
 } @else {
   <div class="DesignerPage-missing"><mat-spinner diameter="40" /></div>
 }
+</ng-container>

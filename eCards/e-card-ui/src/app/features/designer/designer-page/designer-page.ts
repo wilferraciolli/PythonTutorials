@@ -17,9 +17,11 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { errorMessage } from '../../../core/api/api-error';
-import { CardsApi } from '../../../core/api/ecards-api';
+import { CardsApi, TemplatesApi } from '../../../core/api/ecards-api';
+import { AppLanguage, LANGUAGES, LanguageStore } from '../../../core/i18n/language.store';
 import {
   Card,
   CardEffects,
@@ -56,6 +58,7 @@ const SAVE_DELAY_MS = 700;
     MediaPicker,
     ArtworkPicker,
     SoundPicker,
+    TranslocoDirective,
   ],
   templateUrl: './designer-page.html',
   styleUrl: './designer-page.scss',
@@ -65,6 +68,8 @@ export class DesignerPage {
   readonly cardId = input.required<string>();
 
   private readonly cardsApi = inject(CardsApi);
+  private readonly templatesApi = inject(TemplatesApi);
+  private readonly uiLanguage = inject(LanguageStore);
   private readonly router = inject(Router);
 
   protected readonly loaded = resource({
@@ -82,6 +87,9 @@ export class DesignerPage {
   protected readonly insideMessage = linkedSignal(() => this.loadedValue()?.insideMessage ?? '');
   protected readonly signature = linkedSignal(() => this.loadedValue()?.signature ?? '');
   protected readonly font = linkedSignal<CardFont>(() => this.loadedValue()?.font ?? 'classic');
+  protected readonly cardLanguage = linkedSignal<AppLanguage>(
+    () => this.loadedValue()?.language ?? this.uiLanguage.language(),
+  );
   protected readonly frontArt = linkedSignal<FrontArt>(
     () => this.loadedValue()?.frontArt ?? 'tree',
   );
@@ -118,13 +126,16 @@ export class DesignerPage {
     insideMessage: this.insideMessage(),
     signature: this.signature(),
     font: this.font(),
+    language: this.cardLanguage(),
   }));
-  protected readonly fonts: { value: CardFont; label: string; family: string }[] = [
-    { value: 'classic', label: 'Classic', family: FONT_FAMILIES.classic },
-    { value: 'script', label: 'Handwritten', family: FONT_FAMILIES.script },
-    { value: 'modern', label: 'Modern', family: FONT_FAMILIES.modern },
-    { value: 'playful', label: 'Festive', family: FONT_FAMILIES.playful },
+  // `label` is a translation key under `font.`.
+  protected readonly fonts: { value: CardFont; family: string }[] = [
+    { value: 'classic', family: FONT_FAMILIES.classic },
+    { value: 'script', family: FONT_FAMILIES.script },
+    { value: 'modern', family: FONT_FAMILIES.modern },
+    { value: 'playful', family: FONT_FAMILIES.playful },
   ];
+  protected readonly languages = LANGUAGES;
   protected readonly limits = { title: 80, frontText: 60, insideMessage: 600, signature: 80 };
 
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -168,6 +179,30 @@ export class DesignerPage {
         break;
     }
     this.queue({ [field]: value });
+  }
+
+  /**
+   * Changes the card's language. A greeting or message still at the design's
+   * default switches to that design's default in the new language; anything
+   * the sender wrote is kept as it is.
+   */
+  protected async setCardLanguage(language: AppLanguage): Promise<void> {
+    const card = this.saved();
+    if (!card || this.locked() || language === this.cardLanguage()) return;
+    const before = card.template.config;
+    this.cardLanguage.set(language);
+    this.queue({ language });
+    try {
+      const after = (await this.templatesApi.get(card.template.id, language)).config;
+      if (this.frontText() === before.defaultFrontText && after.defaultFrontText) {
+        this.edit('frontText', after.defaultFrontText);
+      }
+      if (this.insideMessage() === before.defaultMessage && after.defaultMessage) {
+        this.edit('insideMessage', after.defaultMessage);
+      }
+    } catch {
+      // The language is saved either way; the texts just stay as they are.
+    }
   }
 
   protected setEffect(name: keyof CardEffects, on: boolean): void {

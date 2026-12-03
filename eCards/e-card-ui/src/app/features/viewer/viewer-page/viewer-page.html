@@ -1,3 +1,4 @@
+<ng-container *transloco="let t">
 <div class="ViewerPage" [style.background]="background()">
   @if (receivedValue(); as received) {
     @if (stage() !== 'card') {
@@ -7,26 +8,26 @@
         [class.is-opening]="stage() === 'opening'"
         [style.--envelope]="received.card.template.config.palette.cover"
         [style.--seal]="received.card.template.config.palette.accent"
-        [attr.aria-label]="'Open your card from ' + received.senderName"
+        [attr.aria-label]="t('viewer.openFrom', { name: received.senderName })"
         (click)="openEnvelope()"
       >
         <span class="ViewerPage-flap" aria-hidden="true"></span>
         <span class="ViewerPage-letter" aria-hidden="true"></span>
         <span class="ViewerPage-front">
-          <span class="ViewerPage-to">For {{ received.recipientName }}</span>
-          <span class="ViewerPage-from">from {{ received.senderName }}</span>
+          <span class="ViewerPage-to">{{ t('viewer.for', { name: received.recipientName }) }}</span>
+          <span class="ViewerPage-from">{{ t('viewer.from', { name: received.senderName }) }}</span>
         </span>
         <span class="ViewerPage-seal" aria-hidden="true">✦</span>
       </button>
       @if (stage() === 'envelope') {
-        <p class="ViewerPage-tap">Tap the envelope to open your card</p>
+        <p class="ViewerPage-tap">{{ t('viewer.tap') }}</p>
       }
     } @else {
       @if (hasSound()) {
         <div class="ViewerPage-sound">
           @if (receivedValue()?.card?.voiceMedia && !muted()) {
             <button type="button" class="ViewerPage-sound-button" (click)="playVoice()">
-              {{ voicePlaying() ? '🔊 Playing their message…' : '▶ Play their message' }}
+              {{ voicePlaying() ? t('viewer.playing') : t('viewer.play') }}
             </button>
           }
           <button
@@ -35,7 +36,7 @@
             [attr.aria-pressed]="muted()"
             (click)="toggleMute()"
           >
-            {{ muted() ? '🔇 Sound off' : '🔈 Sound on' }}
+            {{ muted() ? t('viewer.soundOff') : t('viewer.soundOn') }}
           </button>
         </div>
       }
@@ -54,12 +55,12 @@
 
       <section class="ViewerPage-panel" aria-labelledby="reply-title">
         @if (sentReply(); as sent) {
-          <p class="ViewerPage-thanks">💌 Your reply is on its way to {{ received.senderName }}.</p>
+          <p class="ViewerPage-thanks">{{ t('viewer.replySent', { name: received.senderName }) }}</p>
         } @else if (received.links['reply']) {
-          <h2 id="reply-title">Say thank you to {{ received.senderName }}</h2>
+          <h2 id="reply-title">{{ t('viewer.thank', { name: received.senderName }) }}</h2>
           <form class="ViewerPage-reply" (submit)="$event.preventDefault(); sendReply()">
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Your message</mat-label>
+              <mat-label>{{ t('viewer.yourMessage') }}</mat-label>
               <textarea
                 matInput
                 rows="2"
@@ -72,7 +73,7 @@
               @if (sending()) {
                 <mat-spinner diameter="18" />
               }
-              Send
+              {{ t('viewer.send') }}
             </button>
           </form>
           @if (replyError(); as message) {
@@ -80,10 +81,10 @@
           }
         }
         <p class="ViewerPage-own">
-          <a routerLink="/cards">Make your own 3D card →</a>
+          <a routerLink="/cards">{{ t('viewer.makeYourOwn') }}</a>
           @if (!showOptOut()) {
             <button type="button" class="ViewerPage-link" (click)="optOutOpen.set(true)">
-              Don't want cards from {{ received.senderName }}?
+              {{ t('viewer.noCardsFrom', { name: received.senderName }) }}
             </button>
           }
         </p>
@@ -91,9 +92,9 @@
     }
   } @else if (received.error()) {
     <div class="ViewerPage-missing" role="alert">
-      <h1>This card link has expired</h1>
-      <p>It may have been switched off by the sender. Ask them to send it again.</p>
-      <a mat-flat-button routerLink="/">Visit eCards</a>
+      <h1>{{ t('viewer.expired') }}</h1>
+      <p>{{ t('viewer.expiredHelp') }}</p>
+      <a mat-flat-button routerLink="/">{{ t('viewer.visit') }}</a>
     </div>
   } @else {
     <div class="ViewerPage-missing"><mat-spinner diameter="44" /></div>
@@ -102,11 +103,14 @@
     <section class="ViewerPage-optout" aria-labelledby="optout-title">
       @if (blocked(); as done) {
         <p role="status">
-          ✓ Done. You won't get any more cards
-          {{ done.scope === 'SENDER' ? 'from ' + done.senderName : 'from eCards' }}.
+          {{
+            done.scope === 'SENDER'
+              ? t('viewer.doneSender', { name: done.senderName })
+              : t('viewer.doneAll')
+          }}
         </p>
       } @else {
-        <h2 id="optout-title">Don't want cards like this?</h2>
+        <h2 id="optout-title">{{ t('viewer.optOutTitle') }}</h2>
         <div class="ViewerPage-optout-actions">
           <button
             mat-stroked-button
@@ -114,10 +118,10 @@
             [disabled]="blocking()"
             (click)="block('SENDER')"
           >
-            Stop cards from {{ receivedValue()?.senderName ?? 'this sender' }}
+            {{ t('viewer.stopSender', { name: receivedValue()?.senderName ?? t('viewer.thisSender') }) }}
           </button>
           <button mat-stroked-button type="button" [disabled]="blocking()" (click)="block('ALL')">
-            Stop all eCards emails
+            {{ t('viewer.stopAll') }}
           </button>
         </div>
         @if (blockError(); as message) {
@@ -127,3 +131,4 @@
     </section>
   }
 </div>
+</ng-container>

@@ -1,3 +1,4 @@
+import { TranslocoDirective } from '@jsverse/transloco';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,13 +14,9 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '@wiltech-labs/ngx-auth';
 
+import { LanguageStore } from '../../../core/i18n/language.store';
 import { errorMessage } from '../../../core/api/api-error';
 import { CardsApi, DeliveriesApi, OrdersApi, PrivacyApi } from '../../../core/api/ecards-api';
-import {
-  DELIVERY_STATUS_LABELS,
-  ORDER_STATUS_LABELS,
-  formatDateTime,
-} from '../../../core/api/labels';
 import { Card, cardDesign, Delivery, Order } from '../../../core/api/models';
 import { formatMoney } from '../../../core/currency/currency.store';
 import { GuestClaim } from '../../../core/guest/guest-claim';
@@ -28,7 +25,7 @@ import { valueOf } from '../../../core/api/resource-value';
 
 @Component({
   selector: 'app-my-cards-page',
-  imports: [
+  imports: [TranslocoDirective, 
     RouterLink,
     MatButtonModule,
     MatIconModule,
@@ -50,9 +47,7 @@ export class MyCardsPage {
   private readonly claim = inject(GuestClaim);
   protected readonly auth = inject(AuthStore);
 
-  protected readonly statusLabels = DELIVERY_STATUS_LABELS;
-  protected readonly orderLabels = ORDER_STATUS_LABELS;
-  protected readonly formatDateTime = formatDateTime;
+  protected readonly language = inject(LanguageStore);
 
   // Reload whenever sign-in state changes or guest cards are moved to the account.
   private readonly owner = computed(() => ({
@@ -84,7 +79,7 @@ export class MyCardsPage {
   }
 
   protected money(order: Order): string {
-    return formatMoney(order.totalAmount, order.currency);
+    return formatMoney(order.totalAmount, order.currency, this.language.language());
   }
 
   protected viewerUrl(delivery: Delivery, preview = false): string {
@@ -101,9 +96,7 @@ export class MyCardsPage {
 
   protected async revoke(delivery: Delivery): Promise<void> {
     if (
-      !confirm(
-        `Switch off ${delivery.recipientName}'s link? They won't be able to open the card any more.`,
-      )
+      !confirm(this.language.t('myCards.confirmRevoke', { name: delivery.recipientName }))
     ) {
       return;
     }
@@ -124,26 +117,29 @@ export class MyCardsPage {
 
   protected async eraseData(): Promise<void> {
     if (
-      !confirm("Delete all your drafts and the pictures no bought card uses? This can't be undone.")
+      !confirm(this.language.t('myCards.confirmErase'))
     ) {
       return;
     }
     await this.run(async () => {
       const erased = await this.privacyApi.erase();
       this.privacyMessage.set(
-        `Deleted ${erased.draftsDeleted} draft(s) and ${erased.uploadsDeleted} picture(s).`,
+        this.language.t('myCards.erased', {
+          drafts: erased.draftsDeleted,
+          uploads: erased.uploadsDeleted,
+        }),
       );
       this.cards.reload();
     });
   }
 
   protected async cancel(delivery: Delivery): Promise<void> {
-    if (!confirm(`Stop the card to ${delivery.recipientName} from being sent?`)) return;
+    if (!confirm(this.language.t('myCards.confirmCancel', { name: delivery.recipientName }))) return;
     await this.run(() => this.deliveriesApi.cancel(delivery).then(() => this.deliveries.reload()));
   }
 
   protected async remove(card: Card): Promise<void> {
-    if (!confirm(`Delete the draft "${card.title}"?`)) return;
+    if (!confirm(this.language.t('myCards.confirmDelete', { title: card.title }))) return;
     await this.run(() => this.cardsApi.delete(card).then(() => this.cards.reload()));
   }
 

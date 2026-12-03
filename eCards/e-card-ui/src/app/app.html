@@ -1,41 +1,69 @@
+<ng-container *transloco="let t">
 @if (bare()) {
   <router-outlet />
 } @else {
   <header class="App-header">
     <div class="App-bar">
-      <a routerLink="/" class="App-logo" aria-label="eCards home">
+      <a routerLink="/" class="App-logo" [attr.aria-label]="t('app.home')">
         <span class="App-logo-mark" aria-hidden="true">✦</span>
         <span>eCards</span>
       </a>
 
-      <nav class="App-nav" aria-label="Main">
-        <a routerLink="/cards" routerLinkActive="is-active" class="App-link">Choose a card</a>
-        <a routerLink="/my-cards" routerLinkActive="is-active" class="App-link">My cards</a>
+      <nav class="App-nav" [attr.aria-label]="t('app.nav')">
+        <a routerLink="/cards" routerLinkActive="is-active" class="App-link">{{ t('app.chooseCard') }}</a>
+        <a routerLink="/my-cards" routerLinkActive="is-active" class="App-link">{{ t('app.myCards') }}</a>
       </nav>
 
       <div class="App-tools">
+        <button
+          mat-button
+          type="button"
+          class="App-language"
+          [matMenuTriggerFor]="languageMenu"
+          [attr.aria-label]="t('app.language') + ': ' + language.current().label"
+        >
+          <mat-icon>language</mat-icon>
+          {{ language.current().short }}
+        </button>
+        <mat-menu #languageMenu="matMenu">
+          @for (option of languages; track option.value) {
+            <button
+              mat-menu-item
+              type="button"
+              [attr.lang]="option.value"
+              [attr.aria-current]="option.value === language.language()"
+              (click)="language.set(option.value)"
+            >
+              @if (option.value === language.language()) {
+                <mat-icon>check</mat-icon>
+              }
+              <span>{{ option.label }}</span>
+            </button>
+          }
+        </mat-menu>
+
         <mat-button-toggle-group
           class="App-currency"
           hideSingleSelectionIndicator
-          aria-label="Currency"
+          [attr.aria-label]="t('app.currency')"
           [value]="currency.currency()"
           (change)="setCurrency($event.value)"
         >
-          <mat-button-toggle value="GBP" aria-label="Pounds sterling"
+          <mat-button-toggle value="GBP" [attr.aria-label]="t('app.pounds')"
             >£<span class="App-code"> GBP</span></mat-button-toggle
           >
-          <mat-button-toggle value="EUR" aria-label="Euros"
+          <mat-button-toggle value="EUR" [attr.aria-label]="t('app.euros')"
             >€<span class="App-code"> EUR</span></mat-button-toggle
           >
         </mat-button-toggle-group>
 
         @if (auth.isSignedIn()) {
           <span class="App-user" [title]="userName()">{{ userName() }}</span>
-          <button mat-stroked-button type="button" (click)="auth.signOut()">Sign out</button>
+          <button mat-stroked-button type="button" (click)="auth.signOut()">{{ t('app.signOut') }}</button>
         } @else {
-          <button mat-flat-button type="button" aria-label="Sign in" (click)="auth.signIn()">
+          <button mat-flat-button type="button" [attr.aria-label]="t('app.signIn')" (click)="auth.signIn()">
             <mat-icon>person</mat-icon>
-            <span class="App-signin-text">Sign in</span>
+            <span class="App-signin-text">{{ t('app.signIn') }}</span>
           </button>
         }
       </div>
@@ -48,8 +76,9 @@
 
   <footer class="App-footer">
     <p>
-      © {{ year }} eCards · 3D animated cards, sent with love.
-      <span class="App-footer-note">Prices in pounds or euros, VAT included.</span>
+      {{ t('app.footer', { year }) }}
+      <span class="App-footer-note">{{ t('app.footerNote') }}</span>
     </p>
   </footer>
 }
+</ng-container>

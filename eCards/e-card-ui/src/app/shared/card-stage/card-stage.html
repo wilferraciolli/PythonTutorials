@@ -1,3 +1,4 @@
+<ng-container *transloco="let t">
 <div
   class="CardStage"
   [class.is-aurora]="isAurora()"
@@ -22,13 +23,12 @@
   @if (showControls()) {
     <div class="CardStage-controls">
       <button type="button" class="CardStage-toggle" (click)="toggle()">
-        {{ open() ? 'Close the card' : 'Open the card' }}
+        {{ open() ? t('card.close') : t('card.open') }}
       </button>
       @if (supports3d && interactive()) {
-        <span class="CardStage-hint"
-          >Drag to turn · tap the card to {{ open() ? 'close' : 'open' }}</span
-        >
+        <span class="CardStage-hint">{{ open() ? t('card.hintClose') : t('card.hintOpen') }}</span>
       }
     </div>
   }
 </div>
+</ng-container>

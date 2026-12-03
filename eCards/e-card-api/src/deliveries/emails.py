@@ -14,8 +14,7 @@ from typing import Any, Optional
 from wiltech_labs_core import EmailMessage
 
 from core.language import DEFAULT_LANGUAGE, Language
-from core.money import format_amount
-from deliveries.email_text import format_date, t
+from deliveries.email_text import format_date, format_money, t
 
 # The emoji shown for each occasion (the words come from email_text.py).
 OCCASION_EMOJI = {"CHRISTMAS": "🎄", "NEW_YEAR": "🎆"}
@@ -146,7 +145,7 @@ def receipt_email(
         if deliver_at is None
         else t(language, "receipt.later", date=format_date(language, deliver_at), time=deliver_at.strftime("%H:%M"))
     )
-    total = t(language, "receipt.total", amount=format_amount(total_minor, currency))
+    total = t(language, "receipt.total", amount=format_money(language, total_minor, currency))
     rows = "".join(f"<li>{escape(name)} &lt;{escape(email)}&gt;</li>" for name, email in recipients)
     paid_html = escape(t(language, "receipt.paid", title="\0", when=when)).replace(
         "\0", f"<strong>{escape(card_title)}</strong>"

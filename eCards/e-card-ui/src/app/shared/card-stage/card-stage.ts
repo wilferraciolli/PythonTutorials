@@ -13,7 +13,10 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { TranslocoDirective } from '@jsverse/transloco';
+
 import { apiUrl } from '../../core/api/api-url';
+import { LanguageStore } from '../../core/i18n/language.store';
 import { CardEffects, MediaRef, TemplateConfig } from '../../core/api/models';
 import {
   CardText,
@@ -31,12 +34,14 @@ import { FrameSource, loadFrameSource } from '../card3d/media-source';
  * open it.
  */
 @Component({
+  imports: [TranslocoDirective],
   selector: 'app-card-stage',
   templateUrl: './card-stage.html',
   styleUrl: './card-stage.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardStage {
+  private readonly language = inject(LanguageStore);
   readonly design = input.required<TemplateConfig>();
   readonly text = input.required<CardText>();
   readonly effects = input<CardEffects>({ snow: true, sparkles: false });
@@ -55,7 +60,9 @@ export class CardStage {
   protected readonly isStarry = computed(
     () => this.design().scene === 'starry' || this.design().scene === 'aurora',
   );
-  protected readonly label = computed(() => `Christmas card: ${this.text().frontText}`);
+  protected readonly label = computed(() =>
+    this.language.t('card.label', { text: this.text().frontText }),
+  );
 
   private readonly host = viewChild<ElementRef<HTMLElement>>('host');
   private readonly front2d = viewChild<ElementRef<HTMLCanvasElement>>('front2d');

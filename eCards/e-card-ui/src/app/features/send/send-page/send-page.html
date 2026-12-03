@@ -1,28 +1,29 @@
+<ng-container *transloco="let t">
 @if (cardValue(); as card) {
-  <a [routerLink]="['/design', card.id]" class="SendPage-back">← Back to the design</a>
+  <a [routerLink]="['/design', card.id]" class="SendPage-back">{{ t('send.back') }}</a>
 
   @if (checkout() === 'cancelled') {
-    <p class="SendPage-notice" role="status">Payment cancelled. You haven't been charged.</p>
+    <p class="SendPage-notice" role="status">{{ t('send.cancelled') }}</p>
   }
 
   @if (card.status === 'ORDERED') {
     <div class="SendPage-notice" role="status">
-      <p>This card has already been sent. Make a copy in the designer to send it to more people.</p>
-      <a mat-flat-button [routerLink]="['/design', card.id]">Open the designer</a>
+      <p>{{ t('send.alreadySent') }}</p>
+      <a mat-flat-button [routerLink]="['/design', card.id]">{{ t('send.openDesigner') }}</a>
     </div>
   } @else {
     <div class="SendPage">
       <form class="SendPage-form" (submit)="$event.preventDefault(); pay()" novalidate>
-        <h1>Who's it for?</h1>
+        <h1>{{ t('send.title') }}</h1>
 
         <section class="SendPage-section" aria-labelledby="recipients-title">
-          <h2 id="recipients-title">Recipients</h2>
+          <h2 id="recipients-title">{{ t('send.recipients') }}</h2>
           <ol class="SendPage-recipients">
             @for (row of recipients(); track row.key; let index = $index) {
               <li class="SendPage-recipient">
                 <span class="SendPage-number" aria-hidden="true">{{ index + 1 }}</span>
                 <mat-form-field appearance="outline">
-                  <mat-label>Name</mat-label>
+                  <mat-label>{{ t('send.name') }}</mat-label>
                   <input
                     matInput
                     autocomplete="off"
@@ -35,7 +36,7 @@
                   }
                 </mat-form-field>
                 <mat-form-field appearance="outline">
-                  <mat-label>Email</mat-label>
+                  <mat-label>{{ t('send.email') }}</mat-label>
                   <input
                     matInput
                     type="email"
@@ -51,14 +52,14 @@
                 <button
                   mat-icon-button
                   type="button"
-                  [attr.aria-label]="'Remove recipient ' + (index + 1)"
+                  [attr.aria-label]="t('send.removeRecipient', { number: index + 1 })"
                   [disabled]="recipients().length === 1"
                   (click)="removeRecipient(row.key)"
                 >
                   <mat-icon>close</mat-icon>
                 </button>
                 <mat-form-field appearance="outline" class="SendPage-note">
-                  <mat-label>A note just for them (optional)</mat-label>
+                  <mat-label>{{ t('send.note') }}</mat-label>
                   <input
                     matInput
                     maxlength="300"
@@ -76,24 +77,24 @@
             (click)="addRecipient()"
           >
             <mat-icon>person_add</mat-icon>
-            Add someone
+            {{ t('send.addSomeone') }}
           </button>
         </section>
 
         <section class="SendPage-section" aria-labelledby="when-title">
-          <h2 id="when-title">When should it arrive?</h2>
+          <h2 id="when-title">{{ t('send.when') }}</h2>
           <mat-button-toggle-group
             aria-labelledby="when-title"
             [value]="when()"
             (change)="when.set($event.value)"
           >
-            <mat-button-toggle value="now">Straight away</mat-button-toggle>
-            <mat-button-toggle value="later">On a date</mat-button-toggle>
+            <mat-button-toggle value="now">{{ t('send.now') }}</mat-button-toggle>
+            <mat-button-toggle value="later">{{ t('send.later') }}</mat-button-toggle>
           </mat-button-toggle-group>
           @if (when() === 'later') {
             <div class="SendPage-when">
               <mat-form-field appearance="outline">
-                <mat-label>Date</mat-label>
+                <mat-label>{{ t('send.date') }}</mat-label>
                 <input
                   matInput
                   type="date"
@@ -103,7 +104,7 @@
                 />
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Time</mat-label>
+                <mat-label>{{ t('send.time') }}</mat-label>
                 <input
                   matInput
                   type="time"
@@ -117,10 +118,10 @@
         </section>
 
         <section class="SendPage-section" aria-labelledby="from-title">
-          <h2 id="from-title">From</h2>
+          <h2 id="from-title">{{ t('send.from') }}</h2>
           <div class="SendPage-when">
             <mat-form-field appearance="outline">
-              <mat-label>Your name</mat-label>
+              <mat-label>{{ t('send.yourName') }}</mat-label>
               <input
                 matInput
                 autocomplete="name"
@@ -130,7 +131,7 @@
               />
             </mat-form-field>
             <mat-form-field appearance="outline">
-              <mat-label>Your email (for the receipt and replies)</mat-label>
+              <mat-label>{{ t('send.yourEmail') }}</mat-label>
               <input
                 matInput
                 type="email"
@@ -155,7 +156,7 @@
         }
       </form>
 
-      <aside class="SendPage-summary" aria-label="Order summary">
+      <aside class="SendPage-summary" [attr.aria-label]="t('send.summary')">
         <app-card-thumb
           [design]="cardDesign(card)"
           [frontText]="card.frontText"
@@ -165,20 +166,20 @@
         <h2>{{ card.title }}</h2>
 
         <mat-button-toggle-group
-          aria-label="Currency"
+          [attr.aria-label]="t('app.currency')"
           hideSingleSelectionIndicator
           [value]="currency.currency()"
           (change)="setCurrency($event.value)"
         >
-          <mat-button-toggle value="GBP">£ Pounds</mat-button-toggle>
-          <mat-button-toggle value="EUR">€ Euros</mat-button-toggle>
+          <mat-button-toggle value="GBP">{{ t('send.poundsLabel') }}</mat-button-toggle>
+          <mat-button-toggle value="EUR">{{ t('send.eurosLabel') }}</mat-button-toggle>
         </mat-button-toggle-group>
 
         @if (unitPrice() !== null) {
           <dl class="SendPage-totals">
             <dt>{{ recipients().length }} × {{ currency.format(unitPrice()!) }}</dt>
             <dd></dd>
-            <dt class="SendPage-total">Total</dt>
+            <dt class="SendPage-total">{{ t('send.total') }}</dt>
             <dd class="SendPage-total">{{ currency.format(total()!) }}</dd>
           </dl>
         }
@@ -201,20 +202,21 @@
             <mat-icon>lock</mat-icon>
           }
           @if (total() !== null) {
-            Pay {{ currency.format(total()!) }} and send
+            {{ t('send.payAmount', { amount: currency.format(total()!) }) }}
           } @else {
-            Pay and send
+            {{ t('send.pay') }}
           }
         </button>
-        <p class="SendPage-small">Secure payment by card, Apple Pay or Google Pay.</p>
+        <p class="SendPage-small">{{ t('send.secure') }}</p>
       </aside>
     </div>
   }
 } @else if (card.error()) {
   <div class="SendPage-notice" role="alert">
-    <p>We couldn't find that card.</p>
-    <a mat-flat-button routerLink="/cards">Start a new card</a>
+    <p>{{ t('send.notFound') }}</p>
+    <a mat-flat-button routerLink="/cards">{{ t('common.startNewCard') }}</a>
   </div>
 } @else {
   <div class="SendPage-loading"><mat-spinner diameter="40" /></div>
 }
+</ng-container>

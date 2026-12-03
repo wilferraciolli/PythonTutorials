@@ -1,4 +1,5 @@
-<ul class="ArtworkPicker" role="radiogroup" aria-label="Cover artwork">
+<ng-container *transloco="let t">
+<ul class="ArtworkPicker" role="radiogroup" [attr.aria-label]="t('designer.artwork')">
   @for (option of options(); track option.value) {
     <li>
       <button
@@ -10,14 +11,15 @@
         [disabled]="disabled()"
         (click)="pick(option.value)"
       >
-        <app-card-thumb [design]="option.design" frontText=" " [label]="option.label" />
+        <app-card-thumb [design]="option.design" frontText=" " [label]="t('artwork.' + option.value)" />
         <span class="ArtworkPicker-label">
-          {{ option.label }}
+          {{ t('artwork.' + option.value) }}
           @if (option.own) {
-            <small>(original)</small>
+            <small>{{ t('artwork.original') }}</small>
           }
         </span>
       </button>
     </li>
   }
 </ul>
+</ng-container>

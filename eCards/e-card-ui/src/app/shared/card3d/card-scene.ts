@@ -300,7 +300,7 @@ export class CardScene {
     if (this.staticDirty) {
       this.staticDirty = false;
       paintInsideRight(this.faces.insideRight.ctx, state.design, state.text);
-      paintBack(this.faces.back.ctx, state.design);
+      paintBack(this.faces.back.ctx, state.design, state.text.language);
       this.faces.insideRight.texture.needsUpdate = true;
       this.faces.back.texture.needsUpdate = true;
     }

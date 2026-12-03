@@ -4,7 +4,8 @@ from datetime import datetime
 from conftest import guest_headers
 
 from core.language import Language
-from deliveries.email_text import TEXT, format_date
+from core.money import Currency
+from deliveries.email_text import TEXT, format_date, format_money
 
 
 def tree(client, language: str | None = None) -> dict:
@@ -65,6 +66,7 @@ def test_a_greek_card_starts_in_greek_and_is_emailed_in_greek(client, emails):
     receipt = next(m for m in emails.sent if m.to == ("nikos@example.com",))
     assert receipt.subject.startswith("Η παραγγελία σου στο eCards")
     assert "Ευχαριστούμε, Νίκος!" in receipt.text
+    assert "Σύνολο: 2,99 €" in receipt.text
 
 
 def test_a_card_can_switch_language_and_keeps_what_was_written(client, emails):
@@ -88,6 +90,12 @@ def test_a_card_can_switch_language_and_keeps_what_was_written(client, emails):
 def test_every_language_has_every_email_sentence():
     for language in Language:
         assert set(TEXT[language]) == set(TEXT[Language.EN_GB]), language
+
+
+def test_money_is_written_the_local_way():
+    assert format_money(Language.EN_GB, 249, Currency.GBP) == "£2.49"
+    assert format_money(Language.PT_BR, 229, Currency.EUR) == "€ 2,29"
+    assert format_money(Language.EL_GR, 229, Currency.EUR) == "2,29 €"
 
 
 def test_dates_are_written_the_local_way():

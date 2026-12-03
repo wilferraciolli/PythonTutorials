@@ -7,15 +7,16 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { errorMessage } from '../../../core/api/api-error';
 import { CardsApi, TemplatesApi } from '../../../core/api/ecards-api';
 import { CurrencyStore } from '../../../core/currency/currency.store';
+import { LanguageStore } from '../../../core/i18n/language.store';
 import { CardText } from '../../../shared/card3d/card-art';
 import { CardStage } from '../../../shared/card-stage/card-stage';
 import { valueOf } from '../../../core/api/resource-value';
@@ -24,7 +25,7 @@ import { valueOf } from '../../../core/api/resource-value';
   selector: 'app-template-page',
   imports: [
     RouterLink,
-    TitleCasePipe,
+    TranslocoDirective,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
@@ -41,10 +42,11 @@ export class TemplatePage {
   private readonly cardsApi = inject(CardsApi);
   private readonly router = inject(Router);
   protected readonly currency = inject(CurrencyStore);
+  private readonly language = inject(LanguageStore);
 
   protected readonly template = resource({
-    params: () => ({ id: this.templateId() }),
-    loader: ({ params }) => this.templatesApi.get(params.id),
+    params: () => ({ id: this.templateId(), language: this.language.language() }),
+    loader: ({ params }) => this.templatesApi.get(params.id, params.language),
   });
   protected readonly templateValue = computed(() => valueOf(this.template));
   protected readonly open = signal(false);
@@ -55,10 +57,11 @@ export class TemplatePage {
     const template = this.templateValue();
     if (!template) return null;
     return {
-      frontText: template.config.defaultFrontText ?? 'Merry Christmas',
+      frontText: template.config.defaultFrontText ?? this.language.t('card.defaultGreeting'),
       insideMessage: template.config.defaultMessage ?? '',
-      signature: 'With love',
+      signature: this.language.t('card.defaultSignature'),
       font: template.config.font,
+      language: this.language.language(),
     };
   });
 
@@ -68,7 +71,11 @@ export class TemplatePage {
     this.creating.set(true);
     this.error.set(null);
     try {
-      const card = await this.cardsApi.create(template.id, template.links['createCard']);
+      const card = await this.cardsApi.create(
+        template.id,
+        this.language.language(),
+        template.links['createCard'],
+      );
       await this.router.navigate(['/design', card.id]);
     } catch (error) {
       this.error.set(errorMessage(error));

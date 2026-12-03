@@ -174,6 +174,27 @@ and a rights confirmation. Uploads can be taken down by an admin like pictures.
 - Any card can use any of the 12 artworks; the designer lists the card's own
   occasion first.
 
+## 7c. Languages (built 2026-12-03)
+
+- English, Brazilian Portuguese and Greek. The site starts in the browser's
+  language (any Portuguese → pt-BR, any Greek → Greek, otherwise English); the
+  globe menu in the header changes it and is remembered.
+- Every design's name, description, default greeting and message are
+  translated (`card_templates.translations`, migration 008).
+- Each card has its own language (chosen in the designer, defaulting to the
+  site's). It decides the words painted on the card ("Dear …", the back),
+  the card email, the receipt and reply emails, and the recipient's page,
+  whatever language the recipient's browser uses.
+- Prices and dates follow the language (£2.49 · € 2,49 · 2,49 €).
+- Greek text on cards falls back to Greek-capable fonts of a similar style
+  (Noto Serif Display, Manrope, Playpen Sans).
+- Not translated yet: the admin page and the API's own error messages (rare,
+  e.g. limits reached), which stay in English.
+- Adding a language: a dictionary in `e-card-ui/src/app/core/i18n/translations`,
+  the value in `LANGUAGES` and the API's `Language`, a block in
+  `deliveries/email_text.py`, and design translations in a migration. Tests
+  fail until every key is present.
+
 ## 8. Phase 4 — Future ideas (backlog)
 
 - More occasions: birthdays, Valentine's Day, Mother's/Father's Day, weddings, new baby, Easter, Eid, Diwali, Hanukkah, Chinese New Year.

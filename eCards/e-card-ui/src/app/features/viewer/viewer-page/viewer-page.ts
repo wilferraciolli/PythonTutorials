@@ -3,11 +3,14 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -16,6 +19,7 @@ import { RouterLink } from '@angular/router';
 
 import { BlockScope, cardDesign } from '../../../core/api/models';
 import { errorMessage } from '../../../core/api/api-error';
+import { LanguageStore } from '../../../core/i18n/language.store';
 import { ViewerApi } from '../../../core/api/ecards-api';
 import { CardText } from '../../../shared/card3d/card-art';
 import { apiUrl } from '../../../core/api/api-url';
@@ -35,6 +39,7 @@ type Stage = 'envelope' | 'opening' | 'card';
     MatInputModule,
     MatProgressSpinnerModule,
     CardStage,
+    TranslocoDirective,
   ],
   templateUrl: './viewer-page.html',
   styleUrl: './viewer-page.scss',
@@ -49,6 +54,7 @@ export class ViewerPage {
   readonly unsubscribe = input<string | undefined>();
 
   private readonly viewerApi = inject(ViewerApi);
+  private readonly language = inject(LanguageStore);
   private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private readonly music = new MusicBox();
   private voice: HTMLAudioElement | null = null;
@@ -65,6 +71,13 @@ export class ViewerPage {
     inject(DestroyRef).onDestroy(() => {
       this.music.dispose();
       this.voice?.pause();
+      this.language.restore();
+    });
+    // The page speaks the card's language (a Greek card opens in Greek),
+    // without changing the visitor's own choice for the rest of the site.
+    effect(() => {
+      const language = this.receivedValue()?.card.language;
+      if (language) untracked(() => this.language.use(language));
     });
   }
 
@@ -102,6 +115,7 @@ export class ViewerPage {
       recipientName: received.recipientName,
       personalMessage: received.personalMessage,
       senderName: received.senderName,
+      language: received.card.language,
     };
   });
   protected readonly background = computed(() => {
