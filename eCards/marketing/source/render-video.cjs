@@ -39,6 +39,10 @@ const JOBS = [
   { cut: 'short', format: 'vertical', query: '?audience=faraway', dir: 'audiences', tag: 'faraway' },
   { cut: 'short', format: 'square', query: '?audience=teams', dir: 'audiences', tag: 'teams' },
   // Happy New Year, with Auld Lang Syne
+  { cut: 'full', format: 'vertical', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
+  { cut: 'full', format: 'square', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
+  { cut: 'full', format: 'landscape', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
+  { cut: 'full', format: 'vertical', query: '?audience=newyear&currency=eur', dir: 'new-year', tag: 'new-year-eur', track: 'auld_lang_syne' },
   { cut: 'short', format: 'vertical', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
   { cut: 'short', format: 'square', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
   { cut: 'short', format: 'landscape', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },

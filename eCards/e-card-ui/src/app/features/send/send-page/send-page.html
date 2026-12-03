@@ -22,7 +22,7 @@
             @for (row of recipients(); track row.key; let index = $index) {
               <li class="SendPage-recipient">
                 <span class="SendPage-number" aria-hidden="true">{{ index + 1 }}</span>
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="SendPage-name">
                   <mat-label>{{ t('send.name') }}</mat-label>
                   <input
                     matInput
@@ -35,7 +35,7 @@
                     <mat-hint class="SendPage-field-error">{{ problem }}</mat-hint>
                   }
                 </mat-form-field>
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="SendPage-email">
                   <mat-label>{{ t('send.email') }}</mat-label>
                   <input
                     matInput
@@ -52,6 +52,7 @@
                 <button
                   mat-icon-button
                   type="button"
+                  class="SendPage-remove"
                   [attr.aria-label]="t('send.removeRecipient', { number: index + 1 })"
                   [disabled]="recipients().length === 1"
                   (click)="removeRecipient(row.key)"

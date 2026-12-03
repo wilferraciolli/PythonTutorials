@@ -151,16 +151,37 @@
   .SendPage {
     grid-template-columns: minmax(0, 1fr);
 
+    &-form {
+      padding: 20px 14px;
+    }
+
     &-summary {
       position: static;
     }
 
+    // One field per line: name (with the remove button beside it), email, note.
     &-recipient {
       grid-template-columns: 28px minmax(0, 1fr) 40px;
     }
 
+    &-name {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    &-remove {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    &-email {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
     &-note {
-      grid-column: 2 / 3;
+      grid-column: 2;
+      grid-row: 3;
     }
   }
 }

@@ -60,9 +60,28 @@ The price-led images again, with euro prices only, for Ireland and the eurozone:
 | `ecards-promo-15s-faraway-vertical.mp4` | People living abroad or far from family | "Miles apart this Christmas?" (the card says "Dear Mum") |
 | `ecards-promo-15s-teams-square.mp4` | Managers and small businesses (LinkedIn) | "Christmas cards for the whole team." |
 
-### `video/new-year/`: Happy New Year promo (15 s, Auld Lang Syne)
-`ecards-promo-15s-new-year-vertical.mp4`, `-square.mp4`, `-landscape.mp4`, and
-`ecards-promo-15s-new-year-eur-vertical.mp4` (euro prices).
+### `video/new-year/`: Happy New Year promo (24 s and 15 s, Auld Lang Syne)
+`ecards-promo-new-year-vertical.mp4`, `-square.mp4`, `-landscape.mp4` (24 s),
+the 15 s cuts `ecards-promo-15s-new-year-*.mp4`, and a `-new-year-eur-vertical`
+of each with euro prices.
+
+### `video/new-year/demo/`: how it works, in the real app (about 1 min)
+A screen recording of the app as someone sends a New Year card: picks
+Champagne Toast, says the message (speak to type), adds Auld Lang Syne,
+schedules it for midnight on 1 January, pays, and Grandma opens it in 3D.
+Numbered captions, tap markers, a title and an end card, Auld Lang Syne under it.
+
+| File | Use |
+|---|---|
+| `ecards-new-year-demo-en-vertical.mp4` | Reels, TikTok, Shorts, Stories |
+| `ecards-new-year-demo-en-landscape.mp4` | YouTube, Facebook, the website's "how it works" |
+| `ecards-new-year-demo-pt-vertical.mp4` | Portuguese (Brazil) audiences, euro prices |
+| `ecards-new-year-demo-el-vertical.mp4` | Greek audiences, euro prices |
+
+Longer than the promos, so use them where people choose to watch (Stories
+highlights, YouTube, a pinned post, the website) rather than as cold ads.
+The microphone part uses scripted speech (a recording has no microphone);
+everything else is the app as it is.
 
 ### `video/loops/`: animated posts (8 s, with music)
 The key posts with the cards' animations running (twinkling lights, waving
@@ -108,6 +127,7 @@ node marketing/source/render-video.cjs    # all promo videos (about 6 minutes)
 node marketing/source/render-video.cjs landscape   # or one shape, one cut (full, short) or one edition (main, eur, audiences)
 node marketing/source/render-loops.cjs    # the animated posts (about 4 minutes)
 node marketing/source/capture-screens.cjs # new app screenshots (API + UI must be running)
+node marketing/source/record-demo.cjs     # the New Year app demos (API with PAYMENT_MODE=fake + UI running; en | pt | el | vertical | landscape)
 ```
 
 Needs Microsoft Edge, `showcase/node_modules` (Playwright), `ffmpeg` (for video)

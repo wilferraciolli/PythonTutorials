@@ -27,6 +27,22 @@ and write € prices (£1.99 → €2.29).
 > Schedule it for 00:00 and it lands as the year begins. From £1.99. Link in bio.
 > #happynewyear #newyear2027 #newyearcard #ecard #nye #newyearseve
 
+## How it works: `video/new-year/demo/`
+Post on 27–28 December, pin it, and add it to a Stories highlight.
+
+**English:** Sending a New Year card takes a minute 🥂 Pick a design, *say*
+your message (or type it), add Auld Lang Syne, and set it to arrive at the
+stroke of midnight. They open it in 3D, on any phone. Link in bio. 🎆
+
+**Português (Brasil):** Mandar um cartão de Ano Novo leva um minuto 🥂
+Escolha um modelo, *fale* sua mensagem (ou digite), coloque Auld Lang Syne e
+agende para chegar à meia-noite. Ele se abre em 3D, em qualquer celular.
+Link na bio. 🎆
+
+**Ελληνικά:** Μια πρωτοχρονιάτικη κάρτα σε ένα λεπτό 🥂 Διάλεξε σχέδιο,
+*πες* το μήνυμά σου (ή γράψ’ το), πρόσθεσε το Auld Lang Syne και όρισέ τη να
+φτάσει στα μεσάνυχτα. Ανοίγει σε 3D, σε κάθε κινητό. Link στο bio. 🎆
+
 ## Launch: `ny-post-launch`
 > New: Happy New Year cards that open in 3D. 🎆
 > 🥂 4 animated designs: fireworks, champagne, a midnight clock, party balloons
