@@ -7,6 +7,7 @@
  * templates need no image assets.
  */
 import { CardFont, CardPalette } from '../../core/api/models';
+import { TRANSLATIONS } from '../../core/i18n/translations';
 import { FrameSource } from './media-source';
 
 export const FACE_WIDTH = 768;
@@ -26,13 +27,22 @@ export interface CardText {
   recipientName?: string | null;
   personalMessage?: string | null;
   senderName?: string | null;
+  /** The card's language, for the words painted on it ("Dear …", the back). English if unset. */
+  language?: string | null;
 }
 
+/** The words painted on the card itself, in the card's language. */
+function cardWords(language: string | null | undefined) {
+  return (TRANSLATIONS[language as keyof typeof TRANSLATIONS] ?? TRANSLATIONS['en-GB']).card;
+}
+
+// Each face is followed by a similar one that has Greek letters (the first
+// ones don't); the browser only fetches it when a card has Greek text.
 export const FONT_FAMILIES: Record<CardFont, string> = {
-  classic: '"Playfair Display", Georgia, serif',
-  script: '"Great Vibes", "Segoe Script", cursive',
-  modern: '"Nunito", system-ui, sans-serif',
-  playful: '"Mountains of Christmas", "Comic Sans MS", cursive',
+  classic: '"Playfair Display", "Noto Serif Display", Georgia, serif',
+  script: '"Great Vibes", "Playpen Sans", "Segoe Script", cursive',
+  modern: '"Nunito", "Manrope", system-ui, sans-serif',
+  playful: '"Mountains of Christmas", "Playpen Sans", "Comic Sans MS", cursive',
 };
 
 // Script faces run small at the same size; scale them up to match.
@@ -583,6 +593,285 @@ const drawCabin: ArtPainter = (ctx, cx, cy, s, t, p) => {
   ctx.fillRect(cx - s * 0.04, cy + s * 0.24, s * 0.08, s * 0.17);
 };
 
+// --- New Year ------------------------------------------------------------------
+
+const BURST_COLOURS = ['#ffcf4a', '#ff5d8f', '#5ce1e6', '#c3f73a', '#ffffff'];
+
+const drawFireworks: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  // A city skyline with lit windows, under bursts that bloom and fade in turn.
+  const bursts = [
+    { x: -0.22, y: -0.32, period: 2.6, offset: 0 },
+    { x: 0.24, y: -0.18, period: 2.6, offset: 0.9 },
+    { x: 0.02, y: -0.5, period: 2.6, offset: 1.7 },
+  ];
+  bursts.forEach((burst, index) => {
+    const phase = ((t + burst.offset) % burst.period) / burst.period;
+    const colour =
+      BURST_COLOURS[(index + Math.floor((t + burst.offset) / burst.period)) % BURST_COLOURS.length];
+    const bx = cx + s * burst.x;
+    const by = cy + s * burst.y;
+    if (phase < 0.25) {
+      // the rocket climbing
+      const climb = phase / 0.25;
+      const ry = cy + s * 0.45 - (cy + s * 0.45 - by) * climb;
+      ctx.fillStyle = '#fff4d6';
+      ctx.beginPath();
+      ctx.arc(bx, ry, s * 0.012, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    const bloom = (phase - 0.25) / 0.75;
+    const radius = s * 0.26 * (1 - Math.pow(1 - bloom, 3));
+    const alpha = 1 - bloom;
+    glow(ctx, bx, by, radius * 1.1, colour, alpha * 0.35);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = colour;
+    ctx.fillStyle = colour;
+    ctx.lineWidth = s * 0.008;
+    ctx.lineCap = 'round';
+    for (let ray = 0; ray < 18; ray++) {
+      const a = (ray / 18) * Math.PI * 2 + index;
+      const drop = bloom * bloom * s * 0.08; // sparks fall as they fade
+      const x1 = bx + Math.cos(a) * radius * 0.55;
+      const y1 = by + Math.sin(a) * radius * 0.55 + drop * 0.5;
+      const x2 = bx + Math.cos(a) * radius;
+      const y2 = by + Math.sin(a) * radius + drop;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x2, y2, s * 0.01, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+  // skyline
+  const base = cy + s * 0.55;
+  const blocks = [
+    [-0.62, 0.22, 0.2],
+    [-0.4, 0.38, 0.16],
+    [-0.22, 0.28, 0.18],
+    [-0.02, 0.46, 0.14],
+    [0.14, 0.3, 0.18],
+    [0.34, 0.4, 0.15],
+    [0.5, 0.24, 0.14],
+  ];
+  for (const [x, height, width] of blocks) {
+    ctx.fillStyle = '#05081c';
+    ctx.fillRect(cx + s * x, base - s * height, s * width, s * height);
+    for (let wy = 0; wy < height - 0.06; wy += 0.07) {
+      for (let wx = 0.03; wx < width - 0.03; wx += 0.05) {
+        const lit = Math.sin(x * 50 + wy * 30 + wx * 70) > 0.1;
+        if (!lit) continue;
+        ctx.fillStyle = `rgba(255, 214, 120, ${0.55 + 0.3 * Math.sin(t * 0.7 + wx * 20 + wy * 9)})`;
+        ctx.fillRect(cx + s * (x + wx), base - s * (height - wy - 0.03), s * 0.02, s * 0.025);
+      }
+    }
+  }
+};
+
+const drawChampagne: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  // Two flutes leaning in to clink, bubbles rising, a sparkle where they touch.
+  const clink = Math.max(0, Math.sin(t * 1.6));
+  // Upright-ish, leaning in at the clink so the rims just touch.
+  const lean = 0.1 + 0.045 * clink;
+  const glass = (side: number) => {
+    ctx.save();
+    ctx.translate(cx + side * s * 0.3, cy + s * 0.5);
+    ctx.rotate(-side * lean);
+    const top = -s * 0.98;
+    const bowlBottom = -s * 0.42;
+    // liquid
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.105, top + s * 0.14);
+    ctx.lineTo(s * 0.105, top + s * 0.14);
+    ctx.lineTo(s * 0.06, bowlBottom);
+    ctx.lineTo(-s * 0.06, bowlBottom);
+    ctx.closePath();
+    const fill = ctx.createLinearGradient(0, top, 0, bowlBottom);
+    fill.addColorStop(0, '#fff1b8');
+    fill.addColorStop(1, p.accent);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    // bubbles
+    for (let i = 0; i < 9; i++) {
+      const phase = (t * 0.6 + i / 9) % 1;
+      const bx = Math.sin(i * 3.1 + t) * s * 0.04;
+      const by = bowlBottom - phase * (bowlBottom - top - s * 0.16);
+      ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - phase)})`;
+      ctx.beginPath();
+      ctx.arc(bx, by, s * (0.006 + (i % 3) * 0.003), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // glass outline, stem and foot
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = s * 0.012;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.12, top);
+    ctx.lineTo(-s * 0.06, bowlBottom);
+    ctx.lineTo(s * 0.06, bowlBottom);
+    ctx.lineTo(s * 0.12, top);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, bowlBottom);
+    ctx.lineTo(0, -s * 0.04);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.03, s * 0.1, s * 0.022, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  };
+  glass(-1);
+  glass(1);
+  // sparkle at the clink
+  const sparkle = Math.pow(clink, 6);
+  glow(ctx, cx, cy - s * 0.44, s * 0.18, '#ffffff', sparkle * 0.7);
+  ctx.fillStyle = `rgba(255,255,255,${sparkle})`;
+  star(ctx, cx, cy - s * 0.44, s * 0.08 * sparkle + 1, s * 0.022, t);
+  ctx.fill();
+  // drifting gold flecks
+  for (let i = 0; i < 12; i++) {
+    const phase = (t * 0.25 + i / 12) % 1;
+    ctx.fillStyle = `rgba(255, 215, 120, ${0.7 * Math.sin(phase * Math.PI)})`;
+    ctx.beginPath();
+    ctx.arc(
+      cx + Math.sin(i * 2.3) * s * 0.55,
+      cy + s * 0.5 - phase * s * 1.1,
+      s * 0.01,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+};
+
+const drawClock: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  // A clock counting down the last minutes to midnight, then a flash of confetti.
+  const cycle = 6;
+  const phase = (t % cycle) / cycle;
+  const minutesToGo = 5 * (1 - Math.min(1, phase / 0.75)); // 5 minutes to 12, then holds at 12
+  const r = s * 0.4;
+  const y = cy - s * 0.05;
+  glow(ctx, cx, y, r * 1.5, p.accent, 0.25);
+  ctx.fillStyle = '#fbf7ec';
+  ctx.beginPath();
+  ctx.arc(cx, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = s * 0.03;
+  ctx.strokeStyle = p.accent;
+  ctx.stroke();
+  ctx.fillStyle = '#2b2b3a';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const long = i % 3 === 0;
+    ctx.save();
+    ctx.translate(cx + Math.sin(a) * r * 0.82, y - Math.cos(a) * r * 0.82);
+    ctx.rotate(a);
+    ctx.fillRect(
+      -s * (long ? 0.008 : 0.005),
+      -s * (long ? 0.04 : 0.025),
+      s * (long ? 0.016 : 0.01),
+      s * (long ? 0.08 : 0.05),
+    );
+    ctx.restore();
+  }
+  const minuteAngle = (-minutesToGo / 60) * Math.PI * 2;
+  const hourAngle = minuteAngle / 12;
+  const hand = (angle: number, length: number, width: number) => {
+    ctx.save();
+    ctx.translate(cx, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#1b1b24';
+    ctx.beginPath();
+    ctx.roundRect(-width / 2, -length, width, length + s * 0.04, width / 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  hand(hourAngle, r * 0.5, s * 0.03);
+  hand(minuteAngle, r * 0.78, s * 0.02);
+  ctx.fillStyle = p.accent;
+  ctx.beginPath();
+  ctx.arc(cx, y, s * 0.025, 0, Math.PI * 2);
+  ctx.fill();
+  // midnight!
+  if (phase > 0.75) {
+    const burst = (phase - 0.75) / 0.25;
+    for (let i = 0; i < 28; i++) {
+      const a = i * 2.4;
+      const d = r * (1.05 + burst * 0.5);
+      ctx.save();
+      ctx.globalAlpha = 1 - burst;
+      ctx.translate(cx + Math.cos(a) * d, y + Math.sin(a) * d + burst * s * 0.1);
+      ctx.rotate(a + burst * 6);
+      ctx.fillStyle = BURST_COLOURS[i % BURST_COLOURS.length];
+      ctx.fillRect(-s * 0.012, -s * 0.006, s * 0.024, s * 0.012);
+      ctx.restore();
+    }
+  }
+};
+
+const drawBalloons: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  // Bobbing balloons on strings, with confetti tumbling down.
+  for (let i = 0; i < 30; i++) {
+    const phase = (t * 0.18 + i / 30) % 1;
+    const x = cx + Math.sin(i * 7.3) * s * 0.62;
+    const y = cy - s * 0.75 + phase * s * 1.5;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(t * 2 + i);
+    ctx.fillStyle = BURST_COLOURS[i % BURST_COLOURS.length];
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(-s * 0.012, -s * 0.006, s * 0.024, s * 0.012);
+    ctx.restore();
+  }
+  const balloons: [number, number, string][] = [
+    [-0.26, -0.18, '#ff4d6d'],
+    [0.02, -0.34, p.accent],
+    [0.27, -0.14, '#3ddbd9'],
+    [-0.05, -0.02, '#ff8cf0'],
+  ];
+  balloons.forEach(([dx, dy, colour], index) => {
+    const bob = Math.sin(t * 1.4 + index * 1.7) * s * 0.03;
+    const sway = Math.sin(t * 0.9 + index) * s * 0.015;
+    const x = cx + s * dx + sway;
+    const y = cy + s * dy + bob;
+    const rx = s * 0.13;
+    const ry = s * 0.16;
+    // string
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = s * 0.006;
+    ctx.beginPath();
+    ctx.moveTo(x, y + ry);
+    ctx.bezierCurveTo(
+      x - s * 0.04,
+      y + ry + s * 0.15,
+      x + s * 0.04,
+      y + ry + s * 0.3,
+      cx + s * dx * 0.3,
+      cy + s * 0.55,
+    );
+    ctx.stroke();
+    // balloon
+    const shade = ctx.createRadialGradient(x - rx * 0.35, y - ry * 0.4, rx * 0.1, x, y, ry);
+    shade.addColorStop(0, '#ffffff');
+    shade.addColorStop(0.25, colour);
+    shade.addColorStop(1, colour);
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(x, y + ry - s * 0.005);
+    ctx.lineTo(x - s * 0.02, y + ry + s * 0.025);
+    ctx.lineTo(x + s * 0.02, y + ry + s * 0.025);
+    ctx.closePath();
+    ctx.fill();
+  });
+};
+
 const ART: Record<string, ArtPainter> = {
   tree: drawTree,
   snowman: drawSnowman,
@@ -592,6 +881,10 @@ const ART: Record<string, ArtPainter> = {
   wreath: drawWreath,
   gift: drawGifts,
   cabin: drawCabin,
+  fireworks: drawFireworks,
+  champagne: drawChampagne,
+  clock: drawClock,
+  balloons: drawBalloons,
 };
 
 export const FRONT_ART_KEYS = Object.keys(ART);
@@ -753,7 +1046,7 @@ export function paintInsideRight(ctx: Ctx, design: CardDesign, text: CardText): 
   let y = 120;
   if (text.recipientName?.trim()) {
     ctx.font = `400 ${56 * FONT_SCALE[text.font]}px ${FONT_FAMILIES[text.font]}`;
-    ctx.fillText(`Dear ${text.recipientName},`, 90, y);
+    ctx.fillText(cardWords(text.language).dear.replace('{{ name }}', text.recipientName), 90, y);
     y += 110;
   }
   const signatureSpace = text.signature.trim() ? 180 : 60;
@@ -782,7 +1075,7 @@ export function paintInsideRight(ctx: Ctx, design: CardDesign, text: CardText): 
   }
 }
 
-export function paintBack(ctx: Ctx, design: CardDesign): void {
+export function paintBack(ctx: Ctx, design: CardDesign, language?: string | null): void {
   const w = FACE_WIDTH;
   const h = FACE_HEIGHT;
   const p = design.palette;
@@ -797,7 +1090,7 @@ export function paintBack(ctx: Ctx, design: CardDesign): void {
   ctx.font = `600 30px ${FONT_FAMILIES.modern}`;
   ctx.fillText('eCards', w / 2, h * 0.88);
   ctx.font = `400 20px ${FONT_FAMILIES.modern}`;
-  ctx.fillText('Made with love · ecards', w / 2, h * 0.915);
+  ctx.fillText(cardWords(language).back, w / 2, h * 0.915);
   ctx.globalAlpha = 1;
 }
 
@@ -805,8 +1098,7 @@ export function paintBack(ctx: Ctx, design: CardDesign): void {
 export async function loadCardFonts(): Promise<void> {
   if (!('fonts' in document)) return;
   await Promise.allSettled(
-    Object.values(FONT_FAMILIES).map((family) =>
-      document.fonts.load(`400 48px ${family.split(',')[0]}`),
-    ),
+    // Loading with Latin and Greek sample text fetches the Greek fallbacks too.
+    Object.values(FONT_FAMILIES).map((family) => document.fonts.load(`400 48px ${family}`, 'Aa Ωω')),
   );
 }

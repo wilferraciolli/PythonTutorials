@@ -14,6 +14,7 @@ This folder is self-contained so it can be moved into its own repository later.
 | [`FEATURES.md`](FEATURES.md) | Product spec, roadmap, architecture, data model |
 | [`e-card-api/`](e-card-api/) | Python FastAPI back end (port 8001) |
 | [`e-card-ui/`](e-card-ui/) | Angular 22 + Three.js front end (port 4200) |
+| [`marketing/`](marketing/) | Social images, promo videos, PDFs and ad copy for Christmas 2026 and New Year 2027 |
 
 ## Quick start
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>eCards — for businesses</title>
+<link rel="stylesheet" href="lib/brand.css">
+<link rel="stylesheet" href="lib/print.css">
+<script src="brand.js"></script>
+<script src="lib/card-art.js"></script>
+<script src="lib/marketing.js"></script>
+</head>
+<body>
+<section class="page paper">
+  <div class="pine" style="position:absolute;inset:0 0 auto;height:118mm">
+    <div class="snow"></div>
+    <div style="position:absolute;left:14mm;top:14mm;font-size:8mm" class="logo" data-brand="name"></div>
+    <div style="position:absolute;left:14mm;top:34mm;width:108mm">
+      <span class="badge" style="background:var(--gold);color:#3b2a00;font-size:3.6mm">For teams &amp; clients</span>
+      <h1 style="font-size:12.5mm;margin-top:5mm">A Christmas card your team will <em class="gold">actually open.</em></h1>
+      <p style="font-size:4.4mm;line-height:1.45;margin:5mm 0 0;opacity:.92">Send staff, clients and partners an animated 3D card with your own message, picture and voice, timed for the day you choose.</p>
+    </div>
+    <canvas class="card tilt-l" data-card="star-of-wonder" data-text="Season's Greetings" style="position:absolute;width:50mm;right:42mm;top:30mm"></canvas>
+    <canvas class="card tilt-r" data-card="northern-lights" data-text="Happy Holidays" style="position:absolute;width:50mm;right:10mm;top:22mm"></canvas>
+  </div>
+
+  <div style="position:absolute;left:14mm;right:14mm;top:128mm">
+    <h2 style="font-size:8.5mm;color:var(--red-dark)">Why businesses use it</h2>
+  </div>
+  <div style="position:absolute;left:14mm;right:14mm;top:143mm;display:grid;grid-template-columns:1fr 1fr;gap:7mm 10mm">
+    <div class="feature"><span class="icon">👥</span><div><h3>Everyone in one go</h3><p>Up to 25 recipients per order, each with their own personal note. Place more orders for bigger lists.</p></div></div>
+    <div class="feature"><span class="icon">🏷️</span><div><h3>Your picture on the cover</h3><p>Upload your logo, a team photo or an animated GIF for the front or inside of the card.</p></div></div>
+    <div class="feature"><span class="icon">📅</span><div><h3>Arrives when you choose</h3><p>Schedule it for the last day before the break, or Christmas Eve morning.</p></div></div>
+    <div class="feature"><span class="icon">👀</span><div><h3>Know it landed</h3><p>See when each card is opened and read the replies people send back.</p></div></div>
+    <div class="feature"><span class="icon">🎙️</span><div><h3>A message from the boss</h3><p>Record a short thank-you in the browser; it plays when the card opens.</p></div></div>
+    <div class="feature"><span class="icon">🌍</span><div><h3>No paper, no postage</h3><p>Opens on any phone or computer, anywhere. Pay in pounds or euros.</p></div></div>
+  </div>
+
+  <div class="wine" style="position:absolute;left:0;right:0;bottom:0;height:50mm">
+    <div style="position:absolute;left:14mm;top:10mm;width:130mm">
+      <div style="font-family:var(--display);font-size:9mm;font-weight:900">From <span data-brand="priceFrom.gbp"></span> per recipient</div>
+      <p style="font-size:4mm;opacity:.9;margin:2mm 0 0"><span data-gbp-only>(<span data-brand="priceFrom.eur"></span> in euros). </span>No subscription, no minimum order.</p>
+      <div style="font-size:5mm;font-weight:800;margin-top:4mm" data-brand="siteUrl"></div>
+    </div>
+    <div style="position:absolute;right:14mm;top:8mm;text-align:center">
+      <img class="qr" src="lib/qr.svg" alt="QR code to the eCards website">
+    </div>
+  </div>
+</section>
+<script>Marketing.ready();</script>
+</body>
+</html>

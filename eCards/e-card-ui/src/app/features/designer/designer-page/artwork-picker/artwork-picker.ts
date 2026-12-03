@@ -1,23 +1,28 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { FrontArt, TemplateConfig } from '../../../../core/api/models';
+import { FrontArt, Occasion, TemplateConfig } from '../../../../core/api/models';
 import { CardThumb } from '../../../../shared/card-thumb/card-thumb';
+import { TranslocoDirective } from '@jsverse/transloco';
 
-const ARTWORK: { value: FrontArt; label: string }[] = [
-  { value: 'tree', label: 'Christmas tree' },
-  { value: 'snowman', label: 'Snowman' },
-  { value: 'bauble', label: 'Bauble' },
-  { value: 'reindeer', label: 'Reindeer' },
-  { value: 'star', label: 'Star' },
-  { value: 'wreath', label: 'Wreath' },
-  { value: 'gift', label: 'Presents' },
-  { value: 'cabin', label: 'Snowy cabin' },
+const ARTWORK: { value: FrontArt; label: string; occasion: Occasion }[] = [
+  { value: 'tree', label: 'Christmas tree', occasion: 'CHRISTMAS' },
+  { value: 'snowman', label: 'Snowman', occasion: 'CHRISTMAS' },
+  { value: 'bauble', label: 'Bauble', occasion: 'CHRISTMAS' },
+  { value: 'reindeer', label: 'Reindeer', occasion: 'CHRISTMAS' },
+  { value: 'star', label: 'Star', occasion: 'CHRISTMAS' },
+  { value: 'wreath', label: 'Wreath', occasion: 'CHRISTMAS' },
+  { value: 'gift', label: 'Presents', occasion: 'CHRISTMAS' },
+  { value: 'cabin', label: 'Snowy cabin', occasion: 'CHRISTMAS' },
+  { value: 'fireworks', label: 'Fireworks', occasion: 'NEW_YEAR' },
+  { value: 'champagne', label: 'Champagne', occasion: 'NEW_YEAR' },
+  { value: 'clock', label: 'Midnight clock', occasion: 'NEW_YEAR' },
+  { value: 'balloons', label: 'Balloons', occasion: 'NEW_YEAR' },
 ];
 
 /** The animated artwork on the cover: the template's own, or any of the others. */
 @Component({
   selector: 'app-artwork-picker',
-  imports: [CardThumb],
+  imports: [CardThumb, TranslocoDirective],
   templateUrl: './artwork-picker.html',
   styleUrl: './artwork-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,13 +35,18 @@ export class ArtworkPicker {
   /** The artwork picked, or null for the template's own. */
   readonly choose = output<FrontArt | null>();
 
-  protected readonly options = computed(() =>
-    ARTWORK.map((art) => ({
-      ...art,
-      own: art.value === this.design().frontArt,
-      design: { ...this.design(), frontArt: art.value },
-    })),
-  );
+  /** The card's own occasion's artworks first (a New Year card shows fireworks before snowmen). */
+  protected readonly options = computed(() => {
+    const own =
+      ARTWORK.find((art) => art.value === this.design().frontArt)?.occasion ?? 'CHRISTMAS';
+    return [...ARTWORK]
+      .sort((a, b) => Number(b.occasion === own) - Number(a.occasion === own))
+      .map((art) => ({
+        ...art,
+        own: art.value === this.design().frontArt,
+        design: { ...this.design(), frontArt: art.value },
+      }));
+  });
 
   protected pick(art: FrontArt): void {
     if (this.disabled()) return;

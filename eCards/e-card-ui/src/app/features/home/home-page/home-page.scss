@@ -150,16 +150,34 @@
 
   &-soon {
     margin-top: 64px;
-    padding: 28px;
+    padding: 32px;
     border-radius: var(--ec-radius-lg);
-    background: linear-gradient(120deg, var(--ec-green), #1d4e89);
+    background: radial-gradient(ellipse at 80% 20%, #26407a 0%, #0b1033 60%, #04061a 100%);
     color: #fff;
-    text-align: center;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 28px;
+    align-items: center;
 
     p {
-      margin: 0;
+      margin: 0 0 20px;
       opacity: 0.9;
+      line-height: 1.5;
     }
+  }
+
+  &-soon-cta {
+    --mat-button-filled-container-color: #ffcf4a;
+    --mat-button-filled-label-text-color: #2b1d00;
+  }
+
+  &-soon-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
   }
 }
 
@@ -182,6 +200,10 @@
     }
 
     &-step-list {
+      grid-template-columns: 1fr;
+    }
+
+    &-soon {
       grid-template-columns: 1fr;
     }
   }

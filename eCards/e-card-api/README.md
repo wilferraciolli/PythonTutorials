@@ -49,7 +49,7 @@ the account. An invalid bearer token is a 401, never silently a guest.
 
 | Method | Path | |
 |---|---|---|
-| GET | `/api/templates`, `/api/templates/{id}` | Gallery (`?category=CLASSIC\|FUN\|ELEGANT\|KIDS`); prices in GBP and EUR |
+| GET | `/api/templates`, `/api/templates/{id}` | Gallery (`?occasion=CHRISTMAS\|NEW_YEAR`, `?category=CLASSIC\|FUN\|ELEGANT\|KIDS`); prices in GBP and EUR |
 | GET/POST | `/api/cards` | My cards / start a draft from a template |
 | GET/PUT/DELETE | `/api/cards/{id}` | Read / edit (drafts only; send only changed fields) / delete a draft |
 | POST | `/api/cards/{id}/duplicate` | Copy any card into a new draft |

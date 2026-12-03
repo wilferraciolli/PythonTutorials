@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>eCards — brochure</title>
+<link rel="stylesheet" href="lib/brand.css">
+<link rel="stylesheet" href="lib/print.css">
+<style>
+  .shot { border-radius: 3mm; box-shadow: 0 4mm 10mm rgb(0 0 0 / 25%); display: block; }
+  .step { display: grid; grid-template-columns: 14mm 1fr; gap: 4mm; align-items: start; }
+  .num { width: 12mm; height: 12mm; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font: 900 6mm var(--display); }
+  .step h3 { font-size: 6mm; color: var(--red-dark); }
+  .step p { margin: 1.5mm 0 0; font-size: 3.8mm; line-height: 1.5; color: var(--muted); }
+  .design { text-align: center; }
+  .design .name { font-weight: 800; font-size: 3.6mm; margin-top: 2.5mm; }
+  .design .price { font-size: 3.4mm; color: var(--muted); }
+  .premium { display: inline-block; margin-left: 1mm; padding: 0.3mm 1.8mm; border-radius: 99px; background: var(--gold); color: #3b2a00; font-size: 2.6mm; font-weight: 800; vertical-align: middle; }
+  .faq h3 { font-size: 4.6mm; color: var(--red-dark); margin-top: 5mm; }
+  .faq p { margin: 1.2mm 0 0; font-size: 3.6mm; line-height: 1.5; color: var(--muted); }
+  .folio { position: absolute; bottom: 9mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 3.2mm; color: var(--muted); }
+</style>
+<script src="brand.js"></script>
+<script src="lib/card-art.js"></script>
+<script src="lib/marketing.js"></script>
+</head>
+<body>
+
+<!-- Page 1: cover -->
+<section class="page night">
+  <div class="snow"></div>
+  <div style="position:absolute;left:0;right:0;top:20mm;text-align:center">
+    <div class="logo" style="font-size:11mm" data-brand="name"></div>
+    <h1 style="font-size:17mm;margin-top:14mm">Christmas cards<br>that <em class="gold">open in 3D</em></h1>
+    <p style="font-size:5.4mm;opacity:.9;margin:7mm 0 0">Personal. Animated. With music, and your voice.</p>
+  </div>
+  <canvas class="card tilt-l" data-card="o-christmas-tree" style="position:absolute;width:58mm;left:22mm;top:128mm"></canvas>
+  <canvas class="card" data-card="star-of-wonder" data-text="Merry Christmas!" style="position:absolute;width:66mm;left:72mm;top:118mm;z-index:2"></canvas>
+  <canvas class="card tilt-r" data-card="jolly-snowman" style="position:absolute;width:58mm;right:22mm;top:128mm"></canvas>
+  <div style="position:absolute;left:0;right:0;bottom:18mm;text-align:center;font-size:5mm;font-weight:800" data-brand="siteUrl"></div>
+</section>
+
+<!-- Page 2: how it works -->
+<section class="page paper">
+  <div style="position:absolute;left:14mm;right:14mm;top:16mm">
+    <h2 style="font-size:11mm;color:var(--red-dark)">How it works</h2>
+    <p style="font-size:4.4mm;color:var(--muted);margin:3mm 0 0">From blank card to their inbox in a few minutes. No account needed.</p>
+  </div>
+  <div style="position:absolute;left:14mm;right:14mm;top:46mm;display:grid;grid-template-columns:1fr 1fr;gap:10mm 8mm">
+    <div class="step"><span class="num">1</span><div><h3>Pick a design</h3><p>Eight Christmas designs, each animated: twinkling lights, falling snow, a swinging bauble.</p></div></div>
+    <div class="step"><span class="num">2</span><div><h3>Make it yours</h3><p>Write the greeting and your message, choose the lettering, add photos or animated GIFs.</p></div></div>
+    <div class="step"><span class="num">3</span><div><h3>Add sound</h3><p>Choose a carol that plays as it opens, or record a voice message right in your browser.</p></div></div>
+    <div class="step"><span class="num">4</span><div><h3>Send it</h3><p>Up to 25 people per order. Straight away, or scheduled for Christmas morning.</p></div></div>
+  </div>
+  <img class="shot" src="screens/designer.png" alt="The card designer" style="position:absolute;left:14mm;right:14mm;width:182mm;top:132mm">
+  <div style="position:absolute;left:14mm;top:252mm;font-size:3.6mm;color:var(--muted)">The designer: every change shows on the 3D card as you type.</div>
+  <div class="folio"><span class="logo" data-brand="name"></span><span>2</span></div>
+</section>
+
+<!-- Page 3: the designs -->
+<section class="page paper">
+  <div style="position:absolute;left:14mm;right:14mm;top:16mm">
+    <h2 style="font-size:11mm;color:var(--red-dark)">The designs</h2>
+    <p style="font-size:4.4mm;color:var(--muted);margin:3mm 0 0">Price per recipient. Every design moves, opens in 3D and can carry your photos and voice.</p>
+  </div>
+  <div id="designs" style="position:absolute;left:14mm;right:14mm;top:46mm;display:grid;grid-template-columns:repeat(4,1fr);gap:10mm 7mm"></div>
+  <div class="pine" style="position:absolute;left:14mm;right:14mm;top:212mm;border-radius:4mm;padding:7mm 8mm">
+    <h3 style="font-size:6mm">Every card includes</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;margin-top:4mm;font-size:3.8mm;line-height:1.4">
+      <div>✦ A 3D card that opens, with snow or sparkles</div>
+      <div>✦ Your greeting, message and signature</div>
+      <div>✦ 8 animated cover artworks to choose from</div>
+      <div>✦ Photos, animated GIFs or short clips</div>
+      <div>✦ A carol, and your own voice message</div>
+      <div>✦ A personal note for each recipient</div>
+      <div>✦ Scheduled delivery and open tracking</div>
+      <div>✦ Thank-you replies from your recipients</div>
+    </div>
+  </div>
+  <div class="folio"><span class="logo" data-brand="name"></span><span>3</span></div>
+</section>
+
+<!-- Page 4: the recipient, FAQ, CTA -->
+<section class="page paper">
+  <div style="position:absolute;left:14mm;right:14mm;top:16mm">
+    <h2 style="font-size:11mm;color:var(--red-dark)">What they see</h2>
+    <p style="font-size:4.4mm;color:var(--muted);margin:3mm 0 0">An envelope with their name on it. One tap and the card opens, with music and your message.</p>
+  </div>
+  <img class="shot" src="screens/viewer-open.png" alt="An opened card" style="position:absolute;left:14mm;width:182mm;top:42mm">
+  <div class="faq" style="position:absolute;left:14mm;width:110mm;top:160mm">
+    <h3>Do they need an app or an account?</h3>
+    <p>No. The card opens in any modern browser, on a phone or a computer.</p>
+    <h3>Can I send it on Christmas Day?</h3>
+    <p>Yes. Pick the date and time and it arrives then. You can cancel any time before it goes.</p>
+    <h3>Will I know they've opened it?</h3>
+    <p>Yes. Your cards page shows when each card was opened, and any thank-you replies.</p>
+    <h3>Which currencies?</h3>
+    <p>Pounds or euros, paid securely by card. You only pay for the cards you send.</p>
+  </div>
+  <div class="wine" style="position:absolute;right:14mm;width:60mm;top:164mm;border-radius:4mm;padding:7mm;text-align:center">
+    <div style="font-size:4mm;opacity:.9">Cards from</div>
+    <div style="font-family:var(--display);font-size:11mm;font-weight:900"><span data-brand="priceFrom.gbp"></span></div>
+    <div style="font-size:4mm;opacity:.9"><span data-brand="priceFrom.eur"></span> in euros</div>
+    <img class="qr" src="lib/qr.svg" alt="QR code" style="margin-top:5mm">
+    <div style="font-size:3.4mm;font-weight:800;margin-top:3mm" data-brand="siteUrl"></div>
+  </div>
+  <div class="folio"><span class="logo" data-brand="name"></span><span>4</span></div>
+</section>
+
+<script>
+  // The designs page is built from brand.js, so prices stay in one place.
+  const grid = document.getElementById('designs');
+  // The brochure is the Christmas edition; the New Year designs have their own ads.
+  for (const [slug, design] of Object.entries(BRAND.designs).filter(([, d]) => d.occasion === 'CHRISTMAS')) {
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="design">
+        <canvas class="card" data-card="${slug}" style="width:100%"></canvas>
+        <div class="name">${design.name}${design.premium ? '<span class="premium">Premium</span>' : ''}</div>
+        <div class="price">${design.gbp} · ${design.eur}</div>
+      </div>`);
+  }
+  Marketing.ready();
+</script>
+</body>
+</html>

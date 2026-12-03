@@ -92,7 +92,7 @@ def test_admins_manage_templates_and_refund_orders(client, clerk, emails):
     ).json()["_data"]["template"]
     assert updated["prices"]["gbp"] == 3.0
     assert updated["isPublished"] is False
-    assert len(client.get("/api/templates").json()["_data"]["templates"]) == 7
+    assert len(client.get("/api/templates").json()["_data"]["templates"]) == 11
 
     client.put(tree["links"]["updateTemplate"]["href"], json={"isPublished": True}, headers=admin)
     guest = guest_headers()

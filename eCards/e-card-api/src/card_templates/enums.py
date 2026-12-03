@@ -3,6 +3,7 @@ from enum import Enum
 
 class Occasion(str, Enum):
     CHRISTMAS = "CHRISTMAS"
+    NEW_YEAR = "NEW_YEAR"
 
 
 class TemplateCategory(str, Enum):
@@ -22,3 +23,7 @@ class FrontArt(str, Enum):
     WREATH = "wreath"
     GIFT = "gift"
     CABIN = "cabin"
+    FIREWORKS = "fireworks"
+    CHAMPAGNE = "champagne"
+    CLOCK = "clock"
+    BALLOONS = "balloons"

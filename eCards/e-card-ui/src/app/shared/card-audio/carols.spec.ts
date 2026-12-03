@@ -11,7 +11,14 @@ describe('carols', () => {
 
   it('offers the same tracks as the API', () => {
     expect(MUSIC_TRACKS.sort()).toEqual(
-      ['deck_the_halls', 'jingle_bells', 'joy_to_the_world', 'silent_night', 'we_wish_you'].sort(),
+      [
+        'auld_lang_syne',
+        'deck_the_halls',
+        'jingle_bells',
+        'joy_to_the_world',
+        'silent_night',
+        'we_wish_you',
+      ].sort(),
     );
   });
 

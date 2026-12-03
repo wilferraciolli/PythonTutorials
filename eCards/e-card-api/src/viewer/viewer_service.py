@@ -20,6 +20,7 @@ from wiltech_labs_rest import (
 
 from cards.card_repository import CardRepository
 from cards.card_service import CardService
+from core.language import DEFAULT_LANGUAGE
 from deliveries.block_repository import ALL_SENDERS, BlockRepository
 from deliveries.delivery_repository import DeliveryRepository
 from deliveries.emails import reply_email
@@ -103,6 +104,7 @@ class ViewerService:
                     card_title=card.title if card else "your card",
                     message=message,
                     dashboard_url=f"{self.ui_base}/my-cards",
+                    language=card.language if card else DEFAULT_LANGUAGE,
                 ))
             except Exception as error:  # noqa: BLE001 - the reply is saved and shows on the dashboard
                 logger.warning("reply notification %s was not sent: %r", reply.id, error)

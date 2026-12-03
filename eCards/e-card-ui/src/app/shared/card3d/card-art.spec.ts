@@ -12,6 +12,10 @@ describe('card art', () => {
       'wreath',
       'gift',
       'cabin',
+      'fireworks',
+      'champagne',
+      'clock',
+      'balloons',
     ];
     expect([...FRONT_ART_KEYS].sort()).toEqual([...offered].sort());
   });

@@ -1,3 +1,5 @@
+import type { AppLanguage } from '../i18n/language.store';
+
 // Shapes of e-card-api's `_data` payloads (camelCase on the wire).
 import { ILink } from '@wiltech-labs/ngx-api-client';
 
@@ -6,12 +8,29 @@ export type Links = Record<string, ILink & { method?: string }>;
 export type Currency = 'GBP' | 'EUR';
 export type CardFont = 'classic' | 'script' | 'modern' | 'playful';
 export type CardStatus = 'DRAFT' | 'ORDERED' | 'EXPIRED';
+export type Occasion = 'CHRISTMAS' | 'NEW_YEAR';
 export type FrontArt =
-  'tree' | 'snowman' | 'bauble' | 'reindeer' | 'star' | 'wreath' | 'gift' | 'cabin';
+  | 'tree'
+  | 'snowman'
+  | 'bauble'
+  | 'reindeer'
+  | 'star'
+  | 'wreath'
+  | 'gift'
+  | 'cabin'
+  | 'fireworks'
+  | 'champagne'
+  | 'clock'
+  | 'balloons';
 export type TemplateCategory = 'CLASSIC' | 'FUN' | 'ELEGANT' | 'KIDS';
 export type MediaKind = 'IMAGE' | 'ANIMATION' | 'AUDIO';
 export type MusicTrack =
-  'jingle_bells' | 'silent_night' | 'we_wish_you' | 'deck_the_halls' | 'joy_to_the_world';
+  | 'jingle_bells'
+  | 'silent_night'
+  | 'we_wish_you'
+  | 'deck_the_halls'
+  | 'joy_to_the_world'
+  | 'auld_lang_syne';
 export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED';
 export type DeliveryStatus =
   | 'PENDING_PAYMENT'
@@ -48,7 +67,7 @@ export interface CardTemplate {
   slug: string;
   name: string;
   description: string;
-  occasion: string;
+  occasion: Occasion;
   category: TemplateCategory;
   isPremium: boolean;
   isPublished?: boolean;
@@ -82,6 +101,8 @@ export interface CardEffects {
 
 export interface Card {
   id: string;
+  /** The card's language: its painted words, its email and the recipient's page. */
+  language: AppLanguage;
   title: string;
   frontText: string;
   insideMessage: string;
@@ -106,6 +127,7 @@ export interface Card {
 }
 
 export interface CardUpdate {
+  language?: AppLanguage;
   title?: string;
   frontText?: string;
   insideMessage?: string;

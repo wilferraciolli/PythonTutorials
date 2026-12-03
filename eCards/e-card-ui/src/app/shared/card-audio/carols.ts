@@ -58,6 +58,15 @@ export const CAROLS: Record<MusicTrack, Carol> = {
       'E4:1 E4:1 E4:1 E4:1 E4:0.5 F4:0.5 G4:3 F4:0.5 E4:0.5 D4:1 D4:1 D4:1 D4:0.5 E4:0.5 F4:3 ' +
       'E4:0.5 D4:0.5 C4:1 C5:2 A4:1 G4:1.5 F4:0.5 E4:1 F4:1 E4:2 D4:2 C4:4',
   },
+  auld_lang_syne: {
+    title: 'Auld Lang Syne',
+    tempo: 92,
+    melody:
+      'G4:1 C5:1.5 C5:0.5 C5:1 E5:1 D5:1.5 C5:0.5 D5:1 E5:0.5 D5:0.5 C5:1.5 C5:0.5 E5:1 G5:1 A5:3 ' +
+      'A5:1 G5:1.5 E5:0.5 E5:1 C5:1 D5:1.5 C5:0.5 D5:1 E5:0.5 D5:0.5 C5:1.5 A4:0.5 A4:1 G4:1 C5:3 ' +
+      'A5:1 G5:1.5 E5:0.5 E5:1 C5:1 D5:1.5 C5:0.5 D5:1 A5:1 G5:1.5 E5:0.5 E5:1 G5:1 A5:3 ' +
+      'C6:1 G5:1.5 E5:0.5 E5:1 C5:1 D5:1.5 C5:0.5 D5:1 E5:0.5 D5:0.5 C5:1.5 A4:0.5 A4:1 G4:1 C5:3',
+  },
 };
 
 export const MUSIC_TRACKS = Object.keys(CAROLS) as MusicTrack[];

@@ -16,8 +16,8 @@ class CardRepository:
     async def create(self, model: CardModel) -> CardModel:
         await self.db.execute(
             "INSERT INTO cards (id, owner_key, template_id, title, front_text, inside_message, signature, font,"
-            " front_art, effects, front_media_id, inside_media_id, music, music_volume, voice_media_id,"
-            " status, created_date, updated_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " front_art, effects, front_media_id, inside_media_id, music, music_volume, voice_media_id, language,"
+            " status, created_date, updated_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 model.id,
                 model.owner_key,
@@ -34,6 +34,7 @@ class CardRepository:
                 model.music.value if model.music else None,
                 model.music_volume,
                 model.voice_media_id,
+                model.language.value,
                 model.status.value,
                 to_db_datetime(model.created_date),
                 to_db_datetime(model.updated_date),
@@ -68,6 +69,7 @@ class CardRepository:
         music: Any = _UNSET,
         music_volume: Optional[int] = None,
         voice_media_id: Any = _UNSET,
+        language: Any = None,
     ) -> CardModel:
         """
         Text fields change when not None. `font` and the media ids can also be
@@ -98,6 +100,8 @@ class CardRepository:
             updatable["music_volume"] = music_volume
         if voice_media_id is not _UNSET:
             updatable["voice_media_id"] = voice_media_id
+        if language is not None:
+            updatable["language"] = language.value
         updatable["updated_date"] = updated_date
 
         set_clause = ", ".join(f"{key} = ?" for key in updatable)

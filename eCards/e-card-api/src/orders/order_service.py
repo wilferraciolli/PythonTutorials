@@ -25,6 +25,7 @@ from wiltech_labs_rest import (
 from card_templates.card_template_repository import CardTemplateRepository
 from cards.card_repository import CardRepository
 from cards.enums import CardStatus
+from core.language import DEFAULT_LANGUAGE
 from core.limits import MAX_ORDERS_PER_DAY, MAX_RECIPIENTS_PER_DAY, day_ago
 from core.money import Currency, from_minor
 from core.tokens import new_token
@@ -244,11 +245,7 @@ class OrderService:
         deliveries = await self.deliveries.get_by_order(order.id)
         card = await self.cards.get_by_id(order.card_id)
         first = min((delivery.scheduled_at for delivery in deliveries), default=utc_now())
-        scheduled_text = (
-            "is on its way now"
-            if first <= utc_now() + timedelta(minutes=1)
-            else f"will be delivered on {first.strftime('%d %B %Y at %H:%M')} UTC"
-        )
+        deliver_at = None if first <= utc_now() + timedelta(minutes=1) else first
         try:
             await self.email_sender.send(receipt_email(
                 order_id=order.id,
@@ -259,8 +256,9 @@ class OrderService:
                 total_minor=order.total_amount_minor,
                 currency=order.currency,
                 recipients=[(delivery.recipient_name, delivery.recipient_email) for delivery in deliveries],
-                scheduled_text=scheduled_text,
+                deliver_at=deliver_at,
                 order_url=f"{self.ui_base}/orders/{order.id}",
+                language=card.language if card else DEFAULT_LANGUAGE,
             ))
         except Exception as error:  # noqa: BLE001 - a lost receipt must not undo a payment
             logger.warning("receipt for order %s was not sent: %r", order.id, error)

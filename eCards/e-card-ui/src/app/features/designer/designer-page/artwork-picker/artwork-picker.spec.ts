@@ -25,7 +25,7 @@ describe('ArtworkPicker', () => {
     fixture.componentRef.setInput('design', DESIGN);
     fixture.componentRef.setInput('selected', 'wreath');
     const picker = fixture.componentInstance as unknown as {
-      options: () => { value: FrontArt; own: boolean; design: TemplateConfig }[];
+      options: () => { value: FrontArt; occasion: string; own: boolean; design: TemplateConfig }[];
       pick(art: FrontArt): void;
     };
     const chosen: (FrontArt | null)[] = [];
@@ -33,10 +33,11 @@ describe('ArtworkPicker', () => {
     return { fixture, picker, chosen };
   }
 
-  it('offers all eight artworks and marks the template’s own', () => {
+  it('offers all twelve artworks, the card’s own occasion first, and marks the template’s own', () => {
     const { picker } = create();
     const options = picker.options();
-    expect(options).toHaveLength(8);
+    expect(options).toHaveLength(12);
+    expect(options.slice(0, 8).every((option) => option.occasion === 'CHRISTMAS')).toBe(true);
     expect(options.filter((option) => option.own).map((option) => option.value)).toEqual([
       'wreath',
     ]);

@@ -16,11 +16,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '@wiltech-labs/ngx-auth';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { errorMessage } from '../../../core/api/api-error';
 import { CardsApi, TemplatesApi } from '../../../core/api/ecards-api';
 import { cardDesign, Currency } from '../../../core/api/models';
 import { CurrencyStore } from '../../../core/currency/currency.store';
+import { LanguageStore } from '../../../core/i18n/language.store';
 import { TurnstileStore } from '../../../core/turnstile/turnstile';
 import { CardThumb } from '../../../shared/card-thumb/card-thumb';
 import { TurnstileWidget } from '../../../shared/turnstile-widget/turnstile-widget';
@@ -46,6 +48,7 @@ const SENDER_KEY = 'ecards.sender';
 @Component({
   selector: 'app-send-page',
   imports: [
+    TranslocoDirective,
     RouterLink,
     MatButtonModule,
     MatButtonToggleModule,
@@ -67,6 +70,7 @@ export class SendPage {
   readonly checkout = input<string | undefined>();
 
   private readonly cardsApi = inject(CardsApi);
+  private readonly language = inject(LanguageStore);
   private readonly templatesApi = inject(TemplatesApi);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthStore);
@@ -107,9 +111,12 @@ export class SendPage {
   private nextKey = 1;
   protected readonly recipients = signal<RecipientRow[]>([this.blankRow()]);
   protected readonly when = signal<'now' | 'later'>('now');
-  private readonly defaultTime = defaultSendTime();
-  protected readonly sendDate = signal(toDateInput(this.defaultTime));
-  protected readonly sendTime = signal(toTimeInput(this.defaultTime));
+  // Christmas morning for Christmas cards, midnight on 1 January for New Year ones.
+  private readonly defaultTime = computed(() =>
+    defaultSendTime(new Date(), this.templateValue()?.occasion),
+  );
+  protected readonly sendDate = linkedSignal(() => toDateInput(this.defaultTime()));
+  protected readonly sendTime = linkedSignal(() => toTimeInput(this.defaultTime()));
   protected readonly minDate = toDateInput(new Date());
   protected readonly timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -156,12 +163,12 @@ export class SendPage {
 
   protected rowError(row: RecipientRow, field: 'name' | 'email'): string | null {
     if (!this.submitted()) return null;
-    if (field === 'name') return row.name.trim() ? null : 'Add their name';
-    if (!EMAIL_PATTERN.test(row.email.trim())) return 'Add a valid email';
+    if (field === 'name') return row.name.trim() ? null : this.language.t('send.addTheirName');
+    if (!EMAIL_PATTERN.test(row.email.trim())) return this.language.t('send.addValidEmail');
     const duplicates = this.recipients().filter(
       (other) => other.email.trim().toLowerCase() === row.email.trim().toLowerCase(),
     );
-    return duplicates.length > 1 ? 'Added twice' : null;
+    return duplicates.length > 1 ? this.language.t('send.addedTwice') : null;
   }
 
   protected async pay(): Promise<void> {
@@ -204,21 +211,21 @@ export class SendPage {
 
   private validate(): string[] {
     const problems: string[] = [];
-    if (!this.senderName().trim()) problems.push('Add your name so they know who it is from.');
+    if (!this.senderName().trim()) problems.push(this.language.t('send.needName'));
     if (!EMAIL_PATTERN.test(this.senderEmail().trim()))
-      problems.push('Add your email for the receipt.');
+      problems.push(this.language.t('send.needEmail'));
     const rows = this.recipients();
     if (rows.some((row) => !row.name.trim() || !EMAIL_PATTERN.test(row.email.trim()))) {
-      problems.push('Every recipient needs a name and a valid email.');
+      problems.push(this.language.t('send.needRecipients'));
     }
     const emails = rows.map((row) => row.email.trim().toLowerCase()).filter(Boolean);
     if (new Set(emails).size !== emails.length)
-      problems.push('Each person can only be added once.');
+      problems.push(this.language.t('send.once'));
     if (this.when() === 'later') {
       const iso = localToUtcIso(this.sendDate(), this.sendTime());
-      if (!iso) problems.push('Choose a delivery date and time.');
+      if (!iso) problems.push(this.language.t('send.needWhen'));
       else if (new Date(iso).getTime() < Date.now() - 60_000)
-        problems.push('The delivery time has already passed.');
+        problems.push(this.language.t('send.past'));
     }
     return problems;
   }

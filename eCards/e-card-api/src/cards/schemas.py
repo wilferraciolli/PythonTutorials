@@ -18,6 +18,7 @@ from cards.constants import (
     MAX_SIGNATURE_LENGTH,
     MAX_TITLE_LENGTH,
 )
+from core.language import DEFAULT_LANGUAGE, Language
 from cards.enums import CardFont, CardStatus, MusicTrack
 from media.media_types import MediaKind
 
@@ -32,6 +33,8 @@ class CardCreateRequest(CamelModel):
     """`POST /cards`: start a draft from a template (texts start as the template's defaults)."""
     template_id: str
     title: Annotated[Optional[str], BlankAsNone] = Field(default=None, max_length=MAX_TITLE_LENGTH)
+    # The card's language: its default greeting, its emails and its recipient page.
+    language: Language = DEFAULT_LANGUAGE
 
 
 class CardUpdateRequest(CamelModel):
@@ -50,6 +53,7 @@ class CardUpdateRequest(CamelModel):
     music: Optional[MusicTrack] = None
     music_volume: Optional[int] = Field(default=None, ge=0, le=100)
     voice_media_id: Optional[str] = None
+    language: Optional[Language] = None
 
 
 # --- DTOs -------------------------------------------------------------------
@@ -85,6 +89,7 @@ class CardDTO(CamelLinkedResource):
     inside_media: Optional[MediaRef] = None
     music: Optional[MusicTrack] = None
     music_volume: int
+    language: Language
     voice_media: Optional[MediaRef] = None
     status: CardStatus
     template: CardTemplateRef

@@ -2,7 +2,7 @@ from typing import Optional
 
 from wiltech_labs_core import Database
 
-from card_templates.enums import TemplateCategory
+from card_templates.enums import Occasion, TemplateCategory
 from card_templates.models import CardTemplateModel
 
 
@@ -13,11 +13,15 @@ class CardTemplateRepository:
     async def get_all(
         self,
         category: Optional[TemplateCategory] = None,
+        occasion: Optional[Occasion] = None,
         include_unpublished: bool = False,
     ) -> list[CardTemplateModel]:
         clauses, params = [], []
         if not include_unpublished:
             clauses.append("is_published = 1")
+        if occasion is not None:
+            clauses.append("occasion = ?")
+            params.append(occasion.value)
         if category is not None:
             clauses.append("category = ?")
             params.append(category.value)

@@ -1,18 +1,16 @@
+<ng-container *transloco="let t">
 <section class="HomePage-hero">
   <div class="HomePage-copy">
-    <p class="HomePage-kicker">Christmas {{ season }} · new</p>
-    <h1 class="HomePage-title">Send a Christmas card that <em>opens in 3D</em>.</h1>
-    <p class="HomePage-lede">
-      Pick a design, add your own message and animated pictures, and we'll email it to everyone on
-      your list, now or on Christmas morning. No account needed.
-    </p>
+    <p class="HomePage-kicker">{{ t('home.kicker', { season }) }}</p>
+    <h1 class="HomePage-title" [innerHTML]="t('home.titleHtml')"></h1>
+    <p class="HomePage-lede">{{ t('home.lede') }}</p>
     <div class="HomePage-actions">
       <a mat-flat-button routerLink="/cards" class="HomePage-cta">
         <mat-icon>auto_awesome</mat-icon>
-        Choose your card
+        {{ t('home.cta') }}
       </a>
       @if (fromPrice(); as price) {
-        <span class="HomePage-price">From {{ price }} per card</span>
+        <span class="HomePage-price">{{ t('home.from', { price }) }}</span>
       }
     </div>
   </div>
@@ -22,45 +20,46 @@
       <app-card-stage
         [design]="template.config"
         [text]="{
-          frontText: template.config.defaultFrontText ?? 'Merry Christmas',
+          frontText: template.config.defaultFrontText ?? t('card.defaultGreeting'),
           insideMessage: template.config.defaultMessage ?? '',
-          signature: 'Love, the eCards elves',
+          signature: t('card.heroSignature'),
           font: template.config.font,
-          recipientName: 'you',
+          recipientName: t('card.heroRecipient'),
+          language: language.language(),
         }"
         [effects]="{ snow: true, sparkles: true }"
         [(open)]="heroOpen"
       />
     } @else if (templates.error()) {
       <div class="HomePage-offline">
-        <p>
-          The card shop is waking up. Make sure <code>e-card-api</code> is running on port 8001.
-        </p>
-        <button mat-stroked-button type="button" (click)="templates.reload()">Try again</button>
+        <p>{{ t('home.offline') }}</p>
+        <button mat-stroked-button type="button" (click)="templates.reload()">
+          {{ t('common.tryAgain') }}
+        </button>
       </div>
     } @else {
-      <div class="HomePage-loading" aria-label="Loading">✦</div>
+      <div class="HomePage-loading" [attr.aria-label]="t('common.loading')">✦</div>
     }
   </div>
 </section>
 
 <section class="HomePage-steps" aria-labelledby="how-title">
-  <h2 id="how-title">How it works</h2>
+  <h2 id="how-title">{{ t('home.howTitle') }}</h2>
   <ol class="HomePage-step-list">
     <li class="HomePage-step">
       <span class="HomePage-step-icon" aria-hidden="true">🎄</span>
-      <h3>Choose a design</h3>
-      <p>Every card is a real 3D card: it turns, opens and sparkles on any phone or computer.</p>
+      <h3>{{ t('home.step1Title') }}</h3>
+      <p>{{ t('home.step1') }}</p>
     </li>
     <li class="HomePage-step">
       <span class="HomePage-step-icon" aria-hidden="true">✍️</span>
-      <h3>Make it yours</h3>
-      <p>Write your message, choose a font and add photos, animated GIFs or short video clips.</p>
+      <h3>{{ t('home.step2Title') }}</h3>
+      <p>{{ t('home.step2') }}</p>
     </li>
     <li class="HomePage-step">
       <span class="HomePage-step-icon" aria-hidden="true">💌</span>
-      <h3>Send it</h3>
-      <p>Pay in pounds or euros. Send it now or schedule it, and see when each card is opened.</p>
+      <h3>{{ t('home.step3Title') }}</h3>
+      <p>{{ t('home.step3') }}</p>
     </li>
   </ol>
 </section>
@@ -68,8 +67,8 @@
 @if (featured().length) {
   <section class="HomePage-featured" aria-labelledby="featured-title">
     <div class="HomePage-featured-head">
-      <h2 id="featured-title">This season's favourites</h2>
-      <a routerLink="/cards">See all cards →</a>
+      <h2 id="featured-title">{{ t('home.favourites') }}</h2>
+      <a routerLink="/cards">{{ t('home.seeAll') }}</a>
     </div>
     <ul class="HomePage-grid">
       @for (template of featured(); track template.id) {
@@ -87,7 +86,29 @@
   </section>
 }
 
-<section class="HomePage-soon">
-  <h2>Coming soon</h2>
-  <p>Background music for your card, then your own voice message or song.</p>
-</section>
+@if (newYear().length) {
+  <section class="HomePage-soon" aria-labelledby="new-year-title">
+    <div class="HomePage-soon-text">
+      <h2 id="new-year-title">{{ t('home.newYearTitle') }}</h2>
+      <p>{{ t('home.newYear') }}</p>
+      <a
+        mat-flat-button
+        routerLink="/cards"
+        [queryParams]="{ occasion: 'NEW_YEAR' }"
+        class="HomePage-soon-cta"
+      >
+        {{ t('home.newYearCta') }}
+      </a>
+    </div>
+    <ul class="HomePage-soon-cards">
+      @for (template of newYear(); track template.id) {
+        <li>
+          <a [routerLink]="['/templates', template.id]">
+            <app-card-thumb [design]="template.config" [label]="template.name" />
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+</ng-container>

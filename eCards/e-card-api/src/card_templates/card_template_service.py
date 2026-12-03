@@ -24,6 +24,7 @@ from card_templates.schemas import (
     CardTemplateUpdateRequest,
     TemplatePrices,
 )
+from core.language import DEFAULT_LANGUAGE, Language
 from core.money import from_minor
 
 
@@ -33,12 +34,17 @@ class CardTemplateService:
     def __init__(self, repository: CardTemplateRepository) -> None:
         self.repository = repository
 
-    async def get_templates(self, category: Optional[TemplateCategory]) -> list[CardTemplateDTO]:
-        return [self.to_dto(model) for model in await self.repository.get_all(category)]
+    async def get_templates(
+        self,
+        category: Optional[TemplateCategory],
+        occasion: Optional[Occasion] = None,
+        language: Language = DEFAULT_LANGUAGE,
+    ) -> list[CardTemplateDTO]:
+        return [self.to_dto(model, language) for model in await self.repository.get_all(category, occasion)]
 
-    async def get_template(self, template_id: str) -> Optional[CardTemplateDTO]:
+    async def get_template(self, template_id: str, language: Language = DEFAULT_LANGUAGE) -> Optional[CardTemplateDTO]:
         model = await self.repository.get_by_id(template_id)
-        return self.to_dto(model) if model and model.is_published else None
+        return self.to_dto(model, language) if model and model.is_published else None
 
     async def get_all_for_admin(self) -> list[CardTemplateAdminDTO]:
         return [self.to_admin_dto(model) for model in await self.repository.get_all(include_unpublished=True)]
@@ -65,17 +71,17 @@ class CardTemplateService:
             LINK_CREATE_CARD: Link(href=f"{API_PREFIX}/cards", method="POST"),
         }
 
-    def to_dto(self, model: CardTemplateModel) -> CardTemplateDTO:
+    def to_dto(self, model: CardTemplateModel, language: Language = DEFAULT_LANGUAGE) -> CardTemplateDTO:
         return CardTemplateDTO(
             id=model.id,
             slug=model.slug,
-            name=model.name,
-            description=model.description,
+            name=model.text(language, "name"),
+            description=model.text(language, "description"),
             occasion=model.occasion,
             category=model.category,
             is_premium=model.is_premium,
             prices=TemplatePrices(gbp=from_minor(model.price_gbp_minor), eur=from_minor(model.price_eur_minor)),
-            config=model.config,
+            config=model.localized_config(language),
             links=self.build_links(model),
         )
 

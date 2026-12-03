@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import type { AppLanguage } from '../i18n/language.store';
 import { ApiClientService, ILink } from '@wiltech-labs/ngx-api-client';
 
 import { apiUrl } from './api-url';
@@ -15,6 +16,7 @@ import {
   Order,
   ReceivedCard,
   Reply,
+  Occasion,
   TemplateCategory,
 } from './models';
 
@@ -27,13 +29,23 @@ import {
 export class TemplatesApi {
   private readonly api = inject(ApiClientService);
 
-  list(category?: TemplateCategory | null): Promise<CardTemplate[]> {
-    const query = category ? `?category=${category}` : '';
-    return this.api.get('templates', apiUrl(`/api/templates${query}`));
+  /** Names, descriptions and default greetings come back in `language`. */
+  list(
+    category?: TemplateCategory | null,
+    occasion?: Occasion | null,
+    language?: AppLanguage,
+  ): Promise<CardTemplate[]> {
+    const query = new URLSearchParams();
+    if (category) query.set('category', category);
+    if (occasion) query.set('occasion', occasion);
+    if (language) query.set('language', language);
+    const suffix = query.size ? `?${query}` : '';
+    return this.api.get('templates', apiUrl(`/api/templates${suffix}`));
   }
 
-  get(id: string): Promise<CardTemplate> {
-    return this.api.get('template', apiUrl(`/api/templates/${encodeURIComponent(id)}`));
+  get(id: string, language?: AppLanguage): Promise<CardTemplate> {
+    const suffix = language ? `?language=${language}` : '';
+    return this.api.get('template', apiUrl(`/api/templates/${encodeURIComponent(id)}${suffix}`));
   }
 }
 
@@ -49,8 +61,12 @@ export class CardsApi {
     return this.api.get('card', apiUrl(`/api/cards/${encodeURIComponent(id)}`));
   }
 
-  create(templateId: string, link?: ILink): Promise<Card> {
-    return this.api.post('card', link ? apiUrl(link.href) : apiUrl('/api/cards'), { templateId });
+  /** A new draft whose greeting, message and emails are in `language`. */
+  create(templateId: string, language: AppLanguage, link?: ILink): Promise<Card> {
+    return this.api.post('card', link ? apiUrl(link.href) : apiUrl('/api/cards'), {
+      templateId,
+      language,
+    });
   }
 
   update(card: Card, changes: CardUpdate): Promise<Card> {

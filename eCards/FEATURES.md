@@ -161,6 +161,19 @@ and a rights confirmation. Uploads can be taken down by an admin like pictures.
 - Moderation, plus a confirmation from the user that they hold the rights to what they upload.
 - Choose music, voice, or both: voice plays over quieter music (ducking).
 
+## 7b. Happy New Year (built 2026-12-03)
+
+- Four New Year designs, each with its own animated artwork: Midnight Fireworks
+  (bursts over a city skyline), Champagne Toast (clinking flutes, rising bubbles),
+  Stroke of Midnight (a clock counting down, then confetti) and Party Balloons.
+- Auld Lang Syne added to the music box.
+- The gallery has a Christmas / New Year switch, and opens on New Year from
+  26 December to 10 January. The home page has a New Year section.
+- New Year cards default to arriving at 00:00 on 1 January, and their emails say
+  "sent you a New Year card 🎆".
+- Any card can use any of the 12 artworks; the designer lists the card's own
+  occasion first.
+
 ## 8. Phase 4 — Future ideas (backlog)
 
 - More occasions: birthdays, Valentine's Day, Mother's/Father's Day, weddings, new baby, Easter, Eid, Diwali, Hanukkah, Chinese New Year.

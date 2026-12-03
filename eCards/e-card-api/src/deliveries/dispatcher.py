@@ -101,12 +101,14 @@ class DeliveryDispatcher:
             recipient_email=delivery.recipient_email,
             sender_name=order.sender_name,
             sender_email=order.sender_email,
-            front_text=card.front_text or (template.name if template else "Merry Christmas"),
+            front_text=card.front_text or (template.text(card.language, "name") if template else "Season's Greetings"),
             personal_message=delivery.personal_message,
             template_config=template.config if template else {},
             front_image_url=front_image_url,
             view_url=f"{self.ui_base}/c/{delivery.view_token}",
             unsubscribe_url=f"{self.ui_base}/c/{delivery.view_token}?unsubscribe=1",
+            occasion=template.occasion.value if template else "CHRISTMAS",
+            language=card.language,
         )
 
 

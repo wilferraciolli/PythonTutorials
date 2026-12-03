@@ -78,14 +78,14 @@ class CardService:
         await self._check_daily_limit(owner_key)
 
         now = utc_now()
-        config = template.config
         model = await self.cards.create(CardModel(
             id=str(uuid4()),
             owner_key=owner_key,
             template_id=template.id,
-            title=request.title or template.name,
-            front_text=str(config.get("defaultFrontText", ""))[:MAX_FRONT_TEXT_LENGTH],
-            inside_message=str(config.get("defaultMessage", ""))[:MAX_INSIDE_MESSAGE_LENGTH],
+            title=request.title or template.text(request.language, "name"),
+            front_text=template.text(request.language, "defaultFrontText")[:MAX_FRONT_TEXT_LENGTH],
+            inside_message=template.text(request.language, "defaultMessage")[:MAX_INSIDE_MESSAGE_LENGTH],
+            language=request.language,
             signature="",
             font=self._template_font(template),
             effects=self._template_effects(template),
@@ -108,6 +108,8 @@ class CardService:
             kwargs["font"] = request.font
         if "front_art" in sent:
             kwargs["front_art"] = request.front_art
+        if request.language is not None:
+            kwargs["language"] = request.language
         if "music" in sent:
             kwargs["music"] = request.music
         if request.music_volume is not None:
@@ -240,7 +242,13 @@ class CardService:
                 music_volume=model.music_volume,
                 voice_media=self._media_ref(media.get(model.voice_media_id or "")),
                 status=model.status,
-                template=CardTemplateRef(id=template.id, slug=template.slug, name=template.name, config=template.config),
+                template=CardTemplateRef(
+                    id=template.id,
+                    slug=template.slug,
+                    name=template.text(model.language, "name"),
+                    config=template.localized_config(model.language),
+                ),
+                language=model.language,
                 created_date=model.created_date,
                 updated_date=model.updated_date,
                 links=self.build_links(model) if with_owner_links else {},

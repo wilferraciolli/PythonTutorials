@@ -19,7 +19,7 @@ def test_gallery_is_public_and_priced_in_both_currencies(client):
     response = client.get("/api/templates")
     assert response.status_code == 200
     templates = response.json()["_data"]["templates"]
-    assert len(templates) == 8
+    assert len(templates) == 12  # 8 Christmas + 4 New Year
     tree = next(t for t in templates if t["slug"] == "o-christmas-tree")
     assert tree["prices"] == {"gbp": 2.49, "eur": 2.99}
     assert tree["config"]["frontArt"] == "tree"

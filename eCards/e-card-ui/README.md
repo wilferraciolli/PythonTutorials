@@ -21,7 +21,7 @@ Start [`../e-card-api`](../e-card-api) first (port 8001).
 | Path | Who | Screen |
 |---|---|---|
 | `/` | anyone | Landing page with a live 3D card |
-| `/cards` | anyone | Gallery, filter by style |
+| `/cards` | anyone | Gallery: Christmas / New Year (`?occasion=NEW_YEAR`; New Year first from 26 Dec to 10 Jan), filter by style |
 | `/templates/:id` | anyone | 3D preview, "Personalise" starts a draft |
 | `/design/:cardId` | owner | Designer: greeting, message, signature, lettering, cover artwork, pictures/animations, music, voice message (record or upload), snow/sparkles, autosave |
 | `/send/:cardId` | owner | Recipients (with a note each), now or a date and time, GBP/EUR, pay |

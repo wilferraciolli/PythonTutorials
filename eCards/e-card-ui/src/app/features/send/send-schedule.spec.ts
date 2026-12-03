@@ -1,6 +1,7 @@
 import {
   EMAIL_PATTERN,
   defaultSendTime,
+  seasonalOccasion,
   localToUtcIso,
   toDateInput,
   toTimeInput,
@@ -17,6 +18,22 @@ describe('send schedule', () => {
     const sendAt = defaultSendTime(new Date(2026, 11, 25, 6, 30));
     expect(toDateInput(sendAt)).toBe('2026-12-26');
     expect(toTimeInput(sendAt)).toBe('09:00');
+  });
+
+  it('defaults New Year cards to midnight on 1 January', () => {
+    const sendAt = defaultSendTime(new Date(2026, 11, 3, 12, 0), 'NEW_YEAR');
+    expect(toDateInput(sendAt)).toBe('2027-01-01');
+    expect(toTimeInput(sendAt)).toBe('00:00');
+    // Already into January: tomorrow morning.
+    expect(toDateInput(defaultSendTime(new Date(2027, 0, 1, 9, 0), 'NEW_YEAR'))).toBe('2027-01-02');
+  });
+
+  it('shows New Year cards first between Boxing Day and 10 January', () => {
+    expect(seasonalOccasion(new Date(2026, 11, 3))).toBe('CHRISTMAS');
+    expect(seasonalOccasion(new Date(2026, 11, 25))).toBe('CHRISTMAS');
+    expect(seasonalOccasion(new Date(2026, 11, 26))).toBe('NEW_YEAR');
+    expect(seasonalOccasion(new Date(2027, 0, 10))).toBe('NEW_YEAR');
+    expect(seasonalOccasion(new Date(2027, 0, 11))).toBe('CHRISTMAS');
   });
 
   it('turns a local date and time into UTC', () => {

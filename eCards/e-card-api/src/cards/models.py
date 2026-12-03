@@ -5,6 +5,7 @@ from pydantic import BaseModel, field_validator
 from wiltech_labs_rest import UtcDateTime
 
 from card_templates.enums import FrontArt
+from core.language import DEFAULT_LANGUAGE, Language
 from cards.enums import CardFont, CardStatus, MusicTrack
 
 
@@ -30,6 +31,7 @@ class CardModel(BaseModel):
     music: Optional[MusicTrack] = None
     music_volume: int = 60
     voice_media_id: Optional[str] = None
+    language: Language = DEFAULT_LANGUAGE
     status: CardStatus
     created_date: UtcDateTime
     updated_date: UtcDateTime

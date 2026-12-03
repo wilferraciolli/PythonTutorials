@@ -1,4 +1,10 @@
 .GalleryPage {
+  &-occasions {
+    margin-bottom: 20px;
+    --mat-button-toggle-height: 44px;
+    font-size: 1.05rem;
+  }
+
   &-head {
     display: flex;
     align-items: flex-end;

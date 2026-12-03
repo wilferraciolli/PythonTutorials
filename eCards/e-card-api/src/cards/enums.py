@@ -14,6 +14,7 @@ class MusicTrack(str, Enum):
     WE_WISH_YOU = "we_wish_you"
     DECK_THE_HALLS = "deck_the_halls"
     JOY_TO_THE_WORLD = "joy_to_the_world"
+    AULD_LANG_SYNE = "auld_lang_syne"
 
 
 class CardFont(str, Enum):
