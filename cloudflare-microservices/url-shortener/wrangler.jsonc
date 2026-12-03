@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "url-shortener",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Create the database once with `npx wrangler d1 create url-shortener-db`
+	// and paste the database_id it prints here.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "url-shortener-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+	// Optional, e.g. for a custom domain:
+	// "vars": { "SHORT_URL_BASE": "https://go.example.com" }
+}

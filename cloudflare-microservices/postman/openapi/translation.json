@@ -1,0 +1,550 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Translation",
+    "description": "Text, batches and i18n JSON files translated with placeholders kept intact. Groq first, Workers AI as fallback; Workers AI m2m100 for literal translation.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/translations": {
+      "post": {
+        "tags": [
+          "translations"
+        ],
+        "summary": "Translate",
+        "description": "One string or a list, translated in order. Placeholders like {name} and %s are kept.",
+        "operationId": "translate_api_translations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TranslationDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/translations/i18n": {
+      "post": {
+        "tags": [
+          "translations"
+        ],
+        "summary": "Translate I18N",
+        "description": "A whole i18n JSON file (nested objects of strings), returned with the same structure.",
+        "operationId": "translate_i18n_api_translations_i18n_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/I18nRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_I18nDTO_NoMetadata_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiResponse_I18nDTO_NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/I18nDTO"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[I18nDTO, NoMetadata]"
+      },
+      "ApiResponse_TranslationDTO_NoMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TranslationDTO"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/NoMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[TranslationDTO, NoMetadata]"
+      },
+      "EngineName": {
+        "type": "string",
+        "enum": [
+          "LLM",
+          "M2M100"
+        ],
+        "title": "EngineName"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "I18nDTO": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineName"
+          },
+          "messages": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Messages",
+            "description": "Same structure, values translated"
+          },
+          "strings": {
+            "type": "integer",
+            "title": "Strings"
+          },
+          "cached": {
+            "type": "integer",
+            "title": "Cached"
+          },
+          "broken_placeholders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Broken Placeholders",
+            "description": "Keys whose placeholders didn't survive; review them"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "engine",
+          "messages",
+          "strings",
+          "cached",
+          "broken_placeholders"
+        ],
+        "title": "I18nDTO"
+      },
+      "I18nRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^(auto|[a-z]{2,3}(-[A-Z]{2})?)$",
+            "title": "Source",
+            "description": "ISO 639-1, or auto",
+            "default": "auto"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "title": "Target",
+            "description": "ISO 639-1, e.g. pt or pt-BR"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineName",
+            "default": "LLM"
+          },
+          "glossary": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 50,
+            "title": "Glossary",
+            "description": "Terms that must be translated a fixed way, or kept: {\"Workers\": \"Workers\"}"
+          },
+          "messages": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Messages",
+            "description": "An i18n file: nested objects of strings, e.g. ngx-translate/i18next JSON"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "messages"
+        ],
+        "title": "I18nRequest"
+      },
+      "Link": {
+        "properties": {
+          "href": {
+            "type": "string",
+            "title": "Href"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "GET"
+          }
+        },
+        "type": "object",
+        "required": [
+          "href"
+        ],
+        "title": "Link",
+        "description": "A single navigation link describing a related action on a resource."
+      },
+      "Message": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "Message",
+        "description": "One entry in `_messages`: something useful to tell the client or user."
+      },
+      "MessageType": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "ERROR",
+          "SUCCESS"
+        ],
+        "title": "MessageType"
+      },
+      "NoMetadata": {
+        "properties": {},
+        "type": "object",
+        "title": "NoMetadata",
+        "description": "`_metadata` for a response whose fields have no client rules: `{}`."
+      },
+      "TranslatedItemDTO": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "translated": {
+            "type": "string",
+            "title": "Translated"
+          },
+          "placeholders_ok": {
+            "type": "boolean",
+            "title": "Placeholders Ok"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "translated",
+          "placeholders_ok",
+          "cached"
+        ],
+        "title": "TranslatedItemDTO"
+      },
+      "TranslationDTO": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "The language given, or the one detected"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineName"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TranslatedItemDTO"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "engine",
+          "items"
+        ],
+        "title": "TranslationDTO"
+      },
+      "TranslationRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^(auto|[a-z]{2,3}(-[A-Z]{2})?)$",
+            "title": "Source",
+            "description": "ISO 639-1, or auto",
+            "default": "auto"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "title": "Target",
+            "description": "ISO 639-1, e.g. pt or pt-BR"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineName",
+            "default": "LLM"
+          },
+          "glossary": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 50,
+            "title": "Glossary",
+            "description": "Terms that must be translated a fixed way, or kept: {\"Workers\": \"Workers\"}"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Text",
+            "description": "One string or a list of strings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "text"
+        ],
+        "title": "TranslationRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    }
+  }
+}

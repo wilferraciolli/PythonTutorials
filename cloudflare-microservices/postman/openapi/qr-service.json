@@ -1,0 +1,1373 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "QR Service",
+    "description": "QR codes (text, Wi-Fi, vCard) and barcodes (EAN, UPC, Code 128, ...) as SVG or PNG.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qr-codes": {
+      "get": {
+        "tags": [
+          "qr codes"
+        ],
+        "summary": "Get Qr Code",
+        "description": "A QR code for any text or URL.",
+        "operationId": "get_qr_code_api_qr_codes_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QrImageFormat",
+              "default": "svg"
+            }
+          },
+          {
+            "name": "scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Pixels per module",
+              "default": 10,
+              "title": "Scale"
+            },
+            "description": "Pixels per module"
+          },
+          {
+            "name": "border",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 0,
+              "description": "Quiet zone, in modules",
+              "default": 4,
+              "title": "Border"
+            },
+            "description": "Quiet zone, in modules"
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ErrorCorrection",
+              "default": "M"
+            }
+          },
+          {
+            "name": "dark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "000000",
+              "title": "Dark"
+            }
+          },
+          {
+            "name": "light",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "ffffff",
+              "title": "Light"
+            }
+          },
+          {
+            "name": "transparent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Leave the background transparent (ignores `light`)",
+              "default": false,
+              "title": "Transparent"
+            },
+            "description": "Leave the background transparent (ignores `light`)"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Send as an attachment instead of inline",
+              "default": false,
+              "title": "Download"
+            },
+            "description": "Send as an attachment instead of inline"
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2953,
+              "title": "Data"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The QR code image",
+            "content": {
+              "image/svg+xml": {},
+              "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qr-codes/template": {
+      "get": {
+        "tags": [
+          "qr codes"
+        ],
+        "summary": "Get Qr Code Template",
+        "description": "Defaults, allowed values and limits for building a QR code form.",
+        "operationId": "get_qr_code_template_api_qr_codes_template_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QrCodeRequest_QrCodeTemplateMetadata_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qr-codes/wifi": {
+      "get": {
+        "tags": [
+          "qr codes"
+        ],
+        "summary": "Get Wifi Qr Code",
+        "description": "A QR code that joins a Wi-Fi network when scanned.",
+        "operationId": "get_wifi_qr_code_api_qr_codes_wifi_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QrImageFormat",
+              "default": "svg"
+            }
+          },
+          {
+            "name": "scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Pixels per module",
+              "default": 10,
+              "title": "Scale"
+            },
+            "description": "Pixels per module"
+          },
+          {
+            "name": "border",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 0,
+              "description": "Quiet zone, in modules",
+              "default": 4,
+              "title": "Border"
+            },
+            "description": "Quiet zone, in modules"
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ErrorCorrection",
+              "default": "M"
+            }
+          },
+          {
+            "name": "dark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "000000",
+              "title": "Dark"
+            }
+          },
+          {
+            "name": "light",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "ffffff",
+              "title": "Light"
+            }
+          },
+          {
+            "name": "transparent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Leave the background transparent (ignores `light`)",
+              "default": false,
+              "title": "Transparent"
+            },
+            "description": "Leave the background transparent (ignores `light`)"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Send as an attachment instead of inline",
+              "default": false,
+              "title": "Download"
+            },
+            "description": "Send as an attachment instead of inline"
+          },
+          {
+            "name": "ssid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "title": "Ssid"
+            }
+          },
+          {
+            "name": "password",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Password"
+            }
+          },
+          {
+            "name": "security",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WifiSecurity",
+              "default": "WPA"
+            }
+          },
+          {
+            "name": "hidden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Hidden"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The QR code image",
+            "content": {
+              "image/svg+xml": {},
+              "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qr-codes/vcard": {
+      "get": {
+        "tags": [
+          "qr codes"
+        ],
+        "summary": "Get Vcard Qr Code",
+        "description": "A QR code that saves a contact (vCard) when scanned.",
+        "operationId": "get_vcard_qr_code_api_qr_codes_vcard_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QrImageFormat",
+              "default": "svg"
+            }
+          },
+          {
+            "name": "scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Pixels per module",
+              "default": 10,
+              "title": "Scale"
+            },
+            "description": "Pixels per module"
+          },
+          {
+            "name": "border",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 0,
+              "description": "Quiet zone, in modules",
+              "default": 4,
+              "title": "Border"
+            },
+            "description": "Quiet zone, in modules"
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ErrorCorrection",
+              "default": "M"
+            }
+          },
+          {
+            "name": "dark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "000000",
+              "title": "Dark"
+            }
+          },
+          {
+            "name": "light",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "ffffff",
+              "title": "Light"
+            }
+          },
+          {
+            "name": "transparent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Leave the background transparent (ignores `light`)",
+              "default": false,
+              "title": "Transparent"
+            },
+            "description": "Leave the background transparent (ignores `light`)"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Send as an attachment instead of inline",
+              "default": false,
+              "title": "Download"
+            },
+            "description": "Send as an attachment instead of inline"
+          },
+          {
+            "name": "first_name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "First Name"
+            }
+          },
+          {
+            "name": "last_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last Name"
+            }
+          },
+          {
+            "name": "display_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Display Name"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Email"
+            }
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Phone"
+            }
+          },
+          {
+            "name": "org",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Url"
+            }
+          },
+          {
+            "name": "street",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Street"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "name": "zipcode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zipcode"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Country"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The QR code image",
+            "content": {
+              "image/svg+xml": {},
+              "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barcodes": {
+      "get": {
+        "tags": [
+          "barcodes"
+        ],
+        "summary": "Get Barcode",
+        "description": "A 1D barcode (EAN, UPC, Code 128, ...) as SVG.",
+        "operationId": "get_barcode_api_barcodes_get",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "title": "Data"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/BarcodeType",
+              "default": "code128"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 5,
+              "description": "Bar height in mm",
+              "default": 15,
+              "title": "Height"
+            },
+            "description": "Bar height in mm"
+          },
+          {
+            "name": "show_text",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Print the value under the bars",
+              "default": true,
+              "title": "Show Text"
+            },
+            "description": "Print the value under the bars"
+          },
+          {
+            "name": "dark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "000000",
+              "title": "Dark"
+            }
+          },
+          {
+            "name": "light",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "examples": [
+                "000000"
+              ],
+              "default": "ffffff",
+              "title": "Light"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Send as an attachment instead of inline",
+              "default": false,
+              "title": "Download"
+            },
+            "description": "Send as an attachment instead of inline"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The barcode image",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/barcodes/template": {
+      "get": {
+        "tags": [
+          "barcodes"
+        ],
+        "summary": "Get Barcode Template",
+        "description": "Defaults, allowed types and limits for building a barcode form.",
+        "operationId": "get_barcode_template_api_barcodes_template_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BarcodeRequest_BarcodeTemplateMetadata_"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiResponse_BarcodeRequest_BarcodeTemplateMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BarcodeRequest"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/BarcodeTemplateMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[BarcodeRequest, BarcodeTemplateMetadata]"
+      },
+      "ApiResponse_QrCodeRequest_QrCodeTemplateMetadata_": {
+        "properties": {
+          "_data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/QrCodeRequest"
+            },
+            "type": "object",
+            "title": "Data"
+          },
+          "_metadata": {
+            "$ref": "#/components/schemas/QrCodeTemplateMetadata"
+          },
+          "_metaLinks": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "object",
+            "title": "Metalinks"
+          },
+          "_messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_data",
+          "_metadata"
+        ],
+        "title": "ApiResponse[QrCodeRequest, QrCodeTemplateMetadata]"
+      },
+      "BarcodeRequest": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Data"
+          },
+          "type": {
+            "$ref": "#/components/schemas/BarcodeType",
+            "default": "code128"
+          },
+          "height": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 5.0,
+            "title": "Height",
+            "description": "Bar height in mm",
+            "default": 15
+          },
+          "show_text": {
+            "type": "boolean",
+            "title": "Show Text",
+            "description": "Print the value under the bars",
+            "default": true
+          },
+          "dark": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{6}$",
+            "title": "Dark",
+            "default": "000000",
+            "examples": [
+              "000000"
+            ]
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{6}$",
+            "title": "Light",
+            "default": "ffffff",
+            "examples": [
+              "000000"
+            ]
+          },
+          "download": {
+            "type": "boolean",
+            "title": "Download",
+            "description": "Send as an attachment instead of inline",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BarcodeRequest",
+        "description": "`GET /barcodes`. The output is always SVG (PNG would need Pillow, which is too heavy for a Worker)."
+      },
+      "BarcodeTemplateMetadata": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          },
+          "height": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "type",
+          "height"
+        ],
+        "title": "BarcodeTemplateMetadata"
+      },
+      "BarcodeType": {
+        "type": "string",
+        "enum": [
+          "code128",
+          "code39",
+          "ean13",
+          "ean8",
+          "ean14",
+          "upca",
+          "isbn13",
+          "isbn10",
+          "issn",
+          "itf",
+          "codabar",
+          "gs1_128"
+        ],
+        "title": "BarcodeType",
+        "description": "The symbologies offered, named as python-barcode names them. Lowercase so\nthey read naturally in a URL (`type=ean13`)."
+      },
+      "EmbeddedRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "value"
+        ],
+        "title": "EmbeddedRef",
+        "description": "An embedded reference to another resource — `id` plus its display\n`value` — so a client can render a human-readable name without a\nsecond round trip to look it up. Same `id`/`value` shape the API\nalready uses for metadata option lists."
+      },
+      "ErrorCorrection": {
+        "type": "string",
+        "enum": [
+          "L",
+          "M",
+          "Q",
+          "H"
+        ],
+        "title": "ErrorCorrection",
+        "description": "How much of the code can be damaged or covered and still scan:\nL ~7%, M ~15%, Q ~25%, H ~30%. Higher levels make a denser code."
+      },
+      "FieldMetadata": {
+        "properties": {
+          "readOnly": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readonly"
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "mandatory": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mandatory"
+          },
+          "maxLength": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxlength"
+          },
+          "maxItems": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxitems"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default"
+          },
+          "values": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EmbeddedRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "title": "FieldMetadata",
+        "description": "Describes how a client should treat one field of a resource: whether it\nis read-only, hidden or mandatory, the allowed `values` for a choice\nfield, and size limits (`maxLength` for text, `maxItems` for lists,\n`min`/`max`/`default` for numbers). Unset flags are omitted from the\nresponse."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Link": {
+        "properties": {
+          "href": {
+            "type": "string",
+            "title": "Href"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "GET"
+          }
+        },
+        "type": "object",
+        "required": [
+          "href"
+        ],
+        "title": "Link",
+        "description": "A single navigation link describing a related action on a resource."
+      },
+      "Message": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "Message",
+        "description": "One entry in `_messages`: something useful to tell the client or user."
+      },
+      "MessageType": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "ERROR",
+          "SUCCESS"
+        ],
+        "title": "MessageType"
+      },
+      "QrCodeRequest": {
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/QrImageFormat",
+            "default": "svg"
+          },
+          "scale": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Scale",
+            "description": "Pixels per module",
+            "default": 10
+          },
+          "border": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Border",
+            "description": "Quiet zone, in modules",
+            "default": 4
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorCorrection",
+            "default": "M"
+          },
+          "dark": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{6}$",
+            "title": "Dark",
+            "default": "000000",
+            "examples": [
+              "000000"
+            ]
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{6}$",
+            "title": "Light",
+            "default": "ffffff",
+            "examples": [
+              "000000"
+            ]
+          },
+          "transparent": {
+            "type": "boolean",
+            "title": "Transparent",
+            "description": "Leave the background transparent (ignores `light`)",
+            "default": false
+          },
+          "download": {
+            "type": "boolean",
+            "title": "Download",
+            "description": "Send as an attachment instead of inline",
+            "default": false
+          },
+          "data": {
+            "type": "string",
+            "maxLength": 2953,
+            "minLength": 1,
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "QrCodeRequest",
+        "description": "`GET /qr-codes`: any text or URL."
+      },
+      "QrCodeTemplateMetadata": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          },
+          "format": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          },
+          "border": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          },
+          "error": {
+            "$ref": "#/components/schemas/FieldMetadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "format",
+          "scale",
+          "border",
+          "error"
+        ],
+        "title": "QrCodeTemplateMetadata"
+      },
+      "QrImageFormat": {
+        "type": "string",
+        "enum": [
+          "svg",
+          "png"
+        ],
+        "title": "QrImageFormat",
+        "description": "Output format. Lowercase so it reads naturally in a URL (`format=svg`)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WifiSecurity": {
+        "type": "string",
+        "enum": [
+          "WPA",
+          "WEP",
+          "NONE"
+        ],
+        "title": "WifiSecurity"
+      }
+    }
+  }
+}

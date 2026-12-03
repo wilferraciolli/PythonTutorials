@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "notification-hub",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"NTFY_URL": "https://ntfy.sh",
+		"EMAIL_MODE": "log"
+	},
+	// Every channel setting below is a secret (it lets anyone post to your channel):
+	//   npx wrangler secret put TELEGRAM_BOT_TOKEN
+	//   npx wrangler secret put TELEGRAM_CHAT_ID
+	//   npx wrangler secret put DISCORD_WEBHOOK_URL
+	//   npx wrangler secret put SLACK_WEBHOOK_URL
+	//   npx wrangler secret put NTFY_TOPIC
+	//   npx wrangler secret put EMAIL_TO / RESEND_API_KEY / EMAIL_FROM (and set EMAIL_MODE to "resend")
+	// Create once with `npx wrangler d1 create notification-hub-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "notification-hub-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

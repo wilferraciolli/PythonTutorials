@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "webhook-inbox",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Every minute: entry.py's scheduled() retries relays that are due.
+	"triggers": { "crons": ["* * * * *"] },
+	"vars": {
+		"PUBLIC_BASE_URL": "https://webhook-inbox.<your-subdomain>.workers.dev"
+	},
+	// Create once with `npx wrangler d1 create webhook-inbox-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "webhook-inbox-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

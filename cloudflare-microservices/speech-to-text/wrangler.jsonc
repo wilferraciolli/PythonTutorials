@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "speech-to-text",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Secret, never here: npx wrangler secret put GROQ_API_KEY
+	// Workers AI Whisper fallback: no key needed, it uses this binding.
+	"ai": { "binding": "AI" },
+	// Create once with `npx wrangler d1 create speech-to-text-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "speech-to-text-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

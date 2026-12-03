@@ -1,0 +1,28 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "text-to-speech",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"PUBLIC_BASE_URL": "https://text-to-speech.<your-subdomain>.workers.dev",
+		"TTS_PROVIDERS": "CLOUDFLARE,OPENAI"
+	},
+	// Optional home-server engine, as secrets:
+	//   npx wrangler secret put TTS_OPENAI_BASE_URL
+	//   npx wrangler secret put TTS_OPENAI_API_KEY
+	// Aura through this binding: no token needed.
+	"ai": { "binding": "AI" },
+	// Create once with `npx wrangler r2 bucket create text-to-speech`.
+	"r2_buckets": [
+		{ "binding": "FILES", "bucket_name": "text-to-speech" }
+	],
+	// Create once with `npx wrangler d1 create text-to-speech-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "text-to-speech-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}

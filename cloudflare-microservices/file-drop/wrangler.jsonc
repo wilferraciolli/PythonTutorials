@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "file-drop",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	// Hourly: entry.py's scheduled() deletes expired and used-up drops.
+	"triggers": { "crons": ["0 * * * *"] },
+	"vars": {
+		"PUBLIC_BASE_URL": "https://file-drop.<your-subdomain>.workers.dev"
+	},
+	// Create once with `npx wrangler r2 bucket create file-drop`.
+	"r2_buckets": [
+		{ "binding": "FILES", "bucket_name": "file-drop" }
+	],
+	// Create once with `npx wrangler d1 create file-drop-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "file-drop-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}
