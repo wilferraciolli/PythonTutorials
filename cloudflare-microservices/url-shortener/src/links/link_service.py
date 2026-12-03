@@ -21,6 +21,7 @@ from links.constants import (
     LINK_LINK_STATS,
     LINK_LINK_TEMPLATE,
     LINK_NEXT_PAGE,
+    LINK_QR_CODE,
     LINK_SELF,
     LINK_SHORT_URL,
     LINK_STATS_DATA_NAME,
@@ -34,6 +35,7 @@ from links.constants import (
 from links.exceptions import CodeTakenError, LinkExpiredError
 from links.link_repository import LinkRepository
 from links.models import ClickModel, LinkModel
+from links.qr_codes import QrFormat, QrImage, render_qr
 from links.schemas import (
     ClickCountDTO,
     DailyClicksDTO,
@@ -132,6 +134,17 @@ class LinkService:
         await self.clicks.record(click)
         return link.url
 
+    # --- QR code -------------------------------------------------------------
+
+    async def qr_code(self, link_id: str, caller: ServiceCaller, image_format: QrFormat, scale: int,
+                      border: int) -> QrImage:
+        """
+        A QR code that opens the short URL, not the destination, so every scan
+        goes through the redirect and is counted in the stats.
+        """
+        link = await self._get_owned(link_id, caller)
+        return render_qr(f"{self.short_url_base}/{link.code}", image_format, scale, border, f"qr-{link.code}")
+
     # --- Stats ---------------------------------------------------------------
 
     async def stats(self, link_id: str, caller: ServiceCaller, days: int) -> LinkStatsDTO:
@@ -223,6 +236,7 @@ class LinkService:
             LINK_UPDATE_LINK: Link(href=url, method="PUT"),
             LINK_DELETE_LINK: Link(href=url, method="DELETE"),
             LINK_LINK_STATS: Link(href=f"{url}/stats", method="GET"),
+            LINK_QR_CODE: Link(href=f"{url}/qr-code", method="GET"),
         }
 
     @staticmethod

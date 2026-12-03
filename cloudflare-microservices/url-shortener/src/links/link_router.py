@@ -6,6 +6,7 @@ from links.click_repository import ClickRepository
 from links.constants import PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX, SCOPE_READ, SCOPE_WRITE, STATS_DAYS_DEFAULT, STATS_DAYS_MAX
 from links.link_repository import LinkRepository
 from links.link_service import LinkService
+from links.qr_codes import QR_BORDER_DEFAULT, QR_BORDER_MAX, QR_SCALE_DEFAULT, QR_SCALE_MAX, QrFormat, qr_response
 from links.schemas import (
     LinkCreateRequest,
     LinkListResponse,
@@ -82,6 +83,24 @@ async def delete_link(
 ) -> Response:
     await service.delete(link_id, caller)
     return Response(status_code=204)
+
+
+@router.get(
+    "/{link_id}/qr-code",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}, "image/svg+xml": {}}, "description": "The QR code image"}},
+)
+async def get_link_qr_code(
+        link_id: str,
+        format: QrFormat = Query(QrFormat.PNG, description="png or svg"),
+        scale: int = Query(QR_SCALE_DEFAULT, ge=1, le=QR_SCALE_MAX, description="Pixels per module"),
+        border: int = Query(QR_BORDER_DEFAULT, ge=0, le=QR_BORDER_MAX, description="Quiet zone, in modules"),
+        download: bool = Query(False, description="Save as a file instead of showing inline"),
+        caller: ServiceCaller = Depends(require_api_key(SCOPE_READ)),
+        service: LinkService = Depends(get_link_service),
+) -> Response:
+    """A QR code that opens the short URL, so scans are counted in the link's stats."""
+    return qr_response(await service.qr_code(link_id, caller, format, scale, border), download)
 
 
 @router.get("/{link_id}/stats")

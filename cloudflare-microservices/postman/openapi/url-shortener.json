@@ -296,6 +296,102 @@
         }
       }
     },
+    "/api/links/{link_id}/qr-code": {
+      "get": {
+        "tags": [
+          "links"
+        ],
+        "summary": "Get Link Qr Code",
+        "description": "A QR code that opens the short URL, so scans are counted in the link's stats.",
+        "operationId": "get_link_qr_code_api_links__link_id__qr_code_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Link Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QrFormat",
+              "description": "png or svg",
+              "default": "png"
+            },
+            "description": "png or svg"
+          },
+          {
+            "name": "scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 40,
+              "minimum": 1,
+              "description": "Pixels per module",
+              "default": 10,
+              "title": "Scale"
+            },
+            "description": "Pixels per module"
+          },
+          {
+            "name": "border",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 0,
+              "description": "Quiet zone, in modules",
+              "default": 4,
+              "title": "Border"
+            },
+            "description": "Quiet zone, in modules"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Save as a file instead of showing inline",
+              "default": false,
+              "title": "Download"
+            },
+            "description": "Save as a file instead of showing inline"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The QR code image",
+            "content": {
+              "image/png": {},
+              "image/svg+xml": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/links/{link_id}/stats": {
       "get": {
         "tags": [
@@ -1076,6 +1172,14 @@
         "type": "object",
         "title": "NoMetadata",
         "description": "`_metadata` for a response whose fields have no client rules: `{}`."
+      },
+      "QrFormat": {
+        "type": "string",
+        "enum": [
+          "png",
+          "svg"
+        ],
+        "title": "QrFormat"
       },
       "ValidationError": {
         "properties": {

@@ -41,6 +41,10 @@ generated from their OpenAPI specs, with tests and request chaining.
 | 18 | HTML/URL → PDF & Screenshot (#5) | [`html-to-pdf/`](html-to-pdf/) | ✅ Built and tested locally (Browser Rendering or Gotenberg) |
 | 19 | Image Toolkit (#6) | [`image-toolkit/`](image-toolkit/) | ✅ Built and tested locally (Images binding or imgproxy) |
 
-"Tested locally" means the tests pass and the app works under uvicorn. Each
-service still needs a run under `pywrangler dev` (needs uv ≥ 0.13.4) and a
-deploy to Cloudflare.
+"Tested locally" means the tests pass and the app works under uvicorn. On
+2026-12-03 every service also started under `pywrangler dev` (the real
+`workerd` runtime with Pyodide) and returned 200 on `/api/health`. The eight
+services with an `ai` binding need `wrangler login` first, because local dev
+calls Workers AI on Cloudflare. None is deployed yet.
+
+[`REPORT.md`](REPORT.md) is a one-page overview of all 19 services.

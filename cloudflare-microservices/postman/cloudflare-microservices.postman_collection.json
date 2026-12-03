@@ -5268,6 +5268,82 @@
           ]
         },
         {
+          "name": "GET /api/links/{link_id}/qr-code",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{url_shortener_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{url_shortener_url}}/api/links/{{link_id}}/qr-code",
+              "host": [
+                "{{url_shortener_url}}"
+              ],
+              "path": [
+                "api",
+                "links",
+                "{{link_id}}",
+                "qr-code"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "png",
+                  "disabled": true
+                },
+                {
+                  "key": "scale",
+                  "value": "10",
+                  "disabled": true
+                },
+                {
+                  "key": "border",
+                  "value": "4",
+                  "disabled": true
+                },
+                {
+                  "key": "download",
+                  "value": "false",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "A QR code that opens the short URL, so scans are counted in the link's stats."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "const type = pm.response.headers.get('Content-Type') || '';",
+                  "const path = pm.request.url.getPath();",
+                  "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
+                  "    && path.startsWith('/api/') && !path.startsWith('/api/health')) {",
+                  "  pm.test('standard envelope', () => {",
+                  "    const body = pm.response.json();",
+                  "    ['_data', '_metadata', '_metaLinks', '_messages'].forEach(k => pm.expect(body).to.have.property(k));",
+                  "  });",
+                  "  // Chain requests: remember e.g. _data.link.id as link_id for the next requests in the folder.",
+                  "  const data = pm.response.json()._data || {};",
+                  "  Object.keys(data).forEach(name => {",
+                  "    const value = data[name];",
+                  "    if (value && !Array.isArray(value) && value.id) {",
+                  "      const key = name.replace(/[A-Z]/g, c => '_' + c.toLowerCase()) + '_id';",
+                  "      pm.collectionVariables.set(key, value.id);",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /api/links/{link_id}/stats",
           "request": {
             "method": "GET",

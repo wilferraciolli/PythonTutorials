@@ -198,3 +198,59 @@ def test_stats(client, key):
     assert {"value": "direct", "clicks": 3} in stats["referrers"]
     devices = {entry["value"]: entry["clicks"] for entry in stats["devices"]}
     assert devices == {"DESKTOP": 2, "TABLET": 1, "BOT": 1}
+
+
+# --- QR code ------------------------------------------------------------------
+
+def _decode_png_size(content: bytes) -> tuple[int, int]:
+    assert content[:8] == b"\x89PNG\r\n\x1a\n"
+    return int.from_bytes(content[16:20], "big"), int.from_bytes(content[20:24], "big")
+
+
+def test_qr_code_png_by_default(client, key):
+    link = create(client, key, code="scan-me").json()["_data"]["link"]
+    assert link["links"]["qrCode"]["href"] == f"/api/links/{link['id']}/qr-code"
+
+    response = client.get(link["links"]["qrCode"]["href"], headers=key)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert response.headers["cache-control"] == "private, max-age=86400"
+    assert response.headers["content-disposition"] == 'inline; filename="qr-scan-me.png"'
+    width, height = _decode_png_size(response.content)
+    assert width == height and width > 0
+
+
+def test_qr_code_encodes_the_short_url(client, key, monkeypatch):
+    import segno
+    encoded = []
+    real_make = segno.make
+    monkeypatch.setattr(segno, "make", lambda text, **kwargs: encoded.append(text) or real_make(text, **kwargs))
+    link = create(client, key, code="encoded").json()["_data"]["link"]
+    assert client.get(f"/api/links/{link['id']}/qr-code", headers=key).status_code == 200
+    # The short URL, not the destination, so scans are counted.
+    assert encoded == ["http://testserver/encoded"]
+
+
+def test_qr_code_svg_scale_and_download(client, key):
+    link = create(client, key, code="svg-one").json()["_data"]["link"]
+    small = client.get(f"/api/links/{link['id']}/qr-code", params={"scale": 2}, headers=key)
+    big = client.get(f"/api/links/{link['id']}/qr-code", params={"scale": 8}, headers=key)
+    assert _decode_png_size(big.content)[0] == 4 * _decode_png_size(small.content)[0]
+
+    svg = client.get(f"/api/links/{link['id']}/qr-code", params={"format": "svg", "download": True}, headers=key)
+    assert svg.headers["content-type"] == "image/svg+xml"
+    assert svg.headers["content-disposition"] == 'attachment; filename="qr-svg-one.svg"'
+    assert svg.text.startswith("<svg")
+
+
+@pytest.mark.parametrize("params", [{"format": "gif"}, {"scale": 0}, {"scale": 41}, {"border": -1}])
+def test_qr_code_rejects_bad_options(client, key, params):
+    link = create(client, key).json()["_data"]["link"]
+    assert client.get(f"/api/links/{link['id']}/qr-code", params=params, headers=key).status_code == 422
+
+
+def test_qr_code_is_per_key(client, key, other_key, read_only_key):
+    link = create(client, key).json()["_data"]["link"]
+    assert client.get(f"/api/links/{link['id']}/qr-code").status_code == 401
+    assert client.get(f"/api/links/{link['id']}/qr-code", headers=other_key).status_code == 404
+    assert client.get("/api/links/nope/qr-code", headers=key).status_code == 404

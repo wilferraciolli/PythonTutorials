@@ -21,6 +21,13 @@ for clicks per day, top countries, referring sites and device types.
 | PUT | `/api/links/{id}` | `links:write` | changes the destination, title, expiry (the code never changes) |
 | DELETE | `/api/links/{id}` | `links:write` | `204`, and the link and its clicks are deleted |
 | GET | `/api/links/{id}/stats?days=30` | `links:read` | clicks per day (zeros included) and top 10 countries, referrers, devices |
+| GET | `/api/links/{id}/qr-code?format=png&scale=10&border=4&download=false` | `links:read` | a QR code image (PNG or SVG) of the short URL |
+
+The QR code encodes the short URL, not the destination, so every scan goes
+through the redirect and shows up in the link's stats. It uses error correction
+M and `segno` (pure Python, so it runs on Workers). Each link's `links.qrCode`
+points at it. For a QR code of any text without an API key, use
+[`qr-service`](../qr-service/).
 
 Auth is an `X-Api-Key` header (`require_api_key` from `wiltech-labs-auth`).
 Every key sees only the links it created. Another key's link answers `404`,
