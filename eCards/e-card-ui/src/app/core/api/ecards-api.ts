@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import type { AppLanguage } from '../i18n/language.store';
 import { ApiClientService, ILink } from '@wiltech-labs/ngx-api-client';
+import { AppLanguage, LanguageStore } from '../i18n/language.store';
 
 import { apiUrl } from './api-url';
 import {
@@ -52,6 +52,7 @@ export class TemplatesApi {
 @Injectable({ providedIn: 'root' })
 export class CardsApi {
   private readonly api = inject(ApiClientService);
+  private readonly language = inject(LanguageStore);
 
   list(): Promise<Card[]> {
     return this.api.get('cards', apiUrl('/api/cards'));
@@ -88,7 +89,7 @@ export class CardsApi {
   private require(card: Card, name: string): string {
     const link = card.links[name];
     if (!link) {
-      throw new Error('This card can no longer be changed.');
+      throw new Error(this.language.t('common.cardLocked'));
     }
     return apiUrl(link.href);
   }

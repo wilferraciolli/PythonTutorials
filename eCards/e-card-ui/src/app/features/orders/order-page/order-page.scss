@@ -32,7 +32,7 @@
 
   &-facts {
     display: grid;
-    grid-template-columns: 120px 1fr;
+    grid-template-columns: 120px minmax(0, 1fr);
     gap: 8px 16px;
     margin: 0 0 24px;
 
@@ -61,7 +61,7 @@
 
   &-recipient {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 12px;
     padding: 12px 0;
     border-bottom: 1px dashed var(--ec-line);

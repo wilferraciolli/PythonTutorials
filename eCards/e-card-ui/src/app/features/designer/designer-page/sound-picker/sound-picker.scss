@@ -4,6 +4,7 @@
 
   &-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     gap: 10px;
   }
@@ -11,7 +12,8 @@
   &-field {
     display: grid;
     gap: 4px;
-    flex: 1;
+    flex: 1 1 200px;
+    min-width: 0;
   }
 
   &-label {
@@ -20,6 +22,9 @@
   }
 
   &-select {
+    // A native list is as wide as its longest song name; fit the space instead.
+    width: 100%;
+    min-width: 0;
     height: 44px;
     padding: 0 12px;
     border: 1px solid #b9ada1;

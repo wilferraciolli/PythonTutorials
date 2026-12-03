@@ -43,6 +43,13 @@ from the browser, remembers the header choice, and formats dates;
 `CurrencyStore` formats prices in it. A card's own `language` drives what is
 painted on it and the recipient's page (`/c/:token` switches to it, then back).
 
+## Speak to type
+
+`shared/dictation`: `DictationStore` wraps the browser's `SpeechRecognition`
+(one field at a time, in the card's language) and `mergeDictation` decides
+whether a phrase replaces the text or is added to it. The designer shows a
+microphone in each text box only where the browser supports it.
+
 ## How the 3D card works
 
 - `shared/card3d/card-art.ts` paints the four faces (front, inside left, inside

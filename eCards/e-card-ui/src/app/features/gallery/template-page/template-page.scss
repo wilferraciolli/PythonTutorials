@@ -8,7 +8,7 @@
 
   &-layout {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 36px;
     align-items: start;
   }
@@ -89,7 +89,7 @@
 @media (max-width: 860px) {
   .TemplatePage {
     &-layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     &-stage {

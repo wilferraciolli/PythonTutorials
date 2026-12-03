@@ -29,6 +29,8 @@ export const enGB = {
     genericError: 'Something went wrong. Please try again.',
     offline: "Can't reach the eCards service. Check your connection and try again.",
     fileTooBig: 'That file is over 8 MB. Try a smaller picture or a shorter clip.',
+    cardLocked: 'This card can no longer be changed.',
+    robotCheck: "Couldn't load the robot check. Check your connection.",
   },
   occasion: {
     CHRISTMAS: '🎄 Christmas',
@@ -177,6 +179,15 @@ export const enGB = {
     next: "Next: who's it for?",
     missing: "We couldn't find that card",
     missingHelp: 'It may belong to another browser or account. Cards made as a guest stay in the browser they were made in.',
+  },
+  dictation: {
+    tip: 'Rather say it? Tap the microphone in a box and speak; you can edit the words after.',
+    start: 'Speak to type',
+    stop: 'Stop listening',
+    listening: '🎙 Listening…',
+    notAllowed: 'Allow the microphone to speak your words, or type them instead.',
+    noSpeech: "We didn't hear anything. Tap the microphone and try again.",
+    failed: "Speech to text isn't working right now. You can still type.",
   },
   media: {
     uploading: 'Uploading…',

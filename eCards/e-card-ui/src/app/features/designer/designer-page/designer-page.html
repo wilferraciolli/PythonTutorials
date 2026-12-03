@@ -56,6 +56,11 @@
 
       <fieldset class="DesignerPage-group" [disabled]="locked()">
         <legend>{{ t('designer.words') }}</legend>
+        @if (dictation.supported && !locked()) {
+          <p class="DesignerPage-help">
+            <mat-icon class="DesignerPage-help-icon">mic</mat-icon> {{ t('dictation.tip') }}
+          </p>
+        }
 
         <mat-form-field appearance="outline">
           <mat-label>{{ t('designer.language') }}</mat-label>
@@ -80,6 +85,30 @@
             (input)="edit('frontText', $any($event.target).value)"
             (focus)="open.set(false)"
           />
+          @if (dictation.supported && !locked()) {
+            <button
+              mat-icon-button
+              matIconSuffix
+              type="button"
+              class="DesignerPage-mic"
+              [class.is-listening]="listening('frontText')"
+              [attr.aria-pressed]="listening('frontText')"
+              [attr.aria-label]="listening('frontText') ? t('dictation.stop') : t('dictation.start')"
+              [title]="listening('frontText') ? t('dictation.stop') : t('dictation.start')"
+              (click)="dictate('frontText')"
+            >
+              <mat-icon>{{ listening('frontText') ? 'stop_circle' : 'mic' }}</mat-icon>
+            </button>
+          }
+          @if (listening('frontText')) {
+            <mat-hint class="DesignerPage-heard" aria-live="polite"
+              >{{ t('dictation.listening') }} {{ dictation.interim() }}</mat-hint
+            >
+          } @else if (dictationProblem('frontText'); as reason) {
+            <mat-hint class="DesignerPage-heard is-problem" role="alert">{{
+              t('dictation.' + reason)
+            }}</mat-hint>
+          }
           <mat-hint align="end">{{ frontText().length }} / {{ limits.frontText }}</mat-hint>
         </mat-form-field>
 
@@ -93,6 +122,30 @@
             (input)="edit('insideMessage', $any($event.target).value)"
             (focus)="open.set(true)"
           ></textarea>
+          @if (dictation.supported && !locked()) {
+            <button
+              mat-icon-button
+              matIconSuffix
+              type="button"
+              class="DesignerPage-mic"
+              [class.is-listening]="listening('insideMessage')"
+              [attr.aria-pressed]="listening('insideMessage')"
+              [attr.aria-label]="listening('insideMessage') ? t('dictation.stop') : t('dictation.start')"
+              [title]="listening('insideMessage') ? t('dictation.stop') : t('dictation.start')"
+              (click)="dictate('insideMessage')"
+            >
+              <mat-icon>{{ listening('insideMessage') ? 'stop_circle' : 'mic' }}</mat-icon>
+            </button>
+          }
+          @if (listening('insideMessage')) {
+            <mat-hint class="DesignerPage-heard" aria-live="polite"
+              >{{ t('dictation.listening') }} {{ dictation.interim() }}</mat-hint
+            >
+          } @else if (dictationProblem('insideMessage'); as reason) {
+            <mat-hint class="DesignerPage-heard is-problem" role="alert">{{
+              t('dictation.' + reason)
+            }}</mat-hint>
+          }
           <mat-hint align="end">{{ insideMessage().length }} / {{ limits.insideMessage }}</mat-hint>
         </mat-form-field>
 
@@ -106,6 +159,30 @@
             (input)="edit('signature', $any($event.target).value)"
             (focus)="open.set(true)"
           />
+          @if (dictation.supported && !locked()) {
+            <button
+              mat-icon-button
+              matIconSuffix
+              type="button"
+              class="DesignerPage-mic"
+              [class.is-listening]="listening('signature')"
+              [attr.aria-pressed]="listening('signature')"
+              [attr.aria-label]="listening('signature') ? t('dictation.stop') : t('dictation.start')"
+              [title]="listening('signature') ? t('dictation.stop') : t('dictation.start')"
+              (click)="dictate('signature')"
+            >
+              <mat-icon>{{ listening('signature') ? 'stop_circle' : 'mic' }}</mat-icon>
+            </button>
+          }
+          @if (listening('signature')) {
+            <mat-hint class="DesignerPage-heard" aria-live="polite"
+              >{{ t('dictation.listening') }} {{ dictation.interim() }}</mat-hint
+            >
+          } @else if (dictationProblem('signature'); as reason) {
+            <mat-hint class="DesignerPage-heard is-problem" role="alert">{{
+              t('dictation.' + reason)
+            }}</mat-hint>
+          }
         </mat-form-field>
 
         <mat-form-field appearance="outline">

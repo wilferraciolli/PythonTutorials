@@ -195,6 +195,19 @@ and a rights confirmation. Uploads can be taken down by an admin like pictures.
   `deliveries/email_text.py`, and design translations in a migration. Tests
   fail until every key is present.
 
+## 7d. Speak to type (built 2026-12-03)
+
+- A microphone on the greeting, message and signature boxes in the designer.
+  The sender speaks; the words show live under the box, then go into it, ready
+  to edit by hand.
+- It listens in the card's language (English, Portuguese or Greek).
+- The first phrase replaces an empty box or the design's default text; later
+  phrases are added on, so a message can be dictated a sentence at a time.
+- Uses the browser's own speech recognition (Chrome, Edge, Safari; free, no
+  key). Chrome and Edge send the audio to their speech service to transcribe
+  it; nothing goes through eCards. Firefox has none, so the button is hidden
+  there and the boxes work as before.
+
 ## 8. Phase 4 — Future ideas (backlog)
 
 - More occasions: birthdays, Valentine's Day, Mother's/Father's Day, weddings, new baby, Easter, Eid, Diwali, Hanukkah, Chinese New Year.

@@ -3,6 +3,7 @@
   class="CardStage"
   [class.is-aurora]="isAurora()"
   [class.is-starry]="isStarry()"
+  [class.has-controls]="showControls()"
   [style.background]="skyStyle()"
 >
   @if (supports3d) {

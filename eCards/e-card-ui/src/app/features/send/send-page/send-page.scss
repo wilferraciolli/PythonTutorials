@@ -1,6 +1,6 @@
 .SendPage {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 28px;
   align-items: start;
 
@@ -36,7 +36,7 @@
 
   &-recipient {
     display: grid;
-    grid-template-columns: 28px 1fr 1.3fr 40px;
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.3fr) 40px;
     gap: 0 10px;
     align-items: start;
     padding-bottom: 8px;
@@ -66,7 +66,7 @@
 
   &-when {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px;
     margin-top: 12px;
   }
@@ -104,7 +104,7 @@
 
   &-totals {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
     margin: 0;
 
@@ -149,14 +149,14 @@
 
 @media (max-width: 960px) {
   .SendPage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
 
     &-summary {
       position: static;
     }
 
     &-recipient {
-      grid-template-columns: 28px 1fr 40px;
+      grid-template-columns: 28px minmax(0, 1fr) 40px;
     }
 
     &-note {

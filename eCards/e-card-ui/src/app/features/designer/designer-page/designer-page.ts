@@ -34,12 +34,15 @@ import {
 } from '../../../core/api/models';
 import { CardText, FONT_FAMILIES } from '../../../shared/card3d/card-art';
 import { CardStage } from '../../../shared/card-stage/card-stage';
+import { DictationStore } from '../../../shared/dictation/dictation.store';
+import { mergeDictation } from '../../../shared/dictation/merge-dictation';
 import { ArtworkPicker } from './artwork-picker/artwork-picker';
 import { MediaPicker } from './media-picker/media-picker';
 import { SoundPicker } from './sound-picker/sound-picker';
 import { valueOf } from '../../../core/api/resource-value';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'error';
+type DictatedField = 'frontText' | 'insideMessage' | 'signature';
 
 const SAVE_DELAY_MS = 700;
 
@@ -71,6 +74,7 @@ export class DesignerPage {
   private readonly templatesApi = inject(TemplatesApi);
   private readonly uiLanguage = inject(LanguageStore);
   private readonly router = inject(Router);
+  protected readonly dictation = inject(DictationStore);
 
   protected readonly loaded = resource({
     params: () => ({ id: this.cardId() }),
@@ -87,6 +91,10 @@ export class DesignerPage {
   protected readonly insideMessage = linkedSignal(() => this.loadedValue()?.insideMessage ?? '');
   protected readonly signature = linkedSignal(() => this.loadedValue()?.signature ?? '');
   protected readonly font = linkedSignal<CardFont>(() => this.loadedValue()?.font ?? 'classic');
+  /** The design's default greeting and message, in the card's current language. */
+  private readonly defaults = linkedSignal<TemplateConfig | undefined>(
+    () => this.saved()?.template.config,
+  );
   protected readonly cardLanguage = linkedSignal<AppLanguage>(
     () => this.loadedValue()?.language ?? this.uiLanguage.language(),
   );
@@ -144,6 +152,7 @@ export class DesignerPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
+      this.dictation.stop();
       if (this.timer) {
         clearTimeout(this.timer);
         void this.flush();
@@ -189,11 +198,13 @@ export class DesignerPage {
   protected async setCardLanguage(language: AppLanguage): Promise<void> {
     const card = this.saved();
     if (!card || this.locked() || language === this.cardLanguage()) return;
-    const before = card.template.config;
+    const before = this.defaults() ?? card.template.config;
     this.cardLanguage.set(language);
     this.queue({ language });
     try {
       const after = (await this.templatesApi.get(card.template.id, language)).config;
+      if (this.cardLanguage() !== language) return; // switched again meanwhile
+      this.defaults.set(after);
       if (this.frontText() === before.defaultFrontText && after.defaultFrontText) {
         this.edit('frontText', after.defaultFrontText);
       }
@@ -203,6 +214,35 @@ export class DesignerPage {
     } catch {
       // The language is saved either way; the texts just stay as they are.
     }
+  }
+
+  /**
+   * Speak to type: listens in the card's language and puts each phrase into
+   * the field (replacing an empty or default text, otherwise adding to it).
+   * Pressing the microphone again stops.
+   */
+  protected dictate(field: DictatedField): void {
+    if (this.locked()) return;
+    const config = this.defaults();
+    const defaultText =
+      field === 'frontText'
+        ? config?.defaultFrontText
+        : field === 'insideMessage'
+          ? config?.defaultMessage
+          : null;
+    this.open.set(field !== 'frontText');
+    this.dictation.toggle(field, this.cardLanguage(), (heard) =>
+      this.edit(field, mergeDictation(this[field](), heard, defaultText, this.limits[field])),
+    );
+  }
+
+  protected listening(field: DictatedField): boolean {
+    return this.dictation.active() === field;
+  }
+
+  protected dictationProblem(field: DictatedField): string | null {
+    const problem = this.dictation.problem();
+    return problem?.field === field ? problem.reason : null;
   }
 
   protected setEffect(name: keyof CardEffects, on: boolean): void {

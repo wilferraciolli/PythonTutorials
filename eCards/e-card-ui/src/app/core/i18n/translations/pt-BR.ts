@@ -26,6 +26,8 @@ export const ptBR: Translation = {
     genericError: 'Algo deu errado. Tente de novo.',
     offline: 'Não foi possível conectar ao eCards. Verifique sua conexão e tente de novo.',
     fileTooBig: 'Esse arquivo tem mais de 8 MB. Tente uma imagem menor ou um vídeo mais curto.',
+    cardLocked: 'Este cartão não pode mais ser alterado.',
+    robotCheck: 'Não foi possível carregar a verificação anti-robô. Verifique sua conexão.',
   },
   occasion: {
     CHRISTMAS: '🎄 Natal',
@@ -173,6 +175,15 @@ export const ptBR: Translation = {
     next: 'Próximo: para quem é?',
     missing: 'Não encontramos esse cartão',
     missingHelp: 'Ele pode pertencer a outro navegador ou conta. Cartões criados sem conta ficam salvos no navegador em que foram criados.',
+  },
+  dictation: {
+    tip: 'Prefere falar? Toque no microfone de um campo e fale; depois você pode editar o texto.',
+    start: 'Falar para escrever',
+    stop: 'Parar de ouvir',
+    listening: '🎙 Ouvindo…',
+    notAllowed: 'Permita o uso do microfone para ditar o texto, ou digite.',
+    noSpeech: 'Não ouvimos nada. Toque no microfone e tente de novo.',
+    failed: 'O ditado não está funcionando agora. Você ainda pode digitar.',
   },
   media: {
     uploading: 'Enviando…',

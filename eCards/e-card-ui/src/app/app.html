@@ -61,7 +61,13 @@
           <span class="App-user" [title]="userName()">{{ userName() }}</span>
           <button mat-stroked-button type="button" (click)="auth.signOut()">{{ t('app.signOut') }}</button>
         } @else {
-          <button mat-flat-button type="button" [attr.aria-label]="t('app.signIn')" (click)="auth.signIn()">
+          <button
+            mat-flat-button
+            type="button"
+            class="App-signin"
+            [attr.aria-label]="t('app.signIn')"
+            (click)="auth.signIn()"
+          >
             <mat-icon>person</mat-icon>
             <span class="App-signin-text">{{ t('app.signIn') }}</span>
           </button>

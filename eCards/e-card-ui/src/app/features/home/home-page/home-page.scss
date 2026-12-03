@@ -1,7 +1,7 @@
 .HomePage {
   &-hero {
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 40px;
     align-items: center;
     min-height: 560px;
@@ -87,7 +87,7 @@
     padding: 0;
     margin: 24px 0 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
   }
 
@@ -155,7 +155,7 @@
     background: radial-gradient(ellipse at 80% 20%, #26407a 0%, #0b1033 60%, #04061a 100%);
     color: #fff;
     display: grid;
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     gap: 28px;
     align-items: center;
 
@@ -176,7 +176,7 @@
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
 }
@@ -191,7 +191,7 @@
 @media (max-width: 860px) {
   .HomePage {
     &-hero {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       min-height: 0;
     }
 
@@ -200,11 +200,11 @@
     }
 
     &-step-list {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     &-soon {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

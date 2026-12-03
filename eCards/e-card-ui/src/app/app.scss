@@ -129,6 +129,16 @@
       padding: 0 6px;
     }
 
+    // Just the person icon on a phone, without the space its label leaves.
+    &-signin {
+      min-width: 0;
+      padding: 0 14px;
+
+      .mat-icon {
+        margin: 0;
+      }
+    }
+
     &-nav {
       order: 3;
       flex-basis: 100%;
