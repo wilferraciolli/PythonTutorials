@@ -194,8 +194,10 @@ cloudflare-microservices/
 | 17 | File Drop / Pastebin | file/text → expiring link | R2 + KV TTL | n/a | ✅ |
 | 18 | QR / Barcode Generator | text → SVG/PNG | Pure-Python `segno` | n/a | ✅✅ |
 | 19 | Feed → JSON | RSS/Atom → normalized JSON | `feedparser` | n/a | ✅✅ |
+| 20 | CV Parser | DOCX/PDF/image → structured CV JSON | DOCX read in Python, OCR (#1) for PDFs, Groq LLM (JSON) | Workers AI | ✅ |
 
-That's 19 services. Start with the ones marked **⭐ Start here**. Each AI service has at
+That's 20 services: #20 was added after the first 19, as the first service picked for
+selling to integrators. Start with the ones marked **⭐ Start here**. Each AI service has at
 least two free backends, so if one quota runs out you can fall back to another (see
 "Provider fallback" in section 6).
 
@@ -582,6 +584,24 @@ keyword. It can optionally summarise each item through #11.
 **Self-hosted equivalents:** FreshRSS, Miniflux, RSS-Bridge, RSSHub.
 
 **Backends:** `fetch()` + `feedparser` (pure Python), with results cached in KV.
+
+---
+
+### 20. CV Parser
+
+**What it does:** Give it a CV (DOCX, PDF, image or plain text) and get structured
+JSON: contact details, links, experience, education, skills, languages and
+certifications. Dates are normalised to `YYYY-MM` in several languages, total
+experience is computed in Python with overlapping jobs counted once, and an
+`anonymise` option removes the candidate's identity for blind screening.
+
+**Why it's separate from #3:** it's sold to a different buyer (job boards, ATS
+and recruitment tools), and it promises that **the CV is never stored**. It also
+never scores or ranks candidates: AI that evaluates job applicants is high-risk
+under the EU AI Act, so it only reads what the CV says.
+
+**Backends:** DOCX is read with the Python standard library (no OCR); PDFs and
+images go through #1; Groq (or Workers AI) fills the fields in JSON mode.
 
 ---
 

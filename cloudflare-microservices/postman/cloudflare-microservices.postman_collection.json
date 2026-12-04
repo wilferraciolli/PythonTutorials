@@ -6,6 +6,138 @@
   },
   "item": [
     {
+      "name": "cv-parser",
+      "description": "CVs (DOCX, PDF, image or text) to structured JSON: contact details, experience, education, skills and languages, with experience totals computed in Python and an anonymise option. Nothing is stored, and candidates are never scored.",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{cv_parser_url}}/api/health",
+              "host": [
+                "{{cv_parser_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Health Check"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
+                  "const type = pm.response.headers.get('Content-Type') || '';",
+                  "const path = pm.request.url.getPath();",
+                  "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
+                  "    && path.startsWith('/api/') && !path.startsWith('/api/health')) {",
+                  "  pm.test('standard envelope', () => {",
+                  "    const body = pm.response.json();",
+                  "    ['_data', '_metadata', '_metaLinks', '_messages'].forEach(k => pm.expect(body).to.have.property(k));",
+                  "  });",
+                  "  // Chain requests: remember e.g. _data.link.id as link_id for the next requests in the folder.",
+                  "  const data = pm.response.json()._data || {};",
+                  "  Object.keys(data).forEach(name => {",
+                  "    const value = data[name];",
+                  "    if (value && !Array.isArray(value) && value.id) {",
+                  "      const key = name.replace(/[A-Z]/g, c => '_' + c.toLowerCase()) + '_id';",
+                  "      pm.collectionVariables.set(key, value.id);",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/cvs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{cv_parser_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{cv_parser_url}}/api/cvs",
+              "host": [
+                "{{cv_parser_url}}"
+              ],
+              "path": [
+                "api",
+                "cvs"
+              ]
+            },
+            "description": "A CV as structured JSON: contact, experience, education, skills, languages. Nothing is stored.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "disabled": true
+                },
+                {
+                  "key": "text",
+                  "type": "text",
+                  "value": "Ada Lovelace\nSenior Data Engineer\nada@example.com | London, UK\n\nExperience\nSenior Data Engineer, Analytical Engines Ltd, Mar 2021 - Present\nData Engineer, Difference Co, 2017 - 2021\n\nSkills: Python, SQL",
+                  "disabled": false
+                },
+                {
+                  "key": "anonymise",
+                  "type": "text",
+                  "value": "False",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
+                  "const type = pm.response.headers.get('Content-Type') || '';",
+                  "const path = pm.request.url.getPath();",
+                  "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
+                  "    && path.startsWith('/api/') && !path.startsWith('/api/health')) {",
+                  "  pm.test('standard envelope', () => {",
+                  "    const body = pm.response.json();",
+                  "    ['_data', '_metadata', '_metaLinks', '_messages'].forEach(k => pm.expect(body).to.have.property(k));",
+                  "  });",
+                  "  // Chain requests: remember e.g. _data.link.id as link_id for the next requests in the folder.",
+                  "  const data = pm.response.json()._data || {};",
+                  "  Object.keys(data).forEach(name => {",
+                  "    const value = data[name];",
+                  "    if (value && !Array.isArray(value) && value.id) {",
+                  "      const key = name.replace(/[A-Z]/g, c => '_' + c.toLowerCase()) + '_id';",
+                  "      pm.collectionVariables.set(key, value.id);",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "doc-to-markdown",
       "description": "PDF, Office, HTML, CSV and images in, Markdown out. Cloudflare Workers AI toMarkdown, with a pure-Python converter for text formats.",
       "item": [
@@ -32,7 +164,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -101,7 +235,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -149,7 +285,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -202,7 +340,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -271,7 +411,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -332,7 +474,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -385,7 +529,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -437,7 +583,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -536,7 +684,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -589,7 +739,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -642,7 +794,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -690,7 +844,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -743,7 +899,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -801,7 +959,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -854,7 +1014,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -914,7 +1076,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -967,7 +1131,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1014,7 +1180,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1067,7 +1235,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1136,7 +1306,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1189,7 +1361,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1241,7 +1415,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1310,7 +1486,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1363,7 +1541,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1416,7 +1596,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1464,7 +1646,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1538,7 +1722,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1591,7 +1777,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1672,7 +1860,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1720,7 +1910,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1773,7 +1965,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1833,7 +2027,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1897,7 +2093,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -1950,7 +2148,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2003,7 +2203,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2055,7 +2257,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2108,7 +2312,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2183,7 +2389,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2236,7 +2444,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2330,7 +2540,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2378,7 +2590,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2488,7 +2702,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2643,7 +2859,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2727,7 +2945,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2775,7 +2995,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2828,7 +3050,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2880,7 +3104,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2940,7 +3166,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -2993,7 +3221,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3046,7 +3276,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3108,7 +3340,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3162,7 +3396,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3217,7 +3453,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3279,7 +3517,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3332,7 +3572,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3413,7 +3655,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3466,7 +3710,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3526,7 +3772,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3586,7 +3834,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3646,7 +3896,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3706,7 +3958,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3766,7 +4020,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3826,7 +4082,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3879,7 +4137,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3939,7 +4199,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -3986,7 +4248,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4039,7 +4303,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4099,7 +4365,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4160,7 +4428,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4213,7 +4483,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4265,7 +4537,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4325,7 +4599,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4378,7 +4654,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4431,7 +4709,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4492,7 +4772,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4545,7 +4827,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4606,7 +4890,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4658,7 +4944,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4705,7 +4993,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4752,7 +5042,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4799,7 +5091,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4846,7 +5140,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4899,7 +5195,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -4959,7 +5257,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5023,7 +5323,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5076,7 +5378,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5129,7 +5433,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5190,7 +5496,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5243,7 +5551,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5319,7 +5629,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5380,7 +5692,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5426,7 +5740,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5479,7 +5795,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5539,7 +5857,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5592,7 +5912,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5644,7 +5966,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5704,7 +6028,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5757,7 +6083,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5818,7 +6146,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5871,7 +6201,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5937,7 +6269,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -5990,7 +6324,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6044,7 +6380,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6096,7 +6434,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6143,7 +6483,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6190,7 +6532,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6237,7 +6581,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6284,7 +6630,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+                  "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+                  "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+                  "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, 'status ' + pm.response.code).to.be.true);",
                   "const type = pm.response.headers.get('Content-Type') || '';",
                   "const path = pm.request.url.getPath();",
                   "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -6312,6 +6660,14 @@
     }
   ],
   "variable": [
+    {
+      "key": "cv_parser_url",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "key": "cv_parser_key",
+      "value": ""
+    },
     {
       "key": "doc_to_markdown_url",
       "value": "http://127.0.0.1:8001"

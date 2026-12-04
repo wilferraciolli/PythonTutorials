@@ -21,7 +21,10 @@ HERE = Path(__file__).resolve().parent
 LOCAL_URL = "http://127.0.0.1:8001"
 
 TEST_SCRIPT = [
-    "pm.test('no server error', () => pm.expect(pm.response.code).to.be.below(500));",
+    "// A 503 that says a provider isn't configured is a missing setting (e.g. no GROQ_API_KEY), not a bug.",
+    "const notConfigured = pm.response.code === 503 && /configured/i.test(pm.response.text());",
+    "pm.test('no server error', () => pm.expect(pm.response.code < 500 || notConfigured, "
+    "'status ' + pm.response.code).to.be.true);",
     "const type = pm.response.headers.get('Content-Type') || '';",
     "const path = pm.request.url.getPath();",
     "if (pm.response.code >= 200 && pm.response.code < 300 && type.includes('application/json')",
@@ -53,6 +56,15 @@ SAMPLE_STRINGS = {
 # Optional query parameters an example needs to be valid as sent: (service, path) -> {name: value}.
 QUERY_OVERRIDES = {
     ("qr-service", "/api/qr-codes/wifi"): {"password": "correct-horse-battery"},
+}
+
+# Optional form fields an example needs to be valid as sent (enabled, with this value).
+FORM_OVERRIDES = {
+    ("cv-parser", "/api/cvs"): {
+        "text": "Ada Lovelace\nSenior Data Engineer\nada@example.com | London, UK\n\nExperience\n"
+                "Senior Data Engineer, Analytical Engines Ltd, Mar 2021 - Present\n"
+                "Data Engineer, Difference Co, 2017 - 2021\n\nSkills: Python, SQL",
+    },
 }
 
 
@@ -149,8 +161,12 @@ def build_request(service: str, path: str, method: str, operation: dict, spec: d
     elif "multipart/form-data" in content or "application/x-www-form-urlencoded" in content:
         media = "multipart/form-data" if "multipart/form-data" in content else "application/x-www-form-urlencoded"
         schema = resolve(content[media]["schema"], spec)
+        overrides = FORM_OVERRIDES.get((service, path), {})
         fields = []
         for field, field_schema in schema.get("properties", {}).items():
+            if field in overrides:
+                fields.append({"key": field, "type": "text", "value": overrides[field], "disabled": False})
+                continue
             resolved = resolve(field_schema, spec)
             is_file = resolved.get("format") == "binary" or any(
                 resolve(o, spec).get("format") == "binary" or resolve(o, spec).get("items", {}).get("format") == "binary"

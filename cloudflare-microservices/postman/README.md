@@ -1,6 +1,6 @@
 # Postman collection
 
-One collection covers all 19 services: 107 requests, one folder per service,
+One collection covers all 20 services: 110 requests, one folder per service,
 generated from each app's own OpenAPI spec so it can't drift from the code.
 
 | File | What |
@@ -39,10 +39,12 @@ postman collection run cloudflare-microservices.postman_collection.json -i url-s
 ```
 
 Verified this way against live local servers: `url-shortener` (9 requests,
-14 assertions) and `qr-service` (7 requests, 9 assertions), with no failures.
+14 assertions), `qr-service` (7 requests, 9 assertions) and `cv-parser`
+(2 requests, 2 assertions), with no failures.
 Services that need provider keys (Groq, Gemini, Cloudflare) answer
-`503 not configured` without them, and that still passes the "no server
-error" test.
+`503 ... not configured` without them. The "no server error" test lets exactly
+that 503 through, since it's a missing setting rather than a bug; any other
+5xx fails.
 
 ## Regenerate after changing an API
 

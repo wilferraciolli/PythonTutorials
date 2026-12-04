@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cv-parser",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["python_workers"],
+	"vars": {
+		"OCR_SERVICE_URL": "https://ocr-service.<your-subdomain>.workers.dev",
+		"GROQ_BASE_URL": "https://api.groq.com/openai/v1",
+		"GROQ_MODEL": "llama-3.3-70b-versatile",
+		"CF_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+	},
+	// Secrets, never here:
+	//   npx wrangler secret put GROQ_API_KEY
+	//   npx wrangler secret put OCR_SERVICE_API_KEY   (a key created in the OCR service with scope ocr:read)
+	"ai": { "binding": "AI" },
+	// Only API keys live in D1: CVs are never stored.
+	// Create once with `npx wrangler d1 create cv-parser-db` and paste the id.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "cv-parser-db",
+			"database_id": "<paste the id from wrangler d1 create>"
+		}
+	]
+}
