@@ -4,6 +4,7 @@
 //
 //   node marketing/source/build.cjs            (everything)
 //   node marketing/source/build.cjs images     (or: pdf)
+//   node marketing/source/build.cjs images ny  (only the images whose name starts with ny)
 //
 // Uses Playwright from ../../../showcase and the installed Microsoft Edge.
 const path = require('path');
@@ -16,6 +17,7 @@ const { chromium } = require(require.resolve('@playwright/test', {
 
 const ROOT = path.resolve(__dirname, '..');
 const only = process.argv[2];
+const prefix = process.argv[3] || '';  // e.g. `images banter`: only the images whose name starts with it
 
 async function open(browser, file, viewport, query = '') {
   const page = await browser.newPage({ viewport });
@@ -31,6 +33,7 @@ const EURO_IMAGES = [
   'ig-post-launch', 'ig-portrait-phone', 'ig-portrait-designs', 'carousel-5',
   'story-3-cta', 'facebook-ad', 'x-post', 'pinterest-pin',
   'ny-post-launch', 'ny-portrait-designs', 'ny-story', 'ny-facebook-ad',
+  'banter-post-launch', 'banter-portrait-designs', 'banter-story', 'banter-facebook-ad',
 ];
 
 async function images(browser) {
@@ -40,6 +43,7 @@ async function images(browser) {
     const page = await open(browser, 'ads.html', { width: 2000, height: 1200 }, euro ? '?currency=eur' : '');
     const ids = await page.$$eval('section.ad', (sections) => sections.map((section) => section.id));
     for (const id of ids) {
+      if (!id.startsWith(prefix)) continue;
       if (euro && !EURO_IMAGES.includes(id)) continue;
       await page.locator(`#${id}`).screenshot({ path: path.join(out, `${id}.png`), animations: 'disabled' });
       console.log(`  images/${euro ? 'eur/' : ''}${id}.png`);

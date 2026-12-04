@@ -91,5 +91,42 @@ window.BRAND = {
       palette: { cover: '#5b2a86', coverText: '#ffffff', inside: '#fff8ff', insideText: '#3d1a5c', accent: '#ffd23f', sky: '#2a0f45' },
       frontArt: 'balloons', scene: 'sparkles', font: 'playful', defaultFrontText: 'Hello, New Year!',
     },
+    // Banter: cheeky, rude-but-loving (same config as the API's migration 009).
+    'bah-humbug': {
+      gbp: '£1.99', eur: '€2.29', premium: false, occasion: 'CHRISTMAS',
+      name: 'Bah Humbug',
+      palette: { cover: '#2f3a4a', coverText: '#f2f5f9', inside: '#f6f8fb', insideText: '#26303d', accent: '#e23b3b', sky: '#141b26' },
+      frontArt: 'grumpy_cloud', scene: 'snowfall', font: 'playful', defaultFrontText: 'Bah Humbug.',
+    },
+    'festive-menace': {
+      gbp: '£2.49', eur: '€2.99', premium: false, occasion: 'CHRISTMAS',
+      name: 'Festive Menace',
+      palette: { cover: '#1f4d3a', coverText: '#fff7e6', inside: '#fffaf0', insideText: '#1f3328', accent: '#f2b632', sky: '#0d2219' },
+      frontArt: 'raccoon', scene: 'snowfall', font: 'playful', defaultFrontText: 'Merry Christmas, you festive menace.',
+    },
+    'naughty-list': {
+      gbp: '£1.99', eur: '€2.29', premium: false, occasion: 'CHRISTMAS',
+      name: 'Naughty List',
+      palette: { cover: '#8e1b24', coverText: '#fff4e0', inside: '#fffaf2', insideText: '#4a1015', accent: '#ffd166', sky: '#3f0a10' },
+      frontArt: 'naughty_list', scene: 'sparkles', font: 'modern', defaultFrontText: 'Checked it twice. Still naughty.',
+    },
+    'socks-again': {
+      gbp: '£1.99', eur: '€2.29', premium: false, occasion: 'CHRISTMAS',
+      name: 'Socks Again',
+      palette: { cover: '#3b2a5c', coverText: '#fff8f0', inside: '#fbf8ff', insideText: '#2c2045', accent: '#ff8a5b', sky: '#1b1230' },
+      frontArt: 'socks', scene: 'snowfall', font: 'playful', defaultFrontText: 'Got you socks. Again.',
+    },
+    'same-you': {
+      gbp: '£1.99', eur: '€2.29', premium: false, occasion: 'NEW_YEAR',
+      name: 'Same You',
+      palette: { cover: '#0f4c5c', coverText: '#fdf6e3', inside: '#f8fbfb', insideText: '#123a44', accent: '#ffb703', sky: '#06242c' },
+      frontArt: 'resolutions', scene: 'sparkles', font: 'modern', defaultFrontText: 'New year, same you. Thank goodness.',
+    },
+    'party-animal': {
+      gbp: '£1.99', eur: '€2.29', premium: false, occasion: 'NEW_YEAR',
+      name: 'Party Animal',
+      palette: { cover: '#1d1b4f', coverText: '#fff6d8', inside: '#fbfaff', insideText: '#24215c', accent: '#ff6fb5', sky: '#0b0a26' },
+      frontArt: 'sleepy_moon', scene: 'starry', font: 'playful', defaultFrontText: 'Happy New Year. Wake me at midnight.',
+    },
   },
 };

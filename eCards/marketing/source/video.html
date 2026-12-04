@@ -336,6 +336,29 @@
     },
   };
 
+  // Banter: cheeky, rude-but-loving cards, for the friend who deserves it.
+  AUDIENCES.banter = {
+    capA1: 'For the friend',
+    capA2: 'who <em>deserves it.</em>',
+    capB1: 'It opens in <em>3D</em> 😈',
+    capB2: 'Your words. Your photos.<br><em>Your best roast.</em>',
+    capC: 'Banter cards.<br><em>Rude, but loving.</em>',
+    capE: 'Lands on Christmas morning,<br><em>right on cue.</em>',
+    capF2: 'Cheeky cards that <em>open in 3D</em>',
+    phoneD: '<img src="screens/phone-open-banter.png" alt="">',
+    chipsD: '<span class="chip">🎶 Carols</span>&nbsp;&nbsp;<span class="chip">🎙️ Your best roast</span>',
+    designs: ['bah-humbug', 'festive-menace', 'naughty-list', 'socks-again', 'same-you', 'party-animal'],
+    cardDesign: 'festive-menace',
+    scheduleDesign: 'bah-humbug',
+    card: {
+      front: 'Merry Christmas, you festive menace.',
+      to: 'Dan',
+      message: 'Hope Santa brings you everything you deserve. So, coal. Lots of coal. Love you really.',
+      signature: 'Your favourite sister, Sam',
+      note: 'Press play: a heartfelt song. Sort of. 🎙️',
+    },
+  };
+
   const audience = AUDIENCES[new URLSearchParams(location.search).get('audience')];
   if (audience) {
     const settings = ['card', 'designs', 'cardDesign', 'scheduleDesign'];

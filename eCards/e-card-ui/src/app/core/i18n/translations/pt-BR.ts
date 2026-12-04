@@ -39,6 +39,7 @@ export const ptBR: Translation = {
     ELEGANT: 'Elegantes',
     FUN: 'Divertidos',
     KIDS: 'Infantis',
+    BANTER: 'Zoeira',
   },
   font: {
     classic: 'Clássica',
@@ -59,6 +60,12 @@ export const ptBR: Translation = {
     champagne: 'Champanhe',
     clock: 'Relógio da meia-noite',
     balloons: 'Balões',
+    grumpy_cloud: 'Nuvem ranzinza',
+    raccoon: 'Guaxinim atrevido',
+    naughty_list: 'Lista dos levados',
+    socks: 'Meias',
+    resolutions: 'Promessas de Ano Novo',
+    sleepy_moon: 'Lua sonolenta',
     original: '(original)',
   },
   music: {

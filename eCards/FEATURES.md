@@ -208,6 +208,25 @@ and a rights confirmation. Uploads can be taken down by an admin like pictures.
   it; nothing goes through eCards. Firefox has none, so the button is hidden
   there and the boxes work as before.
 
+## 7e. Banter cards (built 2026-12-04)
+
+A cheeky category, "Banter" (Zoeira / Πειράγματα), for people who'll get the
+joke: rude-but-loving, in the spirit of a grumpy anti-Christmas character or a
+famous film put-down, but with original designs and lines (no film characters
+or quotes, which are trademarked and copyrighted).
+
+| Design | Occasion | Cover (animated) | Default greeting |
+|---|---|---|---|
+| Bah Humbug | Christmas | grumpy storm cloud in a Santa hat, raining on itself | "Bah Humbug." |
+| Festive Menace | Christmas | winking raccoon nicking a present | "Merry Christmas, you festive menace." |
+| Naughty List | Christmas | long list, one name circled, red stamp | "Checked it twice. Still naughty." |
+| Socks Again | Christmas | stripy socks swinging on a washing line | "Got you socks. Again." |
+| Same You | New Year | resolutions crossed out one by one | "New year, same you. Thank goodness." |
+| Party Animal | New Year | snoozing moon in a party hat, Zzz | "Happy New Year. Wake me at midnight." |
+
+All six are translated (Portuguese and Greek names, greetings and messages),
+and their artworks can be picked for any card in the designer.
+
 ## 8. Phase 4 — Future ideas (backlog)
 
 - More occasions: birthdays, Valentine's Day, Mother's/Father's Day, weddings, new baby, Easter, Eid, Diwali, Hanukkah, Chinese New Year.

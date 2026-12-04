@@ -33,11 +33,11 @@ describe('ArtworkPicker', () => {
     return { fixture, picker, chosen };
   }
 
-  it('offers all twelve artworks, the card’s own occasion first, and marks the template’s own', () => {
+  it('offers all eighteen artworks, the card’s own occasion first, and marks the template’s own', () => {
     const { picker } = create();
     const options = picker.options();
-    expect(options).toHaveLength(12);
-    expect(options.slice(0, 8).every((option) => option.occasion === 'CHRISTMAS')).toBe(true);
+    expect(options).toHaveLength(18);
+    expect(options.slice(0, 12).every((option) => option.occasion === 'CHRISTMAS')).toBe(true);
     expect(options.filter((option) => option.own).map((option) => option.value)).toEqual([
       'wreath',
     ]);

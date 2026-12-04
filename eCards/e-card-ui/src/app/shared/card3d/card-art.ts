@@ -872,6 +872,502 @@ const drawBalloons: ArtPainter = (ctx, cx, cy, s, t, p) => {
   });
 };
 
+// --- banter (cheeky) artworks ------------------------------------------------
+
+/** A Santa hat whose brim is centred on (x, y), tip flopping to the right. */
+function santaHat(ctx: Ctx, x: number, y: number, w: number, tilt: number, t: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  const flop = Math.sin(t * 2) * 0.05;
+  ctx.fillStyle = '#d62839';
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.45, 0);
+  ctx.quadraticCurveTo(-w * 0.2, -w * 0.9, w * 0.25, -w * 0.75);
+  ctx.quadraticCurveTo(w * (0.55 + flop), -w * 0.6, w * (0.6 + flop), -w * 0.3);
+  ctx.quadraticCurveTo(w * 0.3, -w * 0.45, w * 0.45, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, -w * 0.52, -w * 0.08, w * 1.04, w * 0.2, w * 0.1);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(w * (0.6 + flop), -w * 0.3, w * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+const drawGrumpyCloud: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  const y0 = cy - s * 0.1 + Math.sin(t * 1.2) * s * 0.02;
+  // It rains only on itself.
+  ctx.save();
+  ctx.strokeStyle = '#9cc8ff';
+  ctx.lineWidth = s * 0.014;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) {
+    const x = cx + (i / 11 - 0.5) * s * 0.62;
+    const fall = (t * 0.9 + i * 0.37) % 1;
+    const y = y0 + s * 0.22 + fall * s * 0.6;
+    ctx.globalAlpha = 1 - fall;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - s * 0.015, y + s * 0.06);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // A grumble of lightning every few seconds.
+  if (t % 4 < 0.18) {
+    ctx.save();
+    ctx.fillStyle = p.accent === '#e23b3b' ? '#ffd23f' : p.accent;
+    ctx.beginPath();
+    ctx.moveTo(cx + s * 0.08, y0 + s * 0.2);
+    ctx.lineTo(cx - s * 0.02, y0 + s * 0.42);
+    ctx.lineTo(cx + s * 0.05, y0 + s * 0.42);
+    ctx.lineTo(cx - s * 0.04, y0 + s * 0.65);
+    ctx.lineTo(cx + s * 0.14, y0 + s * 0.36);
+    ctx.lineTo(cx + s * 0.07, y0 + s * 0.36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  // The cloud.
+  const body = ctx.createLinearGradient(cx, y0 - s * 0.3, cx, y0 + s * 0.3);
+  body.addColorStop(0, '#a7b0c0');
+  body.addColorStop(1, '#5f6879');
+  ctx.fillStyle = body;
+  const puffs: [number, number, number][] = [
+    [-0.3, 0.06, 0.17],
+    [-0.12, -0.08, 0.23],
+    [0.13, -0.06, 0.21],
+    [0.31, 0.07, 0.16],
+    [0, 0.1, 0.22],
+  ];
+  ctx.beginPath();
+  for (const [dx, dy, r] of puffs) {
+    ctx.moveTo(cx + s * (dx + r), y0 + s * dy);
+    ctx.arc(cx + s * dx, y0 + s * dy, s * r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  santaHat(ctx, cx - s * 0.1, y0 - s * 0.27, s * 0.3, -0.25, t);
+  // The face: furrowed brows, eyes that roll now and then, a frown.
+  const roll = Math.sin(t * 0.8) > 0.7 ? -s * 0.022 : 0;
+  for (const side of [-1, 1]) {
+    const ex = cx + side * s * 0.1;
+    const ey = y0 + s * 0.04;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, s * 0.05, s * 0.042, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1b1b24';
+    ctx.beginPath();
+    ctx.arc(ex - side * s * 0.01, ey + s * 0.012 + roll, s * 0.02, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1b1b24';
+    ctx.lineWidth = s * 0.022;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ex + side * s * 0.07, ey - s * 0.075);
+    ctx.lineTo(ex - side * s * 0.04, ey - s * 0.035);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#1b1b24';
+  ctx.lineWidth = s * 0.02;
+  ctx.beginPath();
+  ctx.arc(cx, y0 + s * 0.2, s * 0.07, Math.PI * 1.2, Math.PI * 1.8);
+  ctx.stroke();
+};
+
+const drawRaccoon: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  const sway = Math.sin(t * 1.6) * 0.05;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(sway);
+  // The stolen present, held up under the chin.
+  ctx.fillStyle = p.accent;
+  roundRect(ctx, -s * 0.2, s * 0.22, s * 0.4, s * 0.3, s * 0.03);
+  ctx.fill();
+  ctx.fillStyle = '#d62839';
+  ctx.fillRect(-s * 0.03, s * 0.22, s * 0.06, s * 0.3);
+  ctx.fillRect(-s * 0.2, s * 0.34, s * 0.4, s * 0.06);
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.06, s * 0.2, s * 0.06, s * 0.03, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(s * 0.06, s * 0.2, s * 0.06, s * 0.03, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  // Ears.
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = '#6f6a73';
+    ctx.beginPath();
+    ctx.ellipse(side * s * 0.24, -s * 0.2, s * 0.09, s * 0.11, side * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3a363d';
+    ctx.beginPath();
+    ctx.ellipse(side * s * 0.24, -s * 0.19, s * 0.05, s * 0.065, side * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Head and white muzzle.
+  ctx.fillStyle = '#8b8590';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, s * 0.3, s * 0.24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f4f1ec';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.1, s * 0.17, s * 0.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // The bandit mask.
+  ctx.fillStyle = '#2b2830';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * s * 0.12, -s * 0.02, s * 0.12, s * 0.07, side * -0.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Eyes: the right one winks.
+  const wink = (t % 3.2) < 0.35;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(-s * 0.12, -s * 0.02, s * 0.035, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1b1b24';
+  ctx.beginPath();
+  ctx.arc(-s * 0.115, -s * 0.015, s * 0.018, 0, Math.PI * 2);
+  ctx.fill();
+  if (wink) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = s * 0.014;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(s * 0.12, -s * 0.03, s * 0.03, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(s * 0.12, -s * 0.02, s * 0.035, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1b1b24';
+    ctx.beginPath();
+    ctx.arc(s * 0.125, -s * 0.015, s * 0.018, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Nose and a smug grin.
+  ctx.fillStyle = '#1b1b24';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.06, s * 0.035, s * 0.025, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1b1b24';
+  ctx.lineWidth = s * 0.014;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.07, s * 0.12);
+  ctx.quadraticCurveTo(s * 0.02, s * 0.19, s * 0.09, s * 0.1);
+  ctx.stroke();
+  // Paws on the present.
+  ctx.fillStyle = '#4a4650';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * s * 0.19, s * 0.3, s * 0.05, s * 0.04, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  santaHat(ctx, cx + s * 0.04, cy - s * 0.2, s * 0.34, 0.3 + sway, t);
+};
+
+const drawNaughtyList: ArtPainter = (ctx, cx, cy, s, t) => {
+  const top = cy - s * 0.5;
+  const bottom = cy + s * 0.5;
+  const half = s * 0.3;
+  // Parchment, with rolled ends.
+  ctx.fillStyle = '#f6ecd2';
+  ctx.fillRect(cx - half, top, half * 2, bottom - top);
+  for (const y of [top, bottom]) {
+    const roll = ctx.createLinearGradient(cx, y - s * 0.04, cx, y + s * 0.04);
+    roll.addColorStop(0, '#d9c79c');
+    roll.addColorStop(0.5, '#fff6dc');
+    roll.addColorStop(1, '#c9b384');
+    ctx.fillStyle = roll;
+    roundRect(ctx, cx - half - s * 0.03, y - s * 0.04, half * 2 + s * 0.06, s * 0.08, s * 0.04);
+    ctx.fill();
+  }
+  // Names (as scribbles) with ticks or crosses.
+  const rows = 9;
+  const circled = 5;
+  for (let i = 0; i < rows; i++) {
+    const y = top + s * 0.1 + i * s * 0.09;
+    const len = 0.28 + ((i * 37) % 10) / 40;
+    ctx.fillStyle = 'rgba(60,40,20,0.45)';
+    roundRect(ctx, cx - half + s * 0.13, y - s * 0.012, s * len, s * 0.024, s * 0.012);
+    ctx.fill();
+    ctx.strokeStyle = i % 3 === 1 ? '#c0392b' : '#2e8b47';
+    ctx.lineWidth = s * 0.014;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (i % 3 === 1) {
+      ctx.moveTo(cx - half + s * 0.04, y - s * 0.02);
+      ctx.lineTo(cx - half + s * 0.08, y + s * 0.02);
+      ctx.moveTo(cx - half + s * 0.08, y - s * 0.02);
+      ctx.lineTo(cx - half + s * 0.04, y + s * 0.02);
+    } else {
+      ctx.moveTo(cx - half + s * 0.035, y);
+      ctx.lineTo(cx - half + s * 0.055, y + s * 0.02);
+      ctx.lineTo(cx - half + s * 0.09, y - s * 0.025);
+    }
+    ctx.stroke();
+  }
+  // One name, circled again and again.
+  const cyc = top + s * 0.1 + circled * s * 0.09;
+  const progress = Math.min(1, (t % 3) / 1.2);
+  ctx.strokeStyle = '#d62839';
+  ctx.lineWidth = s * 0.016;
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.02, cyc, s * 0.27, s * 0.05, -0.04, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2.1);
+  ctx.stroke();
+  // The stamp: thumps down every few seconds.
+  const since = t % 3;
+  const scale = since < 0.25 ? 1.6 - since * 2.4 : 1;
+  ctx.save();
+  ctx.translate(cx + s * 0.16, cy + s * 0.3);
+  ctx.rotate(-0.3);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = s * 0.03;
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.13, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = s * 0.04;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.06, -s * 0.06);
+  ctx.lineTo(s * 0.06, s * 0.06);
+  ctx.moveTo(s * 0.06, -s * 0.06);
+  ctx.lineTo(-s * 0.06, s * 0.06);
+  ctx.stroke();
+  ctx.restore();
+};
+
+const drawSocks: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  const lineY = cy - s * 0.42;
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = s * 0.01;
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.7, lineY - s * 0.05);
+  ctx.quadraticCurveTo(cx, lineY + s * 0.06, cx + s * 0.7, lineY - s * 0.05);
+  ctx.stroke();
+  const sock = (x: number, phase: number, stripe: string, mirror: number) => {
+    ctx.save();
+    ctx.translate(x, lineY + s * 0.02);
+    ctx.rotate(Math.sin(t * 1.5 + phase) * 0.12);
+    ctx.scale(mirror, 1);
+    const path = new Path2D();
+    path.moveTo(-s * 0.1, 0);
+    path.lineTo(s * 0.1, 0);
+    path.lineTo(s * 0.1, s * 0.5);
+    path.quadraticCurveTo(s * 0.1, s * 0.62, s * 0.22, s * 0.64);
+    path.lineTo(s * 0.3, s * 0.66);
+    path.quadraticCurveTo(s * 0.4, s * 0.72, s * 0.32, s * 0.8);
+    path.lineTo(s * 0.02, s * 0.8);
+    path.quadraticCurveTo(-s * 0.12, s * 0.78, -s * 0.1, s * 0.6);
+    path.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill(path);
+    ctx.save();
+    ctx.clip(path);
+    ctx.fillStyle = stripe;
+    for (let i = 0; i < 9; i++) ctx.fillRect(-s * 0.2, s * (0.04 + i * 0.1), s * 0.7, s * 0.05);
+    ctx.fillStyle = '#d62839';
+    ctx.fillRect(-s * 0.2, 0, s * 0.7, s * 0.06);
+    ctx.fillRect(s * 0.22, s * 0.6, s * 0.2, s * 0.22);
+    ctx.restore();
+    // the peg
+    ctx.fillStyle = '#c99a5b';
+    roundRect(ctx, -s * 0.025, -s * 0.06, s * 0.05, s * 0.12, s * 0.015);
+    ctx.fill();
+    ctx.restore();
+  };
+  sock(cx - s * 0.22, 0, p.accent, 1);
+  sock(cx + s * 0.22, 1.3, '#3ddbd9', -1);
+  // A gift tag on the right sock, fluttering.
+  ctx.save();
+  ctx.translate(cx + s * 0.3, lineY + s * 0.2);
+  ctx.rotate(Math.sin(t * 2.6) * 0.25);
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  ctx.lineWidth = s * 0.006;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(s * 0.12, s * 0.12);
+  ctx.stroke();
+  ctx.fillStyle = '#fdf3d7';
+  ctx.translate(s * 0.12, s * 0.12);
+  ctx.rotate(0.5);
+  roundRect(ctx, 0, -s * 0.04, s * 0.16, s * 0.08, s * 0.015);
+  ctx.fill();
+  ctx.fillStyle = '#d62839';
+  ctx.beginPath();
+  ctx.arc(s * 0.08, 0, s * 0.02, 0, Math.PI * 2); // a heart-ish dot, no words
+  ctx.fill();
+  ctx.restore();
+};
+
+const drawResolutions: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  const w = s * 0.62;
+  const h = s * 0.95;
+  const x0 = cx - w / 2;
+  const y0 = cy - h / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.04);
+  ctx.translate(-cx, -cy);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  roundRect(ctx, x0 + s * 0.02, y0 + s * 0.03, w, h, s * 0.03);
+  ctx.fill();
+  ctx.fillStyle = '#fffdf6';
+  roundRect(ctx, x0, y0, w, h, s * 0.03);
+  ctx.fill();
+  // spiral binding
+  ctx.strokeStyle = '#7a8591';
+  ctx.lineWidth = s * 0.012;
+  for (let i = 0; i < 7; i++) {
+    const x = x0 + s * 0.06 + i * (w - s * 0.12) / 6;
+    ctx.beginPath();
+    ctx.arc(x, y0, s * 0.025, Math.PI * 0.9, Math.PI * 2.1);
+    ctx.stroke();
+  }
+  // A heading, then five resolutions.
+  ctx.fillStyle = p.accent;
+  roundRect(ctx, x0 + s * 0.08, y0 + s * 0.08, w * 0.55, s * 0.05, s * 0.02);
+  ctx.fill();
+  const rows = 5;
+  const cycle = 7;
+  const done = ((t % cycle) / cycle) * (rows + 1.2);
+  let pencil = { x: x0 + w * 0.8, y: y0 + h * 0.85 };
+  for (let i = 0; i < rows; i++) {
+    const y = y0 + s * 0.24 + i * s * 0.14;
+    ctx.strokeStyle = '#a3adb8';
+    ctx.lineWidth = s * 0.008;
+    ctx.strokeRect(x0 + s * 0.07, y - s * 0.025, s * 0.05, s * 0.05);
+    ctx.fillStyle = 'rgba(30,50,70,0.5)';
+    const len = w * (0.5 + ((i * 29) % 7) / 30);
+    roundRect(ctx, x0 + s * 0.16, y - s * 0.012, len, s * 0.024, s * 0.012);
+    ctx.fill();
+    const k = Math.max(0, Math.min(1, done - i));
+    if (k > 0) {
+      const endX = x0 + s * 0.13 + (len + s * 0.06) * k;
+      ctx.strokeStyle = '#d62839';
+      ctx.lineWidth = s * 0.016;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x0 + s * 0.13, y + s * 0.004);
+      ctx.lineTo(endX, y - s * 0.006);
+      ctx.stroke();
+      if (k < 1) pencil = { x: endX, y };
+    }
+  }
+  ctx.restore();
+  // the pencil doing the damage
+  ctx.save();
+  ctx.translate(pencil.x, pencil.y);
+  ctx.rotate(-0.9);
+  ctx.fillStyle = '#ffc93c';
+  ctx.fillRect(0, -s * 0.02, s * 0.22, s * 0.04);
+  ctx.fillStyle = '#f4a6a6';
+  ctx.fillRect(s * 0.22, -s * 0.02, s * 0.04, s * 0.04);
+  ctx.fillStyle = '#f1d3a1';
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.02);
+  ctx.lineTo(-s * 0.05, 0);
+  ctx.lineTo(0, s * 0.02);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+};
+
+const drawSleepyMoon: ArtPainter = (ctx, cx, cy, s, t, p) => {
+  // A few lazy bits of confetti.
+  for (let i = 0; i < 12; i++) {
+    const phase = (t * 0.07 + i / 12) % 1;
+    const x = cx + Math.sin(i * 5.1) * s * 0.6;
+    const y = cy - s * 0.7 + phase * s * 1.4;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(t + i);
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = BURST_COLOURS[i % BURST_COLOURS.length];
+    ctx.fillRect(-s * 0.012, -s * 0.006, s * 0.024, s * 0.012);
+    ctx.restore();
+  }
+  const breathe = 1 + Math.sin(t * 1.1) * 0.015;
+  const r = s * 0.34 * breathe;
+  const mx = cx;
+  const my = cy + s * 0.05;
+  glow(ctx, mx, my, r * 1.5, '#fff3b0', 0.35);
+  const face = ctx.createRadialGradient(mx - r * 0.3, my - r * 0.3, r * 0.1, mx, my, r);
+  face.addColorStop(0, '#fffbe0');
+  face.addColorStop(1, '#f3d97a');
+  ctx.fillStyle = face;
+  ctx.beginPath();
+  ctx.arc(mx, my, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(200,165,70,0.25)';
+  for (const [dx, dy, cr] of [[-0.45, 0.35, 0.12], [0.5, -0.2, 0.09], [0.2, 0.55, 0.07]] as const) {
+    ctx.beginPath();
+    ctx.arc(mx + r * dx, my + r * dy, r * cr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Closed eyes, rosy cheeks, a little snoring mouth.
+  ctx.strokeStyle = '#6b4f1d';
+  ctx.lineWidth = s * 0.016;
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(mx + side * r * 0.35, my - r * 0.05, r * 0.14, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,120,140,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(mx + side * r * 0.55, my + r * 0.2, r * 0.12, r * 0.07, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#6b4f1d';
+  ctx.beginPath();
+  ctx.ellipse(mx, my + r * 0.35, r * 0.07, r * (0.05 + 0.03 * Math.sin(t * 1.1)), 0, 0, Math.PI * 2);
+  ctx.fill();
+  // A party hat, slipping.
+  ctx.save();
+  ctx.translate(mx + r * 0.35, my - r * 0.78);
+  ctx.rotate(0.45 + Math.sin(t * 0.6) * 0.04);
+  ctx.fillStyle = p.accent;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.3, 0);
+  ctx.lineTo(0, -r * 0.75);
+  ctx.lineTo(r * 0.3, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let i = 0; i < 4; i++) ctx.fillRect(-r * 0.4, -r * (0.12 + i * 0.18), r * 0.8, r * 0.06);
+  ctx.restore();
+  ctx.fillStyle = '#ffd23f';
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.78, r * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // Zzz drifting up.
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) {
+    const k = (t * 0.35 + i / 3) % 1;
+    ctx.globalAlpha = Math.sin(k * Math.PI);
+    ctx.font = `700 ${Math.round(s * (0.06 + k * 0.08))}px sans-serif`;
+    ctx.fillText('Z', mx - r * 0.9 - k * s * 0.15, my - r * 0.4 - k * s * 0.45);
+  }
+  ctx.restore();
+};
+
+/** The same painter, drawn larger (the banter artworks are compact by design). */
+const larger =
+  (paint: ArtPainter, k: number): ArtPainter =>
+  (ctx, cx, cy, s, t, p) =>
+    paint(ctx, cx, cy, s * k, t, p);
+
 const ART: Record<string, ArtPainter> = {
   tree: drawTree,
   snowman: drawSnowman,
@@ -885,6 +1381,12 @@ const ART: Record<string, ArtPainter> = {
   champagne: drawChampagne,
   clock: drawClock,
   balloons: drawBalloons,
+  grumpy_cloud: larger(drawGrumpyCloud, 1.4),
+  raccoon: larger(drawRaccoon, 1.45),
+  naughty_list: larger(drawNaughtyList, 1.2),
+  socks: larger(drawSocks, 1.1),
+  resolutions: larger(drawResolutions, 1.25),
+  sleepy_moon: larger(drawSleepyMoon, 1.35),
 };
 
 export const FRONT_ART_KEYS = Object.keys(ART);

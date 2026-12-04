@@ -47,6 +47,13 @@ const JOBS = [
   { cut: 'short', format: 'square', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
   { cut: 'short', format: 'landscape', query: '?audience=newyear', dir: 'new-year', tag: 'new-year', track: 'auld_lang_syne' },
   { cut: 'short', format: 'vertical', query: '?audience=newyear&currency=eur', dir: 'new-year', tag: 'new-year-eur', track: 'auld_lang_syne' },
+  // Banter: cheeky cards, for the friend who deserves it
+  { cut: 'full', format: 'vertical', query: '?audience=banter', dir: 'banter', tag: 'banter' },
+  { cut: 'full', format: 'square', query: '?audience=banter', dir: 'banter', tag: 'banter' },
+  { cut: 'full', format: 'landscape', query: '?audience=banter', dir: 'banter', tag: 'banter' },
+  { cut: 'short', format: 'vertical', query: '?audience=banter', dir: 'banter', tag: 'banter' },
+  { cut: 'short', format: 'square', query: '?audience=banter', dir: 'banter', tag: 'banter' },
+  { cut: 'short', format: 'vertical', query: '?audience=banter&currency=eur', dir: 'banter', tag: 'banter-eur' },
 ];
 const OUT = path.resolve(__dirname, '..', 'video');
 

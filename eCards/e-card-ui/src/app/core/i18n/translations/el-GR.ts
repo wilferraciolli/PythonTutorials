@@ -41,6 +41,7 @@ export const elGR: Translation = {
     ELEGANT: 'Κομψές',
     FUN: 'Διασκεδαστικές',
     KIDS: 'Παιδικές',
+    BANTER: 'Πειράγματα',
   },
   font: {
     classic: 'Κλασικά',
@@ -61,6 +62,12 @@ export const elGR: Translation = {
     champagne: 'Σαμπάνια',
     clock: 'Ρολόι μεσάνυχτων',
     balloons: 'Μπαλόνια',
+    grumpy_cloud: 'Γκρινιάρικο σύννεφο',
+    raccoon: 'Αναιδές ρακούν',
+    naughty_list: 'Λίστα των άτακτων',
+    socks: 'Κάλτσες',
+    resolutions: 'Αποφάσεις',
+    sleepy_moon: 'Νυσταγμένο φεγγάρι',
     original: '(αρχική)',
   },
   music: {

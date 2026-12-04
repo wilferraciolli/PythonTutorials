@@ -17,6 +17,12 @@ const ARTWORK: { value: FrontArt; label: string; occasion: Occasion }[] = [
   { value: 'champagne', label: 'Champagne', occasion: 'NEW_YEAR' },
   { value: 'clock', label: 'Midnight clock', occasion: 'NEW_YEAR' },
   { value: 'balloons', label: 'Balloons', occasion: 'NEW_YEAR' },
+  { value: 'grumpy_cloud', label: 'Grumpy cloud', occasion: 'CHRISTMAS' },
+  { value: 'raccoon', label: 'Cheeky raccoon', occasion: 'CHRISTMAS' },
+  { value: 'naughty_list', label: 'Naughty list', occasion: 'CHRISTMAS' },
+  { value: 'socks', label: 'Socks', occasion: 'CHRISTMAS' },
+  { value: 'resolutions', label: 'Resolutions', occasion: 'NEW_YEAR' },
+  { value: 'sleepy_moon', label: 'Sleepy moon', occasion: 'NEW_YEAR' },
 ];
 
 /** The animated artwork on the cover: the template's own, or any of the others. */

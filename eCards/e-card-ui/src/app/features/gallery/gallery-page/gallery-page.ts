@@ -44,6 +44,7 @@ export class GalleryPage {
     { value: 'ELEGANT', key: 'ELEGANT' },
     { value: 'FUN', key: 'FUN' },
     { value: 'KIDS', key: 'KIDS' },
+    { value: 'BANTER', key: 'BANTER' },
   ];
   protected readonly occasions: Occasion[] = ['CHRISTMAS', 'NEW_YEAR'];
   protected readonly occasion = linkedSignal<Occasion>(() =>

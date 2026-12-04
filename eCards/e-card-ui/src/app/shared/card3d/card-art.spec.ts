@@ -16,6 +16,12 @@ describe('card art', () => {
       'champagne',
       'clock',
       'balloons',
+      'grumpy_cloud',
+      'raccoon',
+      'naughty_list',
+      'socks',
+      'resolutions',
+      'sleepy_moon',
     ];
     expect([...FRONT_ART_KEYS].sort()).toEqual([...offered].sort());
   });

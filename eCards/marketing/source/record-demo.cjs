@@ -8,7 +8,7 @@
 //   node marketing/source/record-demo.cjs vertical     (one format: vertical | landscape)
 //
 // Output: marketing/video/new-year/demo/ecards-new-year-demo-{lang}-{format}.mp4
-//         marketing/source/screens/phone-open-ny.png (for the full New Year promo)
+//         marketing/source/screens/phone-open-{ny,banter}.png (for the promo videos)
 //
 // Speak to type is shown with a stand-in recogniser that "hears" the scripted
 // message (a recording browser has no microphone); everything else is the app.
@@ -361,8 +361,20 @@ async function record({ lang, format }) {
   console.log(`  video/new-year/demo/${path.basename(out)}  (${duration.toFixed(1)} s, ${frames.length} frames)`);
 }
 
-// The phone screenshot of a New Year card opening, for the full New Year promo.
-async function phoneStill() {
+// Phone screenshots of a card opening, for the promo videos' "opens on any phone" scene.
+const STILLS = {
+  'phone-open-ny.png': {
+    slug: 'champagne-toast', to: 'Grandma', signature: 'Love, Sam', music: 'auld_lang_syne',
+    message: "Happy New Year! Here's to a wonderful 2027 together.",
+  },
+  'phone-open-banter.png': {
+    slug: 'festive-menace', to: 'Dan', signature: 'Your favourite sister, Sam', music: 'jingle_bells',
+    message: 'Hope Santa brings you everything you deserve. So, coal. Lots of coal. Love you really.',
+  },
+};
+
+async function phoneStill(name) {
+  const shot = STILLS[name];
   const browser = await chromium.launch({
     channel: 'msedge',
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -371,33 +383,32 @@ async function phoneStill() {
   await context.addInitScript(() => localStorage.setItem('ecards.language', 'en-GB'));
   const page = await context.newPage();
   await page.goto(UI);
-  // A New Year card made straight through the API, as a fresh guest.
-  const made = await page.evaluate(async (api) => {
+  // The card made straight through the API, as a fresh guest.
+  const made = await page.evaluate(async ([api, shot]) => {
     const guest = crypto.randomUUID();
     const h = { 'Content-Type': 'application/json', 'X-Guest-Token': guest };
-    const templates = (await (await fetch(`${api}/api/templates?occasion=NEW_YEAR`)).json())._data.templates;
-    const champagne = templates.find((t) => t.slug === 'champagne-toast');
-    const card = (await (await fetch(`${api}/api/cards`, { method: 'POST', headers: h, body: JSON.stringify({ templateId: champagne.id, language: 'en-GB' }) })).json())._data.card;
+    const templates = (await (await fetch(`${api}/api/templates`)).json())._data.templates;
+    const template = templates.find((t) => t.slug === shot.slug);
+    const card = (await (await fetch(`${api}/api/cards`, { method: 'POST', headers: h, body: JSON.stringify({ templateId: template.id, language: 'en-GB' }) })).json())._data.card;
     await fetch(`${api}/api/cards/${card.id}`, {
       method: 'PUT', headers: h,
-      body: JSON.stringify({ insideMessage: "Happy New Year! Here's to a wonderful 2027 together.", signature: 'Love, Sam', music: 'auld_lang_syne' }),
+      body: JSON.stringify({ insideMessage: shot.message, signature: shot.signature, music: shot.music }),
     });
     await fetch(`${api}/api/cards/${card.id}/checkout`, {
       method: 'POST', headers: h,
-      body: JSON.stringify({ currency: 'GBP', senderName: 'Sam', senderEmail: 'sam@example.com', recipients: [{ name: 'Grandma', email: 'grandma@example.com' }] }),
+      body: JSON.stringify({ currency: 'GBP', senderName: 'Sam', senderEmail: 'sam@example.com', recipients: [{ name: shot.to, email: 'friend@example.com' }] }),
     });
     const deliveries = (await (await fetch(`${api}/api/deliveries`, { headers: h })).json())._data.deliveries;
     return deliveries[0].viewPath;
-  }, API);
+  }, [API, shot]);
   await page.goto(`${UI}${made}?preview=true`);
   await page.locator('.ViewerPage-envelope').waitFor();
   await page.waitForTimeout(1200);
   await page.locator('.ViewerPage-envelope').click({ force: true });
   await page.waitForTimeout(9000);
-  const file = path.join(__dirname, 'screens', 'phone-open-ny.png');
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: path.join(__dirname, 'screens', name) });
   await browser.close();
-  console.log('  source/screens/phone-open-ny.png');
+  console.log(`  source/screens/${name}`);
 }
 
 (async () => {
@@ -407,7 +418,8 @@ async function phoneStill() {
     if (which === 'still') break;
     await record(job);
   }
-  if (!which || which === 'still' || which === 'en') await phoneStill();
+  // `still`: just the phone screenshots.
+  if (!which || which === 'still' || which === 'en') for (const name of Object.keys(STILLS)) await phoneStill(name);
 })().catch((error) => {
   console.error(error);
   process.exit(1);

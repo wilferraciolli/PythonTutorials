@@ -11,6 +11,7 @@ class TemplateCategory(str, Enum):
     FUN = "FUN"
     ELEGANT = "ELEGANT"
     KIDS = "KIDS"
+    BANTER = "BANTER"  # cheeky, rude-but-loving
 
 
 class FrontArt(str, Enum):
@@ -27,3 +28,9 @@ class FrontArt(str, Enum):
     CHAMPAGNE = "champagne"
     CLOCK = "clock"
     BALLOONS = "balloons"
+    GRUMPY_CLOUD = "grumpy_cloud"
+    RACCOON = "raccoon"
+    NAUGHTY_LIST = "naughty_list"
+    SOCKS = "socks"
+    RESOLUTIONS = "resolutions"
+    SLEEPY_MOON = "sleepy_moon"

@@ -35,10 +35,20 @@ print-ready PDFs, and the words to go with them.
 | `ny-story.png` | 1080×1920 | Stories / Reels cover |
 | `ny-facebook-ad.png` | 1200×628 | Facebook link post and ads, LinkedIn |
 
+### `images/banter-*`: Banter cards
+| File | Size | Use it for |
+|---|---|---|
+| `banter-post-launch.png` | 1080×1080 | Launch post: "For the friend who deserves it" |
+| `banter-portrait-designs.png` | 1080×1350 | The six designs, each with its one-liner |
+| `banter-post-tag.png` | 1080×1080 | "Tag the friend who's on the naughty list" |
+| `banter-story.png` | 1080×1920 | Stories / Reels cover |
+| `banter-facebook-ad.png` | 1200×628 | Facebook link post and ads, LinkedIn |
+
 ### `images/eur/`: euro edition
 The price-led images again, with euro prices only, for Ireland and the eurozone:
 `ig-post-launch`, `ig-portrait-phone`, `ig-portrait-designs`, `carousel-5`,
-`story-3-cta`, `facebook-ad`, `x-post`, `pinterest-pin`.
+`story-3-cta`, `facebook-ad`, `x-post`, `pinterest-pin`, and the price-led
+New Year (`ny-*`) and Banter (`banter-*`) images.
 
 ### `video/`
 | File | Size | Use it for |
@@ -83,6 +93,14 @@ highlights, YouTube, a pinned post, the website) rather than as cold ads.
 The microphone part uses scripted speech (a recording has no microphone);
 everything else is the app as it is.
 
+### `video/banter/`: Banter cards promo (24 s and 15 s)
+"For the friend who deserves it": the Festive Menace raccoon card opens in 3D,
+the six cheeky designs, Bah Humbug landing on Christmas morning.
+`ecards-promo-banter-vertical.mp4`, `-square.mp4`, `-landscape.mp4` (24 s),
+`ecards-promo-15s-banter-vertical.mp4`, `-square.mp4`, and
+`ecards-promo-15s-banter-eur-vertical.mp4` (euro prices).
+Captions and ads: `copy/banter-posts.md`.
+
 ### `video/loops/`: animated posts (8 s, with music)
 The key posts with the cards' animations running (twinkling lights, waving
 snowman, swinging bauble). Post them instead of the still image: feeds favour
@@ -108,6 +126,7 @@ printers too, with a thin white edge.
 | File | What |
 |---|---|
 | `new-year-posts.md` | The New Year plan (26 Dec–1 Jan), captions and ads |
+| `banter-posts.md` | Banter cards: launch captions, one line per design, Portuguese and Greek, ads |
 | `social-posts.md` | A posting calendar from 3 to 24 December, a caption for every image and video, hashtag sets, and replies to common questions |
 | `ad-copy.md` | Paid ads: Meta (Facebook/Instagram), Google Search (length-checked), TikTok, Pinterest |
 | `video-scripts.md` | The promo videos, plus 4 short scripts to film yourself on a phone |
@@ -122,6 +141,7 @@ card-drawing code, so the ads always show the real designs.
 # from eCards/
 node marketing/source/build.cjs           # images + PDFs (with the QR code)
 node marketing/source/build.cjs images    # just the images
+node marketing/source/build.cjs images banter   # only the images whose name starts with banter (or ny, ig-, ...)
 node marketing/source/build.cjs pdf       # just the PDFs
 node marketing/source/render-video.cjs    # all promo videos (about 6 minutes)
 node marketing/source/render-video.cjs landscape   # or one shape, one cut (full, short) or one edition (main, eur, audiences)

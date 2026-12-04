@@ -42,6 +42,7 @@ export const enGB = {
     ELEGANT: 'Elegant',
     FUN: 'Fun',
     KIDS: 'Kids',
+    BANTER: 'Banter',
   },
   font: {
     classic: 'Classic',
@@ -62,6 +63,12 @@ export const enGB = {
     champagne: 'Champagne',
     clock: 'Midnight clock',
     balloons: 'Balloons',
+    grumpy_cloud: 'Grumpy cloud',
+    raccoon: 'Cheeky raccoon',
+    naughty_list: 'Naughty list',
+    socks: 'Socks',
+    resolutions: 'Resolutions',
+    sleepy_moon: 'Sleepy moon',
     original: '(original)',
   },
   music: {

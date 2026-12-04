@@ -24,6 +24,9 @@
     radial-gradient(7px 3px at 91% 30%, #ffcf4a 60%, transparent), radial-gradient(4px 4px at 95% 80%, #5ce1e6 60%, transparent),
     radial-gradient(6px 3px at 6% 88%, #c3f73a 60%, transparent), radial-gradient(5px 5px at 46% 6%, #ffffff 60%, transparent);
     background-size: 50% 50%; opacity: .9; }
+  .cheeky { background: radial-gradient(ellipse at 70% 20%, #3a2e5c 0%, #1b1730 50%, #0b0913 100%); color: #fff; }
+  .lime { color: #c3f73a; }
+  .line { font-size: 20px; font-weight: 600; opacity: .85; text-align: center; margin-top: 6px; line-height: 1.3; }
   .tilt-l { transform: rotate(-7deg); }
   .tilt-r { transform: rotate(6deg); }
   .spread { display: flex; box-shadow: 0 30px 60px rgb(0 0 0 / 40%); }
@@ -345,6 +348,74 @@
   </div>
   <canvas class="card tilt-l" data-card="champagne-toast" style="position:absolute;width:210px;right:250px;top:150px"></canvas>
   <canvas class="card tilt-r" data-card="stroke-of-midnight" style="position:absolute;width:210px;right:40px;top:100px"></canvas>
+  <div class="foot" style="padding:0 56px 30px;font-size:22px"><span class="logo" data-brand="name" style="font-size:32px"></span><span></span></div>
+</section>
+
+<!-- ===================== Banter ===================== -->
+
+<!-- B1. Square launch -->
+<section class="ad cheeky" id="banter-post-launch" style="width:1080px;height:1080px">
+  <div style="position:absolute;left:64px;top:96px;width:470px">
+    <span class="badge" style="background:#c3f73a;color:#1b1730;font-size:24px">New: Banter cards 😈</span>
+    <h1 style="font-size:80px;margin-top:30px">For the friend who <em class="lime">deserves it.</em></h1>
+    <p style="font-size:32px;line-height:1.35;margin:30px 0 0;opacity:.92">Cheeky Christmas cards that open in 3D. Rude, but loving.</p>
+    <p style="margin-top:40px"><span class="pill" style="font-size:34px;background:#fff;color:#1b1730">From <span data-brand="priceFrom.gbp"></span></span></p>
+  </div>
+  <canvas class="card tilt-r" data-card="bah-humbug" style="position:absolute;width:270px;right:250px;top:500px"></canvas>
+  <canvas class="card tilt-l" data-card="festive-menace" style="position:absolute;width:360px;right:46px;top:190px"></canvas>
+  <div class="foot"><span class="logo" data-brand="name"></span><span data-brand="siteUrl"></span></div>
+</section>
+
+<!-- B2. Portrait: the six designs, each with its line -->
+<section class="ad cheeky" id="banter-portrait-designs" style="width:1080px;height:1350px">
+  <div style="text-align:center;padding-top:64px">
+    <h1 style="font-size:76px">Not everyone gets a <em class="lime">soppy card.</em></h1>
+  </div>
+  <div style="position:absolute;left:80px;right:80px;top:250px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 50px">
+    <div><canvas class="card" data-card="bah-humbug" style="width:100%"></canvas><div class="label">Bah Humbug</div><div class="line">For the one who "doesn't even like Christmas"</div></div>
+    <div><canvas class="card" data-card="festive-menace" style="width:100%"></canvas><div class="label">Festive Menace</div><div class="line">You know who ate the last mince pie</div></div>
+    <div><canvas class="card" data-card="naughty-list" style="width:100%"></canvas><div class="label">Naughty List</div><div class="line">For the one who's on it every single year</div></div>
+    <div><canvas class="card" data-card="socks-again" style="width:100%"></canvas><div class="label">Socks Again</div><div class="line">The gift that keeps on giving</div></div>
+    <div><canvas class="card" data-card="same-you" style="width:100%"></canvas><div class="label">Same You</div><div class="line">For the one who'll never change (good)</div></div>
+    <div><canvas class="card" data-card="party-animal" style="width:100%"></canvas><div class="label">Party Animal</div><div class="line">Asleep before the countdown</div></div>
+  </div>
+  <div class="foot"><span class="logo" data-brand="name"></span><span><span data-brand="priceFrom.gbp"></span> · <span data-brand="priceFrom.eur"></span> per card</span></div>
+</section>
+
+<!-- B3. Square: tag a friend -->
+<section class="ad cheeky" id="banter-post-tag" style="width:1080px;height:1080px">
+  <div style="position:absolute;left:64px;top:110px;width:560px">
+    <h1 style="font-size:76px">Tag the friend who's <em class="lime">on the naughty list.</em> 👇</h1>
+    <p style="font-size:34px;line-height:1.4;opacity:.9;margin:30px 0 40px">Then send them the card. It opens in 3D, plays a carol and says what you really think.</p>
+    <span class="chip" style="font-size:30px">😈 Rude, but loving</span>
+  </div>
+  <canvas class="card tilt-r" data-card="naughty-list" style="position:absolute;width:360px;right:60px;top:270px"></canvas>
+  <div class="foot"><span class="logo" data-brand="name"></span><span data-brand="siteUrl"></span></div>
+</section>
+
+<!-- B4. Story / Reels cover -->
+<section class="ad cheeky" id="banter-story" style="width:1080px;height:1920px">
+  <div style="text-align:center;padding-top:300px">
+    <h1 style="font-size:88px;padding:0 60px">Merry Christmas, <em class="lime">you menace.</em> 🦝</h1>
+    <p style="font-size:44px;margin:30px 0 0;opacity:.92">Cheeky cards that open in 3D.</p>
+  </div>
+  <canvas class="card tilt-l" data-card="socks-again" style="position:absolute;width:380px;left:140px;top:800px"></canvas>
+  <canvas class="card tilt-r" data-card="festive-menace" style="position:absolute;width:380px;right:140px;top:760px"></canvas>
+  <div style="position:absolute;left:0;right:0;top:1420px;text-align:center">
+    <div style="font-size:54px;font-weight:900">From <span data-brand="priceFrom.gbp"></span> · <span data-brand="priceFrom.eur"></span></div>
+    <div style="margin-top:30px"><span class="pill" style="font-size:46px;background:#fff;color:#1b1730" data-brand="siteUrl"></span></div>
+  </div>
+</section>
+
+<!-- B5. Facebook / Instagram feed ad, landscape -->
+<section class="ad cheeky" id="banter-facebook-ad" style="width:1200px;height:628px">
+  <div style="position:absolute;left:56px;top:70px;width:540px">
+    <h1 style="font-size:58px">For the friend who <em class="lime">deserves it.</em> 😈</h1>
+    <p style="font-size:26px;opacity:.9;margin:22px 0 28px">Cheeky Christmas cards that open in 3D, with music and your own message.</p>
+    <span class="pill" style="font-size:26px">From <span data-brand="priceFrom.gbp"></span> · <span data-brand="priceFrom.eur"></span></span>
+  </div>
+  <canvas class="card tilt-l" data-card="bah-humbug" style="position:absolute;width:210px;right:250px;top:150px"></canvas>
+  <canvas class="card tilt-r" data-card="festive-menace" style="position:absolute;width:210px;right:40px;top:100px"></canvas>
   <div class="foot" style="padding:0 56px 30px;font-size:22px"><span class="logo" data-brand="name" style="font-size:32px"></span><span></span></div>
 </section>
 

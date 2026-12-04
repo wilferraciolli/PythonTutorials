@@ -8,11 +8,15 @@ def new_year_templates(client) -> list[dict]:
 
 def test_new_year_designs_are_listed_separately(client):
     templates = new_year_templates(client)
-    assert [t["slug"] for t in templates] == ["midnight-fireworks", "champagne-toast", "stroke-of-midnight", "party-balloons"]
+    assert [t["slug"] for t in templates] == [
+        "midnight-fireworks", "champagne-toast", "stroke-of-midnight", "party-balloons", "same-you", "party-animal",
+    ]
     assert {t["occasion"] for t in templates} == {"NEW_YEAR"}
-    assert {t["config"]["frontArt"] for t in templates} == {"fireworks", "champagne", "clock", "balloons"}
+    assert {t["config"]["frontArt"] for t in templates} == {
+        "fireworks", "champagne", "clock", "balloons", "resolutions", "sleepy_moon",
+    }
     christmas = client.get("/api/templates", params={"occasion": "CHRISTMAS"}).json()["_data"]["templates"]
-    assert len(christmas) == 8
+    assert len(christmas) == 12
 
 
 def test_a_new_year_card_with_auld_lang_syne_is_emailed_as_a_new_year_card(client, emails):

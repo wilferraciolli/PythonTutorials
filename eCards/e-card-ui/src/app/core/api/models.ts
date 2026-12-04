@@ -21,8 +21,14 @@ export type FrontArt =
   | 'fireworks'
   | 'champagne'
   | 'clock'
-  | 'balloons';
-export type TemplateCategory = 'CLASSIC' | 'FUN' | 'ELEGANT' | 'KIDS';
+  | 'balloons'
+  | 'grumpy_cloud'
+  | 'raccoon'
+  | 'naughty_list'
+  | 'socks'
+  | 'resolutions'
+  | 'sleepy_moon';
+export type TemplateCategory = 'CLASSIC' | 'FUN' | 'ELEGANT' | 'KIDS' | 'BANTER';
 export type MediaKind = 'IMAGE' | 'ANIMATION' | 'AUDIO';
 export type MusicTrack =
   | 'jingle_bells'
