@@ -1,5 +1,6 @@
 import json
 import logging
+from dataclasses import dataclass
 from datetime import date
 from typing import Callable, Optional
 from uuid import uuid4
@@ -9,12 +10,14 @@ from wiltech_labs_ai import FallbackAI, FallbackReply
 from wiltech_labs_core import InvalidInputError, NotConfiguredError, UpstreamError
 from wiltech_labs_rest import Message, MessageType, NoMetadata, utc_now
 
-from cvs.anonymise import anonymise as anonymise_cv
-from cvs.checks import review
-from cvs.documents import Route, docx_text, plain_text, route
+from cvs.checks import (TOTALS_METHOD, TOTALS_NOTE, current_positions, experience_totals, keep_stated,
+                        overlapping_roles, processing_warnings)
+from cvs.documents import DocxText, Route, docx_text, plain_text, route
 from cvs.fields import CvFields, describe
+from cvs.integrity import instruction_like, sanitise
 from cvs.ocr_client import OcrClient
-from cvs.schemas import CvDTO, CvResponse, ExperienceDTO
+from cvs.redaction import RedactProfile, redact
+from cvs.schemas import CvDTO, CvResponse, DocumentChecksDTO, ExperienceTotalsDTO, RedactionDTO
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +32,18 @@ SYSTEM_PROMPT = (
     "employers, titles and qualifications exactly. Write dates as YYYY-MM, or YYYY when the CV gives only the "
     'year; for an ongoing role set "current": true and "end": null. List jobs and education most recent first. '
     "Never include date of birth, age, gender, marital status, nationality, religion, health or photos, even if "
-    "the CV states them. Don't rate, score or judge the candidate."
+    "the CV states them. Only give what the CV itself says: the headline, summary and each skill's evidence in "
+    "the CV's own words, and no skills or seniority inferred from job titles. Don't rate, score or judge the "
+    "candidate."
 )
+
+
+@dataclass(frozen=True)
+class ParseOptions:
+    redact: RedactProfile = RedactProfile.NONE
+    mask_sensitive: bool = False
+    experience_totals: bool = False
+    document_checks: bool = False
 
 
 def _parse_object(text: str) -> dict:
@@ -64,11 +77,20 @@ class CvService:
             self,
             text: Optional[str],
             file: Optional[tuple[str, str, bytes]],
-            anonymise: bool,
+            options: ParseOptions = ParseOptions(),
     ) -> tuple[CvDTO, list[Message]]:
         if (text is None) == (file is None):
             raise InvalidInputError("Send either a `file` or `text`, not both.")
-        source, text_source = (text, "TEXT") if text is not None else await self._read(*file)
+        docx: Optional[DocxText] = None
+        if text is not None:
+            source, text_source = text, "TEXT"
+        else:
+            read, text_source = await self._read(*file)
+            if isinstance(read, DocxText):
+                docx, source = read, read.text
+            else:
+                source = read
+        source, zero_width = sanitise(source)
 
         if not source.strip():
             raise InvalidInputError("No text was found in the CV.")
@@ -76,28 +98,48 @@ class CvService:
             raise InvalidInputError(f"The CV's text is longer than {MAX_TEXT_CHARS} characters.")
 
         cv, reply = await self._ask(source)
-        checked = review(cv, self._today())
-        if anonymise:
-            cv = anonymise_cv(cv)
+        today = self._today()
+        cv, not_stated = keep_stated(cv, source)
+        warnings = processing_warnings(cv, today) + not_stated
+
+        totals = None
+        if options.experience_totals:
+            counted = experience_totals(cv, today)
+            totals = ExperienceTotalsDTO(total_months=counted.total_months,
+                                         total_years=round(counted.total_months / 12, 1),
+                                         per_role_months=counted.per_role_months,
+                                         method=TOTALS_METHOD, note=TOTALS_NOTE)
+        checks = None
+        if options.document_checks:
+            checks = DocumentChecksDTO(
+                hidden_text_runs=docx.hidden_runs if docx else None,
+                white_text_runs=docx.white_runs if docx else None,
+                zero_width_characters=zero_width,
+                instruction_like=instruction_like(source),
+                overlapping_dates=overlapping_roles(cv, today),
+            )
+        # Positions are read before redaction, which leaves job titles and employers alone anyway.
+        positions = current_positions(cv)
+        cv, removed = redact(cv, options.redact, options.mask_sensitive)
 
         dto = CvDTO(
-            id=str(uuid4()), fields=cv,
-            experience=ExperienceDTO(total_months=checked.total_months,
-                                     total_years=round(checked.total_months / 12, 1),
-                                     current_role=None if anonymise else checked.current_role),
-            validated=not checked.issues, issues=checked.issues, anonymised=anonymise,
+            id=str(uuid4()), fields=cv, current_positions=positions,
+            validated=not warnings, processing_warnings=warnings,
+            experience_totals=totals, document_checks=checks,
+            redaction=RedactionDTO(profile=options.redact, mask_sensitive=options.mask_sensitive, removed=removed),
             text_source=text_source, text_chars=len(source),
             provider=reply.provider, model=reply.model, created_date=utc_now(),
         )
         messages = []
-        if checked.issues:
-            messages.append(Message(type=MessageType.WARNING, value="Some details need a look; see `issues`."))
+        if warnings:
+            messages.append(Message(type=MessageType.WARNING,
+                                    value="Some details need a look; see `processing_warnings`."))
         if reply.fell_back:
             messages.append(Message(type=MessageType.INFO,
                                     value=f"Answered by {reply.provider}; {', '.join(reply.failed)} was unavailable."))
         return dto, messages
 
-    async def _read(self, name: str, mime_type: str, content: bytes) -> tuple[str, str]:
+    async def _read(self, name: str, mime_type: str, content: bytes) -> tuple[str | DocxText, str]:
         match route(name, mime_type):
             case Route.DOCX:
                 return docx_text(content), "DOCX"

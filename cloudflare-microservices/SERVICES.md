@@ -591,9 +591,11 @@ keyword. It can optionally summarise each item through #11.
 
 **What it does:** Give it a CV (DOCX, PDF, image or plain text) and get structured
 JSON: contact details, links, experience, education, skills, languages and
-certifications. Dates are normalised to `YYYY-MM` in several languages, total
-experience is computed in Python with overlapping jobs counted once, and an
-`anonymise` option removes the candidate's identity for blind screening.
+certifications. Dates are normalised to `YYYY-MM` in several languages. It returns
+only what the CV states. Options: `redact` profiles (MINIMAL, NAME_BLIND,
+AGE_BLIND, DE, BR) and `mask_sensitive` for data minimisation, opt-in
+`experience_totals` (plain arithmetic), and opt-in `document_checks` (hidden
+text, lines aimed at AI screeners, overlapping dates), stated as facts.
 
 **Why it's separate from #3:** it's sold to a different buyer (job boards, ATS
 and recruitment tools), and it promises that **the CV is never stored**. It also

@@ -95,7 +95,25 @@
                   "disabled": false
                 },
                 {
-                  "key": "anonymise",
+                  "key": "redact",
+                  "type": "text",
+                  "value": "NONE",
+                  "disabled": true
+                },
+                {
+                  "key": "mask_sensitive",
+                  "type": "text",
+                  "value": "False",
+                  "disabled": true
+                },
+                {
+                  "key": "experience_totals",
+                  "type": "text",
+                  "value": "False",
+                  "disabled": true
+                },
+                {
+                  "key": "document_checks",
                   "type": "text",
                   "value": "False",
                   "disabled": true

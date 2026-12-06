@@ -136,10 +136,27 @@
             "title": "Text",
             "description": "The CV's text, instead of a file"
           },
-          "anonymise": {
+          "redact": {
+            "$ref": "#/components/schemas/RedactProfile",
+            "description": "Pseudonymise for blind screening and data minimisation: MINIMAL (name, contact details, links, personal details), NAME_BLIND (+ location), AGE_BLIND (+ education dates), DE (as AGE_BLIND), BR (+ CPF and RG numbers). The result is still personal data",
+            "default": "NONE"
+          },
+          "mask_sensitive": {
             "type": "boolean",
-            "title": "Anonymise",
-            "description": "Remove name, contact details and links, for blind screening",
+            "title": "Mask Sensitive",
+            "description": "Replace sentences about health, religion, union membership or sexual orientation (GDPR Art. 9, LGPD Art. 11) with [sensitive: <category>]. Best effort",
+            "default": false
+          },
+          "experience_totals": {
+            "type": "boolean",
+            "title": "Experience Totals",
+            "description": "Add months of experience worked out from the stated dates. Arithmetic, not an assessment: don't use it as the sole reason to reject anyone",
+            "default": false
+          },
+          "document_checks": {
+            "type": "boolean",
+            "title": "Document Checks",
+            "description": "Add facts about the document: hidden or white DOCX text, invisible characters, lines addressed to an AI, overlapping job dates",
             "default": false
           }
         },
@@ -196,25 +213,49 @@
           "fields": {
             "$ref": "#/components/schemas/CvFields"
           },
-          "experience": {
-            "$ref": "#/components/schemas/ExperienceDTO"
-          },
-          "validated": {
-            "type": "boolean",
-            "title": "Validated",
-            "description": "True when nothing in `issues` needs a look"
-          },
-          "issues": {
+          "current_positions": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "Issues",
-            "description": "Dates or details that don't make sense, for a person to review"
+            "title": "Current Positions",
+            "description": "Jobs the CV states as ongoing, as 'title at employer'"
           },
-          "anonymised": {
+          "validated": {
             "type": "boolean",
-            "title": "Anonymised"
+            "title": "Validated",
+            "description": "True when `processing_warnings` is empty"
+          },
+          "processing_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Processing Warnings",
+            "description": "Problems with the extraction for a person to check; never about the candidate"
+          },
+          "experience_totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceTotalsDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document_checks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentChecksDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redaction": {
+            "$ref": "#/components/schemas/RedactionDTO"
           },
           "text_source": {
             "type": "string",
@@ -242,10 +283,10 @@
         "required": [
           "id",
           "fields",
-          "experience",
+          "current_positions",
           "validated",
-          "issues",
-          "anonymised",
+          "processing_warnings",
+          "redaction",
           "text_source",
           "text_chars",
           "provider",
@@ -295,7 +336,7 @@
               }
             ],
             "title": "Headline",
-            "description": "the professional title under the name"
+            "description": "the title the candidate wrote under their name, word for word; else null"
           },
           "email": {
             "anyOf": [
@@ -347,7 +388,8 @@
                 "type": "null"
               }
             ],
-            "title": "Summary"
+            "title": "Summary",
+            "description": "the candidate's own profile/summary text, word for word; else null"
           },
           "experience": {
             "items": {
@@ -367,10 +409,11 @@
           },
           "skills": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/Skill"
             },
             "type": "array",
-            "title": "Skills"
+            "title": "Skills",
+            "description": "only skills the CV states; never inferred from job titles"
           },
           "languages": {
             "items": {
@@ -389,6 +432,63 @@
         },
         "type": "object",
         "title": "CvFields"
+      },
+      "DocumentChecksDTO": {
+        "properties": {
+          "hidden_text_runs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden Text Runs",
+            "description": "DOCX only: pieces of hidden or 2pt-and-smaller text, left out before reading"
+          },
+          "white_text_runs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "White Text Runs",
+            "description": "DOCX only: pieces of white text, kept (they can be legitimate on a coloured background)"
+          },
+          "zero_width_characters": {
+            "type": "integer",
+            "title": "Zero Width Characters",
+            "description": "Invisible characters removed before reading"
+          },
+          "instruction_like": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Instruction Like",
+            "description": "Lines of the CV that address an AI, shortened"
+          },
+          "overlapping_dates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Overlapping Dates",
+            "description": "Jobs whose stated dates overlap; holding jobs at once is normal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zero_width_characters",
+          "instruction_like",
+          "overlapping_dates"
+        ],
+        "title": "DocumentChecksDTO",
+        "description": "Only with `document_checks=true`. Facts about the document, not judgements about the candidate."
       },
       "Education": {
         "properties": {
@@ -465,7 +565,7 @@
         "type": "object",
         "title": "Education"
       },
-      "ExperienceDTO": {
+      "ExperienceTotalsDTO": {
         "properties": {
           "total_months": {
             "type": "integer",
@@ -476,25 +576,40 @@
             "type": "number",
             "title": "Total Years"
           },
-          "current_role": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Current Role",
-            "description": "The first ongoing job, as 'title at employer'"
+          "per_role_months": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Per Role Months",
+            "description": "Months for each job in `fields.experience`, in the same order; null when it has no usable dates"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
           }
         },
         "type": "object",
         "required": [
           "total_months",
-          "total_years"
+          "total_years",
+          "per_role_months",
+          "method",
+          "note"
         ],
-        "title": "ExperienceDTO"
+        "title": "ExperienceTotalsDTO",
+        "description": "Only with `experience_totals=true`. Arithmetic over stated dates, never an assessment."
       },
       "HTTPValidationError": {
         "properties": {
@@ -619,7 +734,20 @@
               }
             ],
             "title": "Level",
-            "description": "as written, e.g. native, fluent, C1"
+            "description": "only as the CV states it, e.g. native, fluent, C1; else null"
+          },
+          "cefr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cefr",
+            "description": "A1-C2, only when the CV itself uses that scale",
+            "derived": true
           }
         },
         "type": "object",
@@ -658,6 +786,73 @@
         "type": "object",
         "title": "NoMetadata",
         "description": "`_metadata` for a response whose fields have no client rules: `{}`."
+      },
+      "RedactProfile": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "MINIMAL",
+          "NAME_BLIND",
+          "AGE_BLIND",
+          "DE",
+          "BR"
+        ],
+        "title": "RedactProfile"
+      },
+      "RedactionDTO": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/RedactProfile"
+          },
+          "mask_sensitive": {
+            "type": "boolean",
+            "title": "Mask Sensitive"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed",
+            "description": "What was removed or replaced, so a reviewer can see what happened"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "mask_sensitive",
+          "removed"
+        ],
+        "title": "RedactionDTO"
+      },
+      "Skill": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence",
+            "description": "the CV's exact words that state this skill, at most 100 characters"
+          }
+        },
+        "type": "object",
+        "title": "Skill"
       },
       "ValidationError": {
         "properties": {

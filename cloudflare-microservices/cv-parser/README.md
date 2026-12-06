@@ -11,7 +11,18 @@ for job boards, applicant tracking systems and recruitment tools.
 Form fields:
 
 - **either** `file`: DOCX, PDF, image, or `.txt` / `.md`; **or** `text`, the CV's text.
-- `anonymise` (default `false`): remove the candidate's identity, for blind screening.
+- `redact` (default `NONE`): pseudonymise for blind screening and data minimisation. Each profile includes
+  the one before it:
+  - `MINIMAL`: name, email, phone and links are removed. In free text, emails, links, phone numbers, the name
+    and personal details (date of birth, age, marital status, nationality) are replaced.
+  - `NAME_BLIND` (UK name-blind hiring): also the location.
+  - `AGE_BLIND`: also education dates, which reveal age.
+  - `DE`: the same as `AGE_BLIND`.
+  - `BR`: `AGE_BLIND` plus CPF and RG numbers.
+- `mask_sensitive` (default `false`): replaces sentences about health, religion, union membership or sexual
+  orientation with `[sensitive: <category>]`. This is keyword-based and best effort.
+- `experience_totals` (default `false`): adds months of experience worked out from the stated dates.
+- `document_checks` (default `false`): adds facts about the document (see step 6 below).
 
 ```powershell
 curl.exe -H "X-Api-Key: wtk_..." -F "file=@ada.docx" http://127.0.0.1:8001/api/cvs
@@ -36,15 +47,16 @@ curl.exe -H "X-Api-Key: wtk_..." -F "file=@ada.docx" http://127.0.0.1:8001/api/c
         ],
         "education": [{ "institution": "University of London", "qualification": "BSc",
                         "field_of_study": "Mathematics", "start": "2013", "end": "2016", "grade": null }],
-        "skills": ["Python", "SQL"],
-        "languages": [{ "language": "Portuguese", "level": "B2" }],
+        "skills": [{ "name": "Python", "evidence": "Skills: Python, SQL" }, { "name": "SQL", "evidence": null }],
+        "languages": [{ "language": "Portuguese", "level": "B2", "cefr": "B2" }],
         "certifications": []
       },
-      "experience": { "total_months": 120, "total_years": 10.0,
-                      "current_role": "Senior Data Engineer at Analytical Engines Ltd" },
+      "current_positions": ["Senior Data Engineer at Analytical Engines Ltd"],
       "validated": true,
-      "issues": [],
-      "anonymised": false,
+      "processing_warnings": [],
+      "experience_totals": null,
+      "document_checks": null,
+      "redaction": { "profile": "NONE", "mask_sensitive": false, "removed": [] },
       "text_source": "DOCX",
       "text_chars": 2140,
       "provider": "groq", "model": "llama-3.3-70b-versatile",
@@ -73,17 +85,27 @@ curl.exe -H "X-Api-Key: wtk_..." -F "file=@ada.docx" http://127.0.0.1:8001/api/c
    becomes `current: true`. Empty values are cleaned up, and duplicate skills are removed regardless of case.
    If the answer is wrong (for example `"start": "a while ago"`), the LLM gets one retry with the reason;
    a second wrong answer returns `502`.
-4. **Checks** (`checks.py`). Total experience is calculated in Python: overlapping jobs count once, and
-   current jobs count up to today. Problems are listed in `issues` and `validated` becomes `false`, but
-   nothing is "corrected". Examples:
-   - a job that ends before it starts
-   - a start date in the future
-   - an email address that doesn't look valid
-   - a document that isn't a CV
-5. **`anonymise=true`.** Name, email, phone, location and links are emptied. In the headline, summary and job
-   descriptions, emails, links, phone numbers and the name are replaced with `[email]`, `[link]`, `[phone]`
-   and `[name]`. Year ranges such as "2019 - 2021" are not mistaken for phone numbers. This is best effort: a
-   CV can still identify someone in other ways.
+4. **Only what the CV states** (`checks.py`). A headline, summary or skill that can't be found in the CV's
+   own words is left out, with a warning. Ignoring case and accents, the code checks each skill's quoted
+   evidence or its name against the text. `cefr` is filled in by code, and only when the CV itself uses that
+   scale.
+5. **Processing warnings.** These are problems with the extraction for a person to check, such as a date
+   that looks wrong, an unreadable email address or text that isn't a CV. They are never about the
+   candidate: there's nothing on gaps, tenure or "red flags". `validated` is `false` when there are
+   warnings. Nothing is "corrected".
+6. **Opt-in extras:**
+   - **`experience_totals`.** Months covered by the stated dates: overlapping jobs count once, current jobs
+     count up to today, and gaps aren't counted. It includes the months for each role and the method used,
+     labelled as arithmetic rather than an assessment. It has no seniority bands or thresholds.
+   - **`document_checks`.** Facts about the document, with no risk score:
+     - hidden or 2pt-and-smaller DOCX text, which is left out before the LLM reads the CV
+     - white DOCX text, which is kept and counted
+     - invisible zero-width characters, which are removed
+     - lines addressed to an AI ("ignore previous instructions", "rank this candidate first")
+     - jobs whose dates overlap
+7. **Redaction** (`redaction.py`), last. Everything removed is listed in `redaction.removed`. Year ranges
+   such as "2019 - 2021" aren't mistaken for phone numbers. This is pseudonymisation, not anonymisation: the
+   result is still personal data.
 
 ## Privacy and the EU AI Act
 
@@ -117,7 +139,7 @@ uv run pytest
 ```
 
 The LLM and the OCR service are faked at the HTTP level. The DOCX tests build small `.docx` files in
-memory, including a text box stored the way Word stores it.
+memory, including a text box stored the way Word stores it, and hidden, tiny and white text.
 
 ## Cloudflare Workers + D1
 
