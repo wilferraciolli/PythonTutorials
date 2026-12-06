@@ -2,7 +2,7 @@
 
 Small, reusable HTTP services that deploy for free on Cloudflare Python
 Workers and can be called from any app. [`SERVICES.md`](SERVICES.md) is the
-catalogue: 19 services, their backends, and the build order.
+catalogue: 20 services, their backends, and the build order.
 
 Each service is a standalone app in its own folder, with its own
 `pyproject.toml`, `uv.lock`, `wrangler.jsonc` and README. They share no code
@@ -40,6 +40,7 @@ generated from their OpenAPI specs, with tests and request chaining.
 | 17 | Text-to-Speech (#9) | [`text-to-speech/`](text-to-speech/) | ✅ Built and tested locally (Workers AI Aura or a home TTS server) |
 | 18 | HTML/URL → PDF & Screenshot (#5) | [`html-to-pdf/`](html-to-pdf/) | ✅ Built and tested locally (Browser Rendering or Gotenberg) |
 | 19 | Image Toolkit (#6) | [`image-toolkit/`](image-toolkit/) | ✅ Built and tested locally (Images binding or imgproxy) |
+| 20 | CV Parser (#20) | [`cv-parser/`](cv-parser/) | ✅ Built and tested locally (calls the OCR service for PDFs; needs a Groq key) |
 
 "Tested locally" means the tests pass and the app works under uvicorn. On
 2026-12-03 every service also started under `pywrangler dev` (the real

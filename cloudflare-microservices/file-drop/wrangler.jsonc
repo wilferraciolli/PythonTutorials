@@ -7,7 +7,7 @@
 	// Hourly: entry.py's scheduled() deletes expired and used-up drops.
 	"triggers": { "crons": ["0 * * * *"] },
 	"vars": {
-		"PUBLIC_BASE_URL": "https://file-drop.<your-subdomain>.workers.dev"
+		"PUBLIC_BASE_URL": "https://file-drop.wiliam334.workers.dev"
 	},
 	// Create once with `npx wrangler r2 bucket create file-drop`.
 	"r2_buckets": [
@@ -18,7 +18,7 @@
 		{
 			"binding": "DB",
 			"database_name": "file-drop-db",
-			"database_id": "<paste the id from wrangler d1 create>"
+			"database_id": "bdb28006-daec-452a-a7b5-90d3222dc474"
 		}
 	]
 }

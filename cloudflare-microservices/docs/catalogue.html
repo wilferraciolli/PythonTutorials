@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloudflare Microservices: Service Catalogue</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root {
+    --ink: #1d2433; --muted: #5b6478; --line: #e3e6ee; --soft: #f5f7fb;
+    --accent: #f38020; --accent-soft: #fff3e8;
+    --docs: #3b6fd8; --web: #1f9d74; --media: #a24bc9; --ops: #c4553a;
+  }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); margin: 0; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  code { font: 8.6pt Consolas, "Cascadia Mono", monospace; background: var(--soft); padding: 0 3px; border-radius: 3px; }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+  .cover .band { height: 8px; background: linear-gradient(90deg, var(--accent), #faae40); border-radius: 4px; }
+  .cover h1 { font-size: 34pt; font-weight: 700; letter-spacing: -0.5px; margin-top: 50mm; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin-top: 6mm; max-width: 140mm; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 18mm; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 5mm; }
+  .stat b { display: block; font-size: 24pt; color: var(--accent); line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 9pt; }
+  .cover .foot { color: var(--muted); font-size: 9pt; border-top: 1px solid var(--line); padding-top: 4mm; }
+
+  /* Sections */
+  section { margin-top: 9mm; }
+  section.page { page-break-before: always; margin-top: 0; }
+  .keep { page-break-inside: avoid; break-inside: avoid; }
+  .section-head { display: flex; align-items: center; gap: 3mm; margin-bottom: 5mm; }
+  .section-head .dot { width: 12px; height: 12px; border-radius: 3px; }
+  .section-head h2 { font-size: 18pt; }
+  .section-head p { margin: 0 0 0 auto; color: var(--muted); font-size: 9pt; }
+  h2.plain { font-size: 18pt; margin-bottom: 4mm; }
+  p.lead { color: var(--muted); margin: 0 0 5mm; }
+
+  /* Overview table */
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 2mm 2mm; }
+  td { border-bottom: 1px solid var(--line); padding: 1.8mm 2mm; vertical-align: top; }
+  td.name { font-weight: 600; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 600; padding: 0 2mm; border-radius: 3px; color: #fff; }
+  .t-docs { background: var(--docs); } .t-web { background: var(--web); } .t-media { background: var(--media); } .t-ops { background: var(--ops); }
+
+  /* Service cards */
+  .card { border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 6px;
+          padding: 4mm 5mm; margin-bottom: 5mm; page-break-inside: avoid; }
+  .card h3 { font-size: 13pt; display: flex; align-items: baseline; gap: 3mm; }
+  .card h3 small { font: 8.5pt Consolas, monospace; color: var(--muted); font-weight: 400; }
+  .card .tagline { color: var(--muted); margin: 1mm 0 2.5mm; }
+  .card ul { margin: 0 0 2.5mm; padding-left: 5mm; }
+  .card li { margin: 0.6mm 0; }
+  .card .meta { display: grid; grid-template-columns: 22mm 1fr; gap: 1mm 3mm; font-size: 8.8pt;
+                background: var(--soft); border-radius: 4px; padding: 2.5mm 3mm; }
+  .card .meta dt { color: var(--muted); font-weight: 600; }
+  .card .meta dd { margin: 0; }
+  .new { background: var(--accent); color: #fff; font-size: 7.5pt; font-weight: 700; padding: 0 2mm; border-radius: 3px; }
+
+  .docs { --c: var(--docs); } .web { --c: var(--web); } .media { --c: var(--media); } .ops { --c: var(--ops); }
+
+  /* Conventions page */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 4mm 5mm; page-break-inside: avoid; }
+  .box h3 { font-size: 11pt; margin-bottom: 2mm; }
+  .box ul { margin: 0; padding-left: 5mm; }
+  pre.flow { font: 9pt Consolas, monospace; background: var(--soft); padding: 4mm; border-radius: 6px; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="band"></div>
+  <div>
+    <h1>Cloudflare Microservices</h1>
+    <div class="sub">Service catalogue: 19 small, reusable HTTP services that run free on Cloudflare
+      Python Workers and can be called from any app.</div>
+    <div class="stats">
+      <div class="stat"><b>19</b><span>services</span></div>
+      <div class="stat"><b>405</b><span>tests passing</span></div>
+      <div class="stat"><b>19/19</b><span>start in Cloudflare's runtime (workerd)</span></div>
+      <div class="stat"><b>Free</b><span>to run, on free tiers</span></div>
+    </div>
+  </div>
+  <div class="foot">WilTech Labs · December 2026 · Python (FastAPI) as the glue; the heavy lifting goes to
+    free backends such as Workers AI, Groq, Gemini, OCR.space, Browser Rendering, or a home server behind a Cloudflare Tunnel.</div>
+</div>
+
+<!-- ================= OVERVIEW ================= -->
+<section style="margin-top:0">
+  <h2 class="plain">At a glance</h2>
+  <p class="lead">Every service is a standalone app with its own README, tests, Dockerfile and Cloudflare
+    config. Pick only the ones an app needs.</p>
+  <table>
+    <tr><th>Service</th><th>Group</th><th>In a sentence</th><th>Needs</th></tr>
+    <tr><td class="name">doc-to-markdown</td><td><span class="tag t-docs">Docs</span></td><td>PDF, Office, HTML, CSV or image in; clean Markdown out</td><td>Cloudflare account</td></tr>
+    <tr><td class="name">ocr-service</td><td><span class="tag t-docs">Docs</span></td><td>PDF or image in; text out, page by page</td><td>Groq, Gemini or OCR.space key</td></tr>
+    <tr><td class="name">invoice-extractor</td><td><span class="tag t-docs">Docs</span></td><td>Invoice, receipt or business card in; validated JSON fields out</td><td>Groq key (+ ocr-service)</td></tr>
+    <tr><td class="name">text-intelligence</td><td><span class="tag t-docs">Docs</span></td><td>Summaries, sentiment, classification, PII redaction, entities, keywords</td><td>Groq key</td></tr>
+    <tr><td class="name">translation</td><td><span class="tag t-docs">Docs</span></td><td>Strings and whole i18n files translated, placeholders kept</td><td>Groq key or Workers AI</td></tr>
+    <tr><td class="name">semantic-search</td><td><span class="tag t-docs">Docs</span></td><td>Search documents by meaning and words, with cited answers (RAG)</td><td>Cloudflare account, Groq for answers</td></tr>
+    <tr><td class="name">web-reader</td><td><span class="tag t-web">Web</span></td><td>URL in; clean Markdown, metadata, links or LLM-extracted fields out</td><td>Nothing (Groq for JSON)</td></tr>
+    <tr><td class="name">feed-to-json</td><td><span class="tag t-web">Web</span></td><td>Any RSS, Atom or JSON Feed in; one normalised JSON shape out</td><td>Nothing</td></tr>
+    <tr><td class="name">html-to-pdf</td><td><span class="tag t-web">Web</span></td><td>URL or HTML in; PDF or screenshot out, behind an expiring link</td><td>Browser Rendering or Gotenberg</td></tr>
+    <tr><td class="name">url-shortener</td><td><span class="tag t-web">Web</span></td><td>Short links with click analytics and QR codes</td><td>Nothing</td></tr>
+    <tr><td class="name">qr-service</td><td><span class="tag t-media">Media</span></td><td>QR codes (URL, Wi-Fi, vCard) and barcodes as SVG or PNG</td><td>Nothing</td></tr>
+    <tr><td class="name">image-tagger</td><td><span class="tag t-media">Media</span></td><td>Image in; caption, alt text, tags and a safe-for-work flag out</td><td>Groq or Gemini key</td></tr>
+    <tr><td class="name">image-toolkit</td><td><span class="tag t-media">Media</span></td><td>Store an image once; any size or format by URL</td><td>Cloudflare Images or imgproxy</td></tr>
+    <tr><td class="name">speech-to-text</td><td><span class="tag t-media">Media</span></td><td>Audio in; transcript and subtitles out</td><td>Groq key or Workers AI</td></tr>
+    <tr><td class="name">text-to-speech</td><td><span class="tag t-media">Media</span></td><td>Text in; cached MP3 out</td><td>Workers AI or a home TTS server</td></tr>
+    <tr><td class="name">notification-hub</td><td><span class="tag t-ops">Ops</span></td><td>One API for Telegram, Discord, Slack, ntfy and email</td><td>A channel's settings</td></tr>
+    <tr><td class="name">uptime-monitor</td><td><span class="tag t-ops">Ops</span></td><td>Checks sites and cron-job heartbeats; alerts when they fail</td><td>Nothing (+ notification-hub)</td></tr>
+    <tr><td class="name">webhook-inbox</td><td><span class="tag t-ops">Ops</span></td><td>Capture, verify, store, replay and relay any webhook</td><td>Nothing</td></tr>
+    <tr><td class="name">file-drop</td><td><span class="tag t-ops">Ops</span></td><td>Upload a file or text; get an expiring, optionally password-protected link</td><td>Nothing</td></tr>
+  </table>
+</section>
+
+<!-- ================= DOCUMENTS & TEXT ================= -->
+<section class="page">
+  <div class="keep"><div class="section-head"><div class="dot" style="background:var(--docs)"></div><h2>Documents and text</h2><p>6 services</p></div>
+
+  <div class="card docs">
+    <h3>doc-to-markdown <small>POST /api/conversions</small></h3>
+    <div class="tagline">Upload documents and get clean Markdown back: the best format for feeding an LLM.</div>
+    <ul>
+      <li>Reads PDF, Word, Excel, PowerPoint, HTML, CSV and images, several files per request</li>
+      <li>Returns Markdown, a token estimate and a SHA-256 for each file, in order</li>
+      <li>Caches by file hash, so the same document is converted only once</li>
+      <li><code>GET /api/conversions/formats</code> lists every format and whether a converter is set up</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Workers AI <code>toMarkdown</code></dd><dt>Storage</dt><dd>D1 (cache, API keys)</dd></dl>
+  </div></div>
+
+  <div class="card docs">
+    <h3>ocr-service <small>POST /api/ocr</small></h3>
+    <div class="tagline">Upload a PDF or an image and get its text back, page by page.</div>
+    <ul>
+      <li>Pluggable providers with automatic fallback: Groq vision, then Gemini, then OCR.space</li>
+      <li>Results cached by file hash; rate limits (429) move on to the next provider</li>
+      <li>Language hint, per-page text and full text in one response</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Groq vision · Gemini · OCR.space (choose with <code>OCR_PROVIDERS</code>)</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div>
+
+  <div class="card docs">
+    <h3>invoice-extractor <small>POST /api/extractions</small></h3>
+    <div class="tagline">Turns a document into fields, not just text.</div>
+    <ul>
+      <li>Kinds: <code>INVOICE</code>, <code>RECEIPT</code>, <code>BUSINESS_CARD</code>, or <code>CUSTOM</code> with your own typed fields</li>
+      <li>Send a file (read by ocr-service) or text you already have</li>
+      <li>Output validated against each kind's schema before it is returned</li>
+      <li><code>GET /api/extractions/kinds</code> describes each kind's fields</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>ocr-service + Groq (structured JSON)</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div>
+
+  <div class="card docs">
+    <h3>text-intelligence <small>6 endpoints</small></h3>
+    <div class="tagline">The text features most apps end up needing. Text in, structured JSON out.</div>
+    <ul>
+      <li><b>Summaries</b>: paragraph, TL;DR or bullets, with a word limit</li>
+      <li><b>Sentiment</b>: positive, neutral, negative or mixed, with a score from −1 to 1</li>
+      <li><b>Classification</b> into 2–20 of your labels, single or multi-label, with confidence</li>
+      <li><b>PII redaction</b>: regex first, optionally an LLM, with entity positions</li>
+      <li><b>Entities</b> and <b>keywords</b></li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Groq, falling back to Workers AI</dd><dt>Storage</dt><dd>D1 (result cache)</dd></dl>
+  </div>
+
+  <div class="card docs">
+    <h3>translation <small>POST /api/translations</small></h3>
+    <div class="tagline">Translates a string, a list of strings, or a whole i18n JSON file.</div>
+    <ul>
+      <li>Keeps placeholders such as <code>{name}</code>, <code>{{ count }}</code>, <code>%s</code> and <code>&lt;b&gt;</code>, and reports any that changed</li>
+      <li><code>/translations/i18n</code> returns the same file structure with translated values</li>
+      <li>Glossary support for terms that must not change; source language detected automatically</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Groq LLM, or Workers AI m2m100</dd><dt>Storage</dt><dd>D1 (translation cache)</dd></dl>
+  </div>
+
+  <div class="card docs">
+    <h3>semantic-search <small>/api/collections</small></h3>
+    <div class="tagline">Add documents to a collection, then ask questions in plain language.</div>
+    <ul>
+      <li>Hybrid search: by meaning (embeddings) <b>and</b> by exact words</li>
+      <li><code>answer: true</code> writes an answer from the best passages, citing them as [1], [2], …</li>
+      <li>Documents are split into chunks, embedded and indexed automatically</li>
+      <li>Collections are private to each API key</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Workers AI embeddings, Groq for answers</dd><dt>Storage</dt><dd>D1 (documents, chunks, vectors)</dd></dl>
+  </div>
+</section>
+
+<!-- ================= WEB ================= -->
+<section>
+  <div class="keep"><div class="section-head"><div class="dot" style="background:var(--web)"></div><h2>Web</h2><p>4 services</p></div>
+
+  <div class="card web">
+    <h3>web-reader <small>POST /api/reads</small></h3>
+    <div class="tagline">Give it a URL and get back something useful.</div>
+    <ul>
+      <li><code>MARKDOWN</code>: the page's main content without menus, headers, footers or scripts</li>
+      <li><code>METADATA</code>: title, description, canonical URL, author, Open Graph and Twitter tags, favicon</li>
+      <li><code>LINKS</code>: every link once, absolute, marked internal or external</li>
+      <li><code>JSON</code>: fields you describe, filled in by an LLM (the page is treated as data, never as instructions)</li>
+      <li>Optional JavaScript rendering for single-page apps; a safe fetcher blocks private addresses</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Python fetcher, Groq (JSON mode), optional Browser Rendering</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div></div>
+
+  <div class="card web">
+    <h3>feed-to-json <small>GET /api/feeds</small></h3>
+    <div class="tagline">Any RSS, Atom or JSON Feed, or just a website's address, as one JSON shape.</div>
+    <ul>
+      <li>Finds the feed from a normal web page</li>
+      <li>Normalised items: title, URL, plain-text summary, author, date, image, tags</li>
+      <li><code>POST /api/feeds/merge</code> combines up to 10 feeds into one newest-first list</li>
+      <li>Keyword filter and limit; responses cached for 15 minutes</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Pure Python</dd><dt>Storage</dt><dd>D1 (feed cache)</dd></dl>
+  </div>
+
+  <div class="card web">
+    <h3>html-to-pdf <small>POST /api/renders</small></h3>
+    <div class="tagline">A real headless browser renders a URL or your HTML into a PDF or screenshot.</div>
+    <ul>
+      <li>PDF (page size, margins, backgrounds) or PNG/JPEG screenshot</li>
+      <li>Good for invoice templates, reports and link previews</li>
+      <li>Stored behind an unguessable link that expires, or returned directly</li>
+      <li>Expired files are cleaned up every hour by a cron job</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Cloudflare Browser Rendering, or Gotenberg at home</dd><dt>Storage</dt><dd>R2 (files) + D1</dd></dl>
+  </div>
+
+  <div class="card web">
+    <h3>url-shortener <small>/api/links</small> <span class="new">NEW: QR</span></h3>
+    <div class="tagline">Short links with click analytics, and now a QR code for every link.</div>
+    <ul>
+      <li>Generated or custom codes (<code>/my-launch</code>), optional title and expiry date</li>
+      <li>Stats: clicks per day, top countries, referring sites and device types</li>
+      <li><b>QR codes:</b> <code>GET /api/links/{id}/qr-code</code> returns a PNG or SVG of the short URL, so every scan is counted in the stats</li>
+      <li>Links are private to the API key that made them; custom domain via <code>SHORT_URL_BASE</code></li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Pure Python, segno for QR</dd><dt>Storage</dt><dd>D1 (links, clicks)</dd></dl>
+  </div>
+</section>
+
+<!-- ================= MEDIA ================= -->
+<section>
+  <div class="keep"><div class="section-head"><div class="dot" style="background:var(--media)"></div><h2>Media</h2><p>5 services</p></div>
+
+  <div class="card media">
+    <h3>qr-service <small>GET /api/qr-codes</small></h3>
+    <div class="tagline">Text in, image out. The URL itself is the image: <code>&lt;img src="…/api/qr-codes?data=…"&gt;</code></div>
+    <ul>
+      <li>QR codes for any text or URL, Wi-Fi logins (<code>/wifi</code>) and contacts (<code>/vcard</code>)</li>
+      <li>Barcodes: EAN, UPC, ISBN, Code 128 and more</li>
+      <li>SVG or PNG; scale, border, colours, transparency and error-correction level</li>
+      <li>No database, no API key; images are cacheable for a year</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>segno, python-barcode (pure Python)</dd><dt>Storage</dt><dd>None</dd></dl>
+  </div></div>
+
+  <div class="card media">
+    <h3>image-tagger <small>POST /api/image-analyses</small></h3>
+    <div class="tagline">Send an image and get a description you can use straight away.</div>
+    <ul>
+      <li>Caption and short alt text for accessibility</li>
+      <li>Tags, main objects and any readable text in the image</li>
+      <li>A "not safe for work" flag with a reason; answers in the language you ask for</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Groq vision, falling back to Gemini</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div>
+
+  <div class="card media">
+    <h3>image-toolkit <small>/api/images</small></h3>
+    <div class="tagline">Upload an image once; get any size or format by changing the URL.</div>
+    <ul>
+      <li><code>?w=400&amp;h=300&amp;fit=cover&amp;format=webp&amp;q=80</code>: width, height, fit, format (WebP, AVIF, JPEG, PNG) and quality</li>
+      <li>Each variant is made on first request, then stored and cached forever</li>
+      <li>Strips EXIF (GPS position, camera serial) from JPEGs on upload</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Cloudflare Images binding, or imgproxy at home</dd><dt>Storage</dt><dd>R2 + D1</dd></dl>
+  </div>
+
+  <div class="card media">
+    <h3>speech-to-text <small>POST /api/transcriptions</small></h3>
+    <div class="tagline">Voice memos, meetings and podcasts turned into text with timestamps.</div>
+    <ul>
+      <li>mp3, m4a, mp4, wav, webm, ogg, opus or flac, up to 25 MB</li>
+      <li>Output as JSON with segments, or as <code>.srt</code>, <code>.vtt</code> or <code>.txt</code> files</li>
+      <li>Language detected automatically, or hinted</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Groq Whisper, falling back to Workers AI Whisper</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div>
+
+  <div class="card media">
+    <h3>text-to-speech <small>POST /api/speech</small></h3>
+    <div class="tagline">Text in, MP3 out: for accessibility, spoken alerts or reading articles aloud.</div>
+    <ul>
+      <li>Choice of voice and language</li>
+      <li>Every recording is stored and reused, so the same sentence is generated only once</li>
+      <li>Returns a permanent, cacheable <code>audio_url</code>, or the MP3 itself</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Workers AI Deepgram Aura, or Piper at home</dd><dt>Storage</dt><dd>R2 + D1</dd></dl>
+  </div>
+</section>
+
+<!-- ================= OPS ================= -->
+<section>
+  <div class="keep"><div class="section-head"><div class="dot" style="background:var(--ops)"></div><h2>Plumbing and operations</h2><p>4 services</p></div>
+
+  <div class="card ops">
+    <h3>notification-hub <small>POST /api/notifications</small></h3>
+    <div class="tagline">One API to send a message anywhere.</div>
+    <ul>
+      <li>Telegram, Discord, Slack, ntfy (phone push) and email</li>
+      <li>Priority, link, tags and a choice of channels per message</li>
+      <li>De-duplication key so repeated alerts aren't sent twice; full history with each channel's outcome</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Each channel's own API</dd><dt>Storage</dt><dd>D1 (history)</dd></dl>
+  </div></div>
+
+  <div class="card ops">
+    <h3>uptime-monitor <small>/api/monitors</small></h3>
+    <div class="tagline">Watches sites, APIs and scheduled jobs, from outside your network.</div>
+    <ul>
+      <li><b>HTTP monitors</b>: expected status codes, timeout and an optional keyword in the body</li>
+      <li><b>Heartbeats</b>: cron jobs and backups call <code>/ping/{token}</code>; silence means trouble</li>
+      <li>Alerts on down and recovery through notification-hub; 24-hour uptime and latency</li>
+      <li>Public status page at <code>/api/status</code>; checks kept for 30 days</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Cron Trigger every minute</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div>
+
+  <div class="card ops">
+    <h3>webhook-inbox <small>/hooks/{token}</small></h3>
+    <div class="tagline">Never lose a webhook while your app is down or being debugged.</div>
+    <ul>
+      <li>A unique capture URL per inbox for Stripe, GitHub, Clerk, IoT devices, anything</li>
+      <li>Signature checking; every request stored with credentials redacted</li>
+      <li>Relays to your app with automatic retries, or replay any event by hand</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Cron Trigger for retries</dd><dt>Storage</dt><dd>D1</dd></dl>
+  </div>
+
+  <div class="card ops">
+    <h3>file-drop <small>POST /api/drops</small></h3>
+    <div class="tagline">Upload a file or paste text; get a share link that expires.</div>
+    <ul>
+      <li>Files up to 20 MB, or text pastes</li>
+      <li>Expiry from 1 hour to 30 days, optional password, download limit or burn after reading</li>
+      <li>Short public links <code>/d/{token}</code>; expired drops deleted hourly</li>
+    </ul>
+    <dl class="meta"><dt>Backend</dt><dd>Pure Python, Cron Trigger</dd><dt>Storage</dt><dd>R2 (files) + D1</dd></dl>
+  </div>
+</section>
+
+<!-- ================= HOW THEY WORK ================= -->
+<section class="page">
+  <h2 class="plain">How they're built</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>One API style</h3>
+      <ul>
+        <li>FastAPI, every route under <code>/api</code>, plus <code>/api/health</code></li>
+        <li>Same response envelope: <code>_data</code>, <code>_metadata</code>, <code>_metaLinks</code>, <code>_messages</code></li>
+        <li>App-to-app auth with <code>X-Api-Key</code> and scopes; only key hashes are stored</li>
+        <li>OpenAPI docs at <code>/docs</code> on every service</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Runs in three places</h3>
+      <ul>
+        <li><b>Locally</b> with uvicorn and SQLite</li>
+        <li><b>Docker</b>, for a home server</li>
+        <li><b>Cloudflare Workers</b> with D1, R2 and Workers AI</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Self-contained</h3>
+      <ul>
+        <li>Each service has its own <code>pyproject.toml</code>, <code>uv.lock</code>, <code>wrangler.jsonc</code>, README and tests</li>
+        <li>Shared code only through the published <code>wiltech-labs-*</code> packages on PyPI</li>
+        <li>The whole folder can move to another repository as it is</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Free tier first</h3>
+      <ul>
+        <li>Each README explains how the service fits Cloudflare's free plan</li>
+        <li>Caching by content hash avoids paying for the same work twice</li>
+        <li>Paid-quota providers fall back to free ones when rate-limited</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="plain" style="margin-top:8mm">How they connect</h2>
+  <pre class="flow">invoice-extractor  ──►  ocr-service          (reads the document first)
+uptime-monitor     ──►  notification-hub     (sends down and recovery alerts)
+url-shortener      ──►  QR code per link     (scans counted in the link's stats)
+every other service     standalone</pre>
+
+  <h2 class="plain" style="margin-top:8mm">Testing</h2>
+  <ul>
+    <li>405 automated tests across the 19 services</li>
+    <li>Every service starts in Cloudflare's own runtime (<code>workerd</code> with Pyodide) under <code>pywrangler dev</code></li>
+    <li>One Postman collection with 108 requests covers every service, generated from the OpenAPI specs</li>
+  </ul>
+</section>
+
+</body>
+</html>
