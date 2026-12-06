@@ -11,7 +11,7 @@ from typing import Optional
 from urllib.parse import urlsplit
 
 import httpx
-from wiltech_labs_core import Database, InvalidInputError, UpstreamError
+from wiltech_labs_core import Database, InvalidInputError, UpstreamError, default_transport
 from wiltech_labs_rest import as_utc, to_db_datetime
 
 logger = logging.getLogger(__name__)
@@ -51,7 +51,8 @@ class FeedFetcher:
     def __init__(self, db: Database, cache_minutes: int, transport: Optional[httpx.AsyncBaseTransport] = None) -> None:
         self.db = db
         self.cache_minutes = cache_minutes
-        self._transport = transport
+        # In a Worker, httpx must send through fetch(): Pyodide has no sockets.
+        self._transport = transport or default_transport()
 
     async def fetch(self, url: str, now: datetime) -> Fetched:
         check_public_url(url)
