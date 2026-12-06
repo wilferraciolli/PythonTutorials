@@ -208,11 +208,10 @@ name = "fastapi-template"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "aiosqlite" },
     { name = "fastapi" },
-    { name = "httpx" },
-    { name = "pyjwt", extra = ["crypto"] },
     { name = "uvicorn" },
+    { name = "wiltech-labs-auth" },
+    { name = "wiltech-labs-core", extra = ["sqlite"] },
     { name = "wiltech-labs-rest" },
 ]
 
@@ -224,11 +223,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aiosqlite" },
     { name = "fastapi" },
-    { name = "httpx" },
-    { name = "pyjwt", extras = ["crypto"] },
     { name = "uvicorn" },
+    { name = "wiltech-labs-auth", specifier = ">=1.0.3" },
+    { name = "wiltech-labs-core", extras = ["sqlite"], specifier = ">=1.1.8" },
     { name = "wiltech-labs-rest", specifier = ">=1.0.0" },
 ]
 
@@ -590,6 +588,40 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/5d/ad/04bbb797c84fc1f26cb171f7394716f4865ffb8d8c5e1eef42565c2dfa6b/uvicorn-0.53.0.tar.gz", hash = "sha256:a9356f0cb89b3b8621529c5d5eebd69bfe154f4c3f68b4cf2de47e45fa855c2e", size = 110881, upload-time = "2026-09-14T07:44:23.815Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/76/18/0eea75741ee812e9f598b687619ce2454f6c3a1c5cd21ea990ec6bd26f45/uvicorn-0.53.0-py3-none-any.whl", hash = "sha256:e8dca71ec86dce5f04e333f0d56cdedf942446e6643b9cea1af0d6d3a02cb03e", size = 87081, upload-time = "2026-09-14T07:44:22.179Z" },
+]
+
+[[package]]
+name = "wiltech-labs-auth"
+version = "1.0.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "wiltech-labs-core" },
+    { name = "wiltech-labs-rest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/16/50/c0a4ac1b2659273592013f159f58c47f0ef83bd600d7653a6749f24a88fe/wiltech_labs_auth-1.0.3.tar.gz", hash = "sha256:6b4f50d74734f0120b4450699b4f52e9747648a8dda474ad7867a8ea9605b773", size = 16649, upload-time = "2026-12-06T15:56:46.813Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ac/95/d03eb25b0710e1a7a25e00a7e50366dea7e694991e61347e41a7f386f08c/wiltech_labs_auth-1.0.3-py3-none-any.whl", hash = "sha256:23d0ad857772b0f6863b8fac1c161c0b0477d39b8c1532a139866eca75faacad", size = 16882, upload-time = "2026-12-06T15:56:45.888Z" },
+]
+
+[[package]]
+name = "wiltech-labs-core"
+version = "1.1.8"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6f/1d/da7ae2f13fdfb851f2bef6b746192a3aecf5e07b5075924c5caa7bd43595/wiltech_labs_core-1.1.8.tar.gz", hash = "sha256:7c48a4be73df2c73537cfd110ea16af5fd770f39694ab3fd641e3a7fd19fd3ad", size = 67259, upload-time = "2026-12-06T15:56:43.752Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/44/95/d5cf077e815077ee58003341f54787a3211b4c5e7abe79956388ff811b11/wiltech_labs_core-1.1.8-py3-none-any.whl", hash = "sha256:0a0f2c2631318d31c7aadc74ecbf69bbe402c701d0e15f6ab5dccd79b4c898bf", size = 62258, upload-time = "2026-12-06T15:56:42.591Z" },
+]
+
+[package.optional-dependencies]
+sqlite = [
+    { name = "aiosqlite" },
 ]
 
 [[package]]

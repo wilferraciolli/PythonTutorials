@@ -6,9 +6,9 @@ dependencies = [
     "fastapi",
     "httpx",
     "uvicorn",
-    "wiltech-labs-ai>=1.0.1",
-    "wiltech-labs-auth>=1.0.1",
-    "wiltech-labs-core[sqlite]>=1.0.1",
+    "wiltech-labs-ai>=1.0.3",
+    "wiltech-labs-auth>=1.0.3",
+    "wiltech-labs-core[sqlite]>=1.1.8",
     "wiltech-labs-rest>=1.0.0",
 ]
 

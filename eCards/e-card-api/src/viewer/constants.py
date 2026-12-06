@@ -1,9 +1,0 @@
-RECEIVED_CARD_DATA_NAME = "receivedCard"
-REPLY_DATA_NAME = "reply"
-
-MAX_REPLY_LENGTH = 500
-MAX_REPLIES_PER_CARD = 3
-
-LINK_REPLY = "reply"
-BLOCK_DATA_NAME = "block"
-LINK_BLOCK = "block"

@@ -5,8 +5,8 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi",
     "uvicorn",
-    "wiltech-labs-auth>=0.1.0",
-    "wiltech-labs-core[sqlite]>=0.1.0",
+    "wiltech-labs-auth>=1.0.3",
+    "wiltech-labs-core[sqlite]>=1.1.8",
     "wiltech-labs-rest>=1.0.0",
 ]
 
