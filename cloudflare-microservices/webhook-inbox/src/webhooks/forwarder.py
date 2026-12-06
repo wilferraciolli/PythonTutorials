@@ -5,7 +5,7 @@ from typing import Optional
 from urllib.parse import urlsplit
 
 import httpx
-from wiltech_labs_core import InvalidInputError
+from wiltech_labs_core import InvalidInputError, default_transport
 
 from webhooks.models import EventModel
 
@@ -38,7 +38,8 @@ def check_public_url(url: str) -> None:
 
 class Forwarder:
     def __init__(self, transport: Optional[httpx.AsyncBaseTransport] = None) -> None:
-        self._transport = transport
+        # In a Worker, httpx must send through fetch(): Pyodide has no sockets.
+        self._transport = transport or default_transport()
 
     async def forward(self, url: str, event: EventModel, body: bytes) -> ForwardResult:
         headers = {name: value for name, value in event.headers.items() if name in PASS_THROUGH}
