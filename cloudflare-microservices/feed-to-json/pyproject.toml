@@ -8,8 +8,8 @@ dependencies = [
     "feedparser>=6.0.14",
     "httpx>=0.29.0",
     "uvicorn",
-    "wiltech-labs-auth>=1.0.2",
-    "wiltech-labs-core[sqlite]>=1.1.5",
+    "wiltech-labs-auth>=1.0.3",
+    "wiltech-labs-core[sqlite]>=1.1.8",
     "wiltech-labs-rest>=1.0.1",
 ]
 
