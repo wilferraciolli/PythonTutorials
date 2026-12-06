@@ -7,7 +7,8 @@ from cvs import cv_router
 app = FastAPI(
     title="CV Parser",
     description="CVs (DOCX, PDF, image or text) to structured JSON: contact details, experience, education, "
-                "skills and languages, with experience totals computed in Python and an anonymise option. "
+                "skills and languages, only as the CV states them, with redaction profiles and opt-in experience "
+                "totals and document checks. "
                 "Nothing is stored, and candidates are never scored.",
     version="0.1.0")
 
