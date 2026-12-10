@@ -19,7 +19,7 @@ structure = StructuredMessage
 
 
 def update_inventory(item_id, quantity):
-    logger = logging.getLogger(' inventory _ service ')
+    logger = logging.getLogger('inventory_service')
     logger.setLevel(logging.INFO)  # Set the lowest level for the logger
 
     if not logger.handlers:
