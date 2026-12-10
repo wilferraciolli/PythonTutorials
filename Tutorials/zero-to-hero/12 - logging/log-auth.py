@@ -19,7 +19,7 @@ structure = StructuredMessage
 
 """
 Requirements:
- 1. Configure a named logger called ' auth_service'.
+ 1. Configure a named logger called 'auth_service'.
  2. Use Log Log Log the 'structure' helper to produce pure JSON output.
  3. Log successful logins as INFO with the username.
  4. Log  failed logins as WARNING with the username.
