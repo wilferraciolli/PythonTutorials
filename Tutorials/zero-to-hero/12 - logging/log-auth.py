@@ -46,11 +46,11 @@ def log_login_attempt(username, is_successful, is_locked):
     logger.debug(structure('Login attempt', username=username))
 
     if is_locked:
-        logger.error(structure('Locked login attempt', username=username))
+        logger.error(structure('Locked login attempt', severity='HIGH', username=username))
     elif is_successful:
         logger.info(structure('Success', username=username))
     else:
-        logger.warning(structure('Failed', username=username))
+        logger.warning(structure('Failed', reason='Invalid credentials', username=username))
 
 
 # Run dummy data
